@@ -1,0 +1,12 @@
+# Local Claude Code state and logs stay untracked
+.claude/
+**/.claude/
+
+# Python / Node
+.venv/
+__pycache__/
+node_modules/
+dist/
+.env
+.env.*
+.DS_Store
