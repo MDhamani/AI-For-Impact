@@ -10,3 +10,6 @@ dist/
 .env
 .env.*
 .DS_Store
+
+# Personal Claude Code overrides stay local
+CLAUDE.local.md

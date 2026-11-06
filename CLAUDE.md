@@ -13,8 +13,8 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
 5. A web dashboard (audience and stack pending, D10).
 
 ## Read these first
-- `docs/prd.md` — requirements v0.2: problem, as-is court process, decisions log, taxonomy, protocol, decision map.
-- `docs/design-decisions.md` — ADRs for this branch.
+- `docs/architecture/prd.md` — requirements v0.2: problem, as-is court process, decisions log, taxonomy, protocol, decision map.
+- `decisions/` — ADRs for this branch (MADR).
 
 ## Hard rules (a change that breaks one doesn't ship)
 - **Synthetic data only.** Never request, store or process real court filings or case data. Fictional parties only.
@@ -46,5 +46,5 @@ See PRD section 9. Most urgent: who reviews decree packets between clerk and jud
 - Never without asking: install packages, rewrite git history, delete files, send anything off-machine (including pushing).
 - Use only verified, official sources (in.gov/courts, rules.incourts.gov, iga.in.gov, indianalegalhelp.org, allencounty.in.gov, allencountyclerk.in.gov).
 - Mac (Apple Silicon), zsh, Python via uv.
-- On this branch, project docs (this file, `docs/`) are tracked so the team can read them. Local `.claude/` state and logs stay git-ignored.
+- On this branch, project docs (this file, `docs/`, `decisions/`) are tracked so the team can read them. Local `.claude/` state and logs stay git-ignored.
 - Stay on the main thread; park tangents as tasks instead of spiraling.
