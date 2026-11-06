@@ -1,0 +1,10 @@
+{
+  "_note": "FICTIONAL amounts used only by the synthetic test set. Not real Indiana fees.",
+  "schedule_version": "test-1",
+  "fees": [
+    {"county": "ALL", "case_type": "DC", "filing_type": "Initial petition for dissolution", "amount_due": 200.00},
+    {"county": "ALL", "case_type": "DN", "filing_type": "Initial petition for dissolution", "amount_due": 200.00},
+    {"county": "ALL", "case_type": "DC|DN", "filing_type": "Subsequent filing in open case", "amount_due": 0.00}
+  ],
+  "fee_waiver_document_titles": ["Verified Petition to Waive Filing Fees and Costs"]
+}

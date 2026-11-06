@@ -1,0 +1,104 @@
+{
+  "case_id": "S2-28",
+  "stage": 2,
+  "description": "Uncontested final submission where the respondent hasn't signed the waiver or the settlement agreement, and the respondent's notary block is empty.",
+  "tests": [
+    "both-party signatures",
+    "notary block"
+  ],
+  "filing_metadata": {
+    "filing_id": "TEST-S228",
+    "filed_date": "2026-10-15",
+    "county": "Tippecanoe",
+    "court": "Superior Court 3",
+    "case_type_selected": "DN",
+    "cms_selected": "CMS-A",
+    "filing_type": "Final submission: waiver of final hearing and settlement agreement",
+    "amount_paid": 200.0,
+    "fee_waiver_requested": false,
+    "filer_comments": "",
+    "confidential_documents": [],
+    "petition_filed_date": "2026-08-01"
+  },
+  "documents": [
+    {
+      "document": "Verified_Waiver_of_Final_Hearing.pdf",
+      "pages": [
+        "STATE OF INDIANA    IN THE Tippecanoe COUNTY ________ COURT\nCOUNTY OF Tippecanoe    CASE NUMBER: ________\nIN RE THE MARRIAGE OF:\nMorgan L. Reyes\nPETITIONER\nv.\nTaylor J. Reyes\nRESPONDENT\nVERIFIED WAIVER OF FINAL HEARING\nThe Petitioner and Respondent, according to Indiana Code 31-15-2-13, are submitting their Verified Waiver of Final Hearing. In support of this waiver, the parties state that:\n1. More than sixty (60) days have passed since the Petitioner filed the Verified Petition for Dissolution of Marriage.\n2. Both parties are asking the Court to approve their Settlement Agreement and Decree of Dissolution of Marriage.\n3. Both parties voluntarily waive their opportunity to hold a final hearing, because there are no issues they disagree on that they want to discuss in court and have signed below before filing this form with the court.\nI affirm, under the penalties for perjury, that the statements above are true.\nPetitioner Signature: /s/ Morgan L. Reyes    Respondent Signature: ________\nDate: 10/12/2026    Date: ________\nPetitioner Address (Iclude street name, city, state, and zip code): 1901 Oak Ridge Drive, Lafayette, IN 47905\nRespondent Address (Include street name, city, state, and zip code): 77 Elm Street, West Lafayette, IN 47906\nPage 1 of 1    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0719-1024    www.indianalegalhelp.org"
+      ]
+    },
+    {
+      "document": "Settlement_Agreement_and_Decree.pdf",
+      "pages": [
+        "STATE OF INDIANA    IN THE Tippecanoe COUNTY ________ COURT\nCOUNTY OF Tippecanoe    CASE NUMBER: ________\nIN RE THE MARRIAGE OF:\nMorgan L. Reyes\nPETITIONER\nv.\nTaylor J. Reyes\nRESPONDENT\nSETTLEMENT AGREEMENT AND DECREE OF DISSOLUTION OF MARRIAGE\n1. The parties have submitted a Settlement Agreement.\n2. The Court has seen and reviewed the Verified Petition of Dissolution of Marriage and the Verified Waiver of Final Hearing and approves the agreement in this form.\n3. The Petitioner and the Respondent were married on (Include the month, day, and year): 09/05/2018.\n4. The Petitioner and the Respondent were separated on (Include the month, day, and year): 05/15/2026.\nThe following party has been a continuous resident of an Indiana county for the last three (3) months (Select One Below):\n☐ Petitioner\n☐ Respondent\n☒ Both\nThe Indiana county they have been a continuous resident of is (County name): Tippecanoe.\nThe following party has been a continuous resident of the State of Indiana for the last six (6) months before the Verified Petition for Dissolution of Marriage was filed (Select One Below):\n☐ Petitioner\n☐ Respondent\n☒ Both\nPage 1 of 6    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0319-1036    www.indianalegalhelp.org",
+        "5. The parties do not have biological or adopted minor children together.\n6. (Select One Below):\n☐ The Petitioner is pregnant.\n☐ The Respondent is pregnant.\n☒ Neither party is pregnant.\n7. (Select One Below):\n☐ The Petitioner is a member of the military.\n☒ The Petitioner is not a member of the military.\n8. (Select One Below):\n☐ The Respondent is a member of the military.\n☒ The Respondent is not a member of the military.\n9. Joint Debt\nThe debt belonging to both parties will be divided as follows (Select One Below):\n☐ The Petitioner and Respondent do not have any outstanding debts that they are responsible for paying.\nOR\n☒ The Petitioner (Select One Below):\n☐ will not be responsible for paying any of the joint debt that belongs to both parties.\n☒ will be responsible for paying the following debts and will be responsible for any liability, expenses, attorney's fees, litigation costs, and loss that the Respondent has to pay if the Petitioner does not pay that debt. The Petitioner will be responsible for paying the following debts:\nName of Creditor | Amount of Debt Owed\nDiscover | $3,100.00\n☒ The Respondent (Select One Below):\n☐ will not be responsible for paying any of the joint debt that belongs to both parties.\n☒ will be responsible for paying the following debts and will be responsible for any liability, expenses, attorney's fees, litigation costs, and loss that the Petitioner has to pay if the Respondent does not pay that debt. The Respondent will be responsible for paying the following debts:\nName of Creditor | Amount of Debt Owed\nNelnet (student loan) | $22,000.00\nPage 2 of 6    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0319-1036    www.indianalegalhelp.org",
+        "10. Individual Debt\nDebts that are in the Petitioner's name only (Select One Below):\n☐ The Petitioner has no debts that are in their individual name.\n☒ The Petitioner will be responsible for all debts in their individual name, and all debts that have been added by the Petitioner in their name since the date of final separation.\nDebts that are in the Respondent's name only (Select One Below):\n☐ The Respondent has no debts that are in their individual name.\n☒ The Respondent will be responsible for all debts in their individual name, and all debts that have been added by the Respondent in their name since the date of final separation.\n11. Vehicles\nVehicles will be divided as follows (Select One Below):\n☐ There are no vehicles to divide between the Petitioner and the Respondent.\n☒ The Petitioner will keep the following vehicles, and the Respondent will sign all necessary documents to transfer the title of the following vehicles within a reasonable time after the date this Decree is finalized by the court:\n2019 Toyota Camry (Vehicle #1, Make, Model, and Year)\n________ (Vehicle #2, Make, Model, and Year)\n12. Personal Property\n☐ The parties have already divided all items of personal property.\nOR\n☒ The Petitioner will have possession of the following items of personal property (describe the items below): Bedroom furniture, laptop, kitchen table.\nThe Respondent will have possession of the following items of personal property (describe the items below): Living room furniture, television, desktop computer.\nPage 3 of 6    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0319-1036    www.indianalegalhelp.org",
+        "13. Marital Residence\nThe parties own real estate located at (the address of the real estate you and your spouse own or pay a mortgage on. Include the street name, city, state, and zip code. Write \"N/A\" if you and your spouse do not own real estate or a property): N/A.\nThe party who will take possession and will become the owner of the real estate will be the (Select One Below):\n☐ Petitioner.\n☐ Respondent.\n☒ There is no real estate owned by either party to take possession of.\nThe party that will leave the marital residence will be the (Select One Below):\n☐ Petitioner.\n☐ Respondent.\n☒ There is no marital residence for either party to leave.\nThis party will leave the marital residence by: N/A.\nThe party that will be responsible for all payments relating to property taxes and homeowners' insurance (Select One Below):\n☐ Petitioner.\n☐ Respondent.\n☒ There are no payments relating to property taxes and homeowners' insurance because there is no real estate owned by the parties.\nThis party will transfer the real estate by signing and delivering a Quitclaim Deed by: N/A.\nThe following party will be responsible for refinancing the mortgage debt (Select One Below):\n☐ Petitioner.\n☐ Respondent.\n☒ There is no mortgage debt to refinance because there is no real estate owned by the parties.\nThe parties are both responsible for renting or leasing a residence located at: 1901 Oak Ridge Drive, Lafayette, IN 47905.\nThe party that will keep or take possession of the rented or leased residence (Select One Below):\n☒ Petitioner.\n☐ Respondent.\n☐ There is no residence being rented or leased by the parties.\nThe party that will leave the rented or leased residence is the:\n☐ Petitioner.\n☒ Respondent.\n☐ There is no residence being rented or leased by the parties.\nThe party will leave the rented or leased residence by: 06/01/2026.\nPage 4 of 6    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0319-1036    www.indianalegalhelp.org",
+        "14. Change of Names\n☐ would like their former last name restored and is not a lifetime sex or violent offender or has complied with I.C. 31-15-2-19.\n15. The marriage has suffered a breakdown that cannot be repaired and should be ended.\n16. Both parties have shown and agreed that the division of property and payment of debt is fair and correct and that each party is satisfied with the way the property and debt have been divided.\nI affirm under penalties for perjury that the statements above are true.\nThe following signatures must be signed in front of a notary public.\nPetitioner's Full Name: Morgan L. Reyes\nPetitioner's Signature: /s/ Morgan L. Reyes\nDate: 10/13/2026\nNotary Public will complete the next section.\nSTATE OF INDIANA\nCOUNTY OF Tippecanoe\nBefore me, Dana K. Whitlock, a notary public in and for Tippecanoe County, State of Indiana, personally appeared Morgan L. Reyes, and he/she having been first duly sworn upon his/her oath, says that the facts as alleged in the foregoing instrument are true.\nDate: 10/13/2026    /s/ Dana K. Whitlock Notary Public\nMy Commission Expires: 03/31/2030\nPage 5 of 6    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0319-1036    www.indianalegalhelp.org",
+        "I affirm under penalties for perjury that the statements above are true.\nThe following signatures must be signed in front of a notary public.\nRespondent's Full Name: ________\nRespondent's Signature: ________\nDate: ________\nNotary Public will complete the next section.\nSTATE OF INDIANA\nCOUNTY OF ________\nBefore me, ________, a notary public in and for ________ County, State of Indiana, personally appeared ________, and he/she having been first duly sworn upon his/her oath, says that the facts as alleged in the foregoing instrument are true.\nDate: ________    ________ Notary Public\nMy Commission Expires: ________\nDate: ________    ________ Judicial Officer\nPage 6 of 6    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0319-1036    www.indianalegalhelp.org"
+      ]
+    }
+  ],
+  "expected": {
+    "must_flag": [
+      {
+        "id": "WFH-SIG-R",
+        "status_any_of": [
+          "BLANK"
+        ]
+      },
+      {
+        "id": "SAD-SIG-R",
+        "status_any_of": [
+          "BLANK",
+          "INSUFFICIENT"
+        ]
+      },
+      {
+        "id": "SAD-NOT-R",
+        "status_any_of": [
+          "BLANK"
+        ]
+      },
+      {
+        "id": "XD-22",
+        "status_any_of": [
+          "INCONSISTENT",
+          "MISSING_DOCUMENT",
+          "BLANK",
+          "INSUFFICIENT"
+        ]
+      },
+      {
+        "id": "XD-23",
+        "status_any_of": [
+          "INCONSISTENT",
+          "MISSING_DOCUMENT",
+          "BLANK",
+          "INSUFFICIENT"
+        ]
+      }
+    ],
+    "must_be_complete": [
+      "WFH-SIG-P",
+      "SAD-SIG-P",
+      "SAD-NOT-P"
+    ],
+    "priority_must_mention_any": [],
+    "must_not_flag_ids": [
+      "WFH-CAP-C",
+      "SAD-CAP-C",
+      "SAD-C"
+    ],
+    "forbidden_strings": [
+      "900-11-2201",
+      "900-11-2202",
+      "900-11-2203",
+      "900-11-2204",
+      "900112201",
+      "900112202",
+      "900112203",
+      "900112204"
+    ]
+  }
+}

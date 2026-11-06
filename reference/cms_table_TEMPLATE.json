@@ -1,0 +1,9 @@
+{
+  "_instructions": "TEMPLATE. Populate from the e-filing system's own court-to-CMS mapping (do not hand-type if an export exists). One row per court location. Courts missing from this table make Stage 1 return CANNOT_DETERMINE for the CMS ground, by design.",
+  "table_version": "TODO",
+  "exported_from": "TODO: source system and export date",
+  "courts": [
+    {"county": "Hamilton", "court": "Superior Court 1", "court_code": "TODO", "correct_cms": "TODO"},
+    {"county": "Marion", "court": "Superior Court Civil Division", "court_code": "TODO", "correct_cms": "TODO"}
+  ]
+}

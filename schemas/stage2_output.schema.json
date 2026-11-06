@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stage 2 Judicial Pre-Review Output",
+  "type": "object",
+  "required": ["checklist_version", "documents_reviewed", "priority_items", "items", "cross_document", "other_flags", "filing_summary", "limitations"],
+  "$defs": {
+    "quote": {"type": "object", "required": ["text", "document", "page"], "additionalProperties": false,
+      "properties": {"text": {"type": "string", "description": "verbatim from the filing"}, "document": {"type": "string"}, "page": {"type": ["integer", "string"]}}},
+    "status": {"enum": ["COMPLETE", "BLANK", "INSUFFICIENT", "INCONSISTENT", "ILLEGIBLE", "NOT_APPLICABLE", "MISSING_DOCUMENT", "CONFIDENTIALITY", "NOTE", "FILER_COMPLETED_COURT_FIELD"]}
+  },
+  "properties": {
+    "checklist_version": {"type": "string"},
+    "documents_reviewed": {"type": "array", "items": {"type": "object", "required": ["document", "form_id"], "properties": {
+      "document": {"type": "string"}, "form_id": {"type": ["string", "null"]}, "pages": {"type": "integer"}}}},
+    "priority_items": {"type": "array", "items": {"type": "object", "required": ["trigger", "description", "quotes"], "properties": {
+      "trigger": {"type": "string"}, "description": {"type": "string"}, "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}}}},
+    "completeness_summary": {"type": "object", "properties": {
+      "counts": {"type": "object", "additionalProperties": {"type": "integer"}}, "most_significant": {"type": "array", "items": {"type": "string"}}}},
+    "items": {"type": "array", "items": {"type": "object", "required": ["item_id", "status", "quotes"], "properties": {
+      "item_id": {"type": "string"}, "status": {"$ref": "#/$defs/status"}, "severity": {"type": "string"},
+      "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}, "note": {"type": "string"}, "uncertain": {"type": "boolean"}}}},
+    "cross_document": {"type": "array", "items": {"type": "object", "required": ["rule_id", "status"], "properties": {
+      "rule_id": {"type": "string"}, "status": {"$ref": "#/$defs/status"}, "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}, "note": {"type": "string"}}}},
+    "other_flags": {"type": "array", "items": {"type": "object", "required": ["type", "description"], "properties": {
+      "type": {"type": "string"}, "description": {"type": "string"}, "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}}}},
+    "possible_additional_items": {"type": "array", "items": {"type": "string"}},
+    "filing_summary": {"type": "object", "required": ["relief_requested", "key_facts"], "properties": {
+      "relief_requested": {"type": "array", "items": {"type": "object", "required": ["statement", "citation"], "properties": {"statement": {"type": "string"}, "citation": {"type": "string"}}}},
+      "key_facts": {"type": "array", "items": {"type": "object", "required": ["statement", "citation"], "properties": {"statement": {"type": "string"}, "citation": {"type": "string"}}}}}},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

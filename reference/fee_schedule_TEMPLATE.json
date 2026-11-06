@@ -1,0 +1,17 @@
+{
+  "_instructions": "TEMPLATE. The clerk's office or OJA must fill this in. Packet instructions tell filers to contact the county clerk for the fee, so do not assume a statewide figure. Amounts below are placeholders (null) and will make Stage 1 return CANNOT_DETERMINE until filled.",
+  "schedule_version": "TODO",
+  "effective_date": "TODO",
+  "fees": [
+    {"county": "ALL", "case_type": "DC", "filing_type": "Initial petition for dissolution", "amount_due": null, "includes": ["TODO: list component fees"]},
+    {"county": "ALL", "case_type": "DN", "filing_type": "Initial petition for dissolution", "amount_due": null, "includes": []},
+    {"county": "ALL", "case_type": "DC|DN", "filing_type": "Subsequent filing in open case (e.g., Motion for Final Hearing)", "amount_due": null, "includes": []},
+    {"county": "ALL", "case_type": "DC|DN", "filing_type": "Summons service by certified mail (if charged at filing)", "amount_due": null, "includes": []}
+  ],
+  "county_overrides": [
+    {"county": "TODO", "case_type": "DC", "filing_type": "Initial petition for dissolution", "amount_due": null, "note": "Only if a county's total differs"}
+  ],
+  "fee_waiver_document_titles": [
+    "TODO: exact titles of the state-approved fee waiver / indigency forms, so Stage 1 can recognize them"
+  ]
+}

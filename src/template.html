@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Dissolution Filing Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-inner">
+    <div class="title">
+      <p class="court-line">Indiana trial courts, family law</p>
+      <h1>Dissolution Filing Review</h1>
+      <p>Clerk intake screening and judicial pre-review for DC and DN filings</p>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#intake" data-view="intake">Clerk intake</a>
+      <a href="#review" data-view="review">Judicial pre-review</a>
+      <a href="#tests" data-view="tests">Test set</a>
+      <a href="#settings" data-view="settings">Settings</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ================= CLERK INTAKE ================= -->
+<section class="view" id="view-intake" aria-label="Clerk intake">
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">Filing</h2>
+          <span class="spacer"></span>
+          <label class="f" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px">
+            <span>Load example</span>
+            <select id="exampleSelect" class="example"><option value="">Choose…</option></select>
+          </label>
+        </div>
+        <p class="lede">Enter what the e-filing system recorded. Payment and CMS come from here, not from the documents.</p>
+        <div class="fields">
+          <label class="f">Filing ID<input id="m_filing_id" autocomplete="off"></label>
+          <label class="f">Filed date<input id="m_filed_date" type="date"></label>
+          <label class="f">County<input id="m_county" list="countyList" autocomplete="off"></label>
+          <label class="f">Court<input id="m_court" list="courtList" autocomplete="off"></label>
+          <label class="f">Case type
+            <select id="m_case_type"><option value="DC">DC (with children)</option><option value="DN">DN (without children)</option></select>
+          </label>
+          <label class="f">CMS selected by filer<input id="m_cms" list="cmsList" autocomplete="off"></label>
+          <label class="f wide">Filing type<select id="m_filing_type"></select></label>
+          <label class="f">Amount paid ($)<input id="m_paid" type="number" min="0" step="0.01" inputmode="decimal"></label>
+          <label class="f"><span>Petition filed date <span class="hint">(later filings)</span></span><input id="m_petition_date" type="date"></label>
+          <label class="check wide"><input type="checkbox" id="m_waiver"> Fee waiver requested in the e-filing system</label>
+          <label class="f wide">Filer comments<textarea id="m_comments" rows="3"></textarea></label>
+        </div>
+        <datalist id="countyList"></datalist><datalist id="courtList"></datalist><datalist id="cmsList"></datalist>
+      </div>
+      <div class="panel" id="intakeDocs"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="runBtn" type="button">Screen filing</button>
+        <button class="btn" id="stopBtn" type="button" hidden>Stop</button>
+        <button class="btn" id="sendToReview" type="button">Send to judicial pre-review</button>
+        <button class="btn" id="clearBtn" type="button">Clear filing</button>
+      </div>
+      <p class="status-line" id="runStatus" role="status"></p>
+    </div>
+    <div>
+      <div class="panel" id="resultPanel" aria-live="polite">
+        <h2>Intake screening result</h2>
+        <div class="empty" id="resultEmpty">
+          <p style="margin:0 0 6px;font-weight:600;color:var(--ink)">No filing screened yet</p>
+          <p style="margin:0">Enter the filing details, add the documents, and select Screen filing. The result covers only the three grounds on which a clerk may reject a filing.</p>
+        </div>
+        <div id="result" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= JUDICIAL PRE-REVIEW ================= -->
+<section class="view" id="view-review" aria-label="Judicial pre-review" hidden>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">Case</h2>
+          <span class="spacer"></span>
+          <label class="f" style="flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 8px">
+            <span>Load example</span>
+            <select id="rvExampleSelect" class="example"><option value="">Choose…</option></select>
+          </label>
+        </div>
+        <p class="lede">Each form is checked against the court’s checklist, and a neutral summary is prepared for the judge. The report makes no findings.</p>
+        <div class="fields">
+          <label class="f">Case number<input id="r_case_number" autocomplete="off"></label>
+          <label class="f">Case type
+            <select id="r_case_type"><option value="DC">DC (with children)</option><option value="DN">DN (without children)</option></select>
+          </label>
+          <label class="f">County<input id="r_county" list="countyList" autocomplete="off"></label>
+          <label class="f">Court<input id="r_court" list="courtList" autocomplete="off"></label>
+          <label class="f">Petitioner<input id="r_pet" autocomplete="off"></label>
+          <label class="f">Respondent<input id="r_resp" autocomplete="off"></label>
+          <label class="f wide">What was filed
+            <select id="r_filing_type">
+              <option>Initial petition for dissolution</option>
+              <option>Subsequent filing in open case</option>
+              <option>Proposed decree (subsequent filing)</option>
+              <option>Final submission: waiver of final hearing and settlement agreement</option>
+            </select>
+          </label>
+          <label class="f">Filed date<input id="r_filed_date" type="date"></label>
+          <label class="f"><span>Petition filed date <span class="hint">(later filings)</span></span><input id="r_petition_date" type="date"></label>
+          <label class="f wide">Form packet
+            <select id="r_packet">
+              <option value="auto">Detect from the forms in the filing</option>
+              <option value="DC">With children (DC)</option>
+              <option value="DN">Without children, spouses don’t agree (DN)</option>
+              <option value="DN-AGREED">Without children, spouses agree (DN, uncontested)</option>
+            </select>
+          </label>
+          <label class="check wide"><input type="checkbox" id="r_caf_conf" checked> Civil Appearance Form (Social Security numbers) was filed as confidential</label>
+        </div>
+        <p class="packet-line" id="packetLine"></p>
+      </div>
+      <div class="panel" id="reviewDocs"></div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary" id="rvRunBtn" type="button">Prepare report</button>
+        <button class="btn" id="rvStopBtn" type="button" hidden>Stop</button>
+        <button class="btn" id="rvClearBtn" type="button">Clear case</button>
+      </div>
+      <p class="status-line" id="rvStatus" role="status"></p>
+    </div>
+    <div>
+      <div class="panel" aria-live="polite">
+        <h2>Pre-review report</h2>
+        <div class="empty" id="rvEmpty">
+          <p style="margin:0 0 6px;font-weight:600;color:var(--ink)">No case reviewed yet</p>
+          <p style="margin:0">Enter the case details, add the documents, and select Prepare report. Safety and related-case items are listed first. Every quotation is checked against the filing.</p>
+        </div>
+        <div id="rvResult" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TESTS ================= -->
+<section class="view" id="view-tests" aria-label="Test set" hidden>
+  <div class="panel">
+    <div class="row">
+      <h2 style="margin:0">Test set</h2>
+      <span class="fictional">Fictional filings</span>
+      <span class="spacer"></span>
+      <div class="seg" role="group" aria-label="Stage">
+        <button type="button" id="segS1" aria-pressed="true">Clerk intake (12)</button>
+        <button type="button" id="segS2" aria-pressed="false">Judicial pre-review (30)</button>
+      </div>
+      <button class="btn primary" id="runAllBtn" type="button">Run all</button>
+      <button class="btn" id="stopAllBtn" type="button" hidden>Stop</button>
+    </div>
+    <div class="notice tone-caution" id="testWarn" hidden style="margin:0 0 10px">Enter the access code on the <a href="#settings">Settings</a> tab before running tests. Use Check connection there to confirm everything is set up.</div>
+    <p class="lede" id="testLede" style="margin-top:8px"></p>
+    <p class="summary-line" id="testSummary"></p>
+    <div class="table-wrap">
+      <table class="tests">
+        <thead><tr><th>Case</th><th>What it tests</th><th>Expected</th><th>Automated result</th><th>Result</th><th></th></tr></thead>
+        <tbody id="testBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SETTINGS ================= -->
+<section class="view" id="view-settings" aria-label="Settings" hidden>
+  <div class="panel">
+    <h2>Connection</h2>
+    <p class="mode-note" id="modeNote"></p>
+    <div class="access" id="accessRow" hidden>
+      <label class="f" style="min-width:16rem">Access code<input id="accessCode" type="password" autocomplete="off"></label>
+      <button class="btn" id="saveAccess" type="button">Use this code</button>
+      <span class="hint" id="accessMsg"></span>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn primary" id="checkBtn" type="button">Check connection</button>
+      <span class="hint">Tests the connection and both models with a one-word request.</span></div>
+    <div id="checkOut"></div>
+  </div>
+  <div class="panel">
+    <div class="row">
+      <h2 style="margin:0">Reference data for clerk intake</h2>
+      <span class="fictional" id="refBadge"></span>
+    </div>
+    <p class="lede" style="margin-top:8px">The fee schedule and CMS table are sent with each intake screen and used by the program’s own check. Replace them with the clerk’s office versions before real use. Edits are kept in this browser only.</p>
+    <div class="ref-grid">
+      <div><label class="f">Fee schedule (JSON)<textarea class="json" id="feeText" spellcheck="false"></textarea></label><p id="feeMsg"></p></div>
+      <div><label class="f">CMS reference table (JSON)<textarea class="json" id="cmsText" spellcheck="false"></textarea></label><p id="cmsMsg"></p></div>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button class="btn primary" id="saveRefBtn" type="button">Save reference data</button>
+      <button class="btn" id="resetRefBtn" type="button">Reset to test data</button>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Checklist for judicial pre-review</h2>
+    <p class="lede" id="checklistLede"></p>
+    <details class="raw"><summary>Show checklist JSON</summary><pre class="mono" id="checklistView"></pre></details>
+  </div>
+  <div class="panel">
+    <h2>Review instructions</h2>
+    <p class="lede">The instructions given to the AI model for each stage, sent as written with the inputs filled in.</p>
+    <details class="raw"><summary>Clerk intake instructions</summary><pre class="mono" id="promptView1"></pre></details>
+    <details class="raw"><summary>Judicial pre-review instructions</summary><pre class="mono" id="promptView2"></pre></details>
+  </div>
+</section>
+</main>
+<footer class="foot">
+  <p>Screening aid prepared with an AI model. Results are evidence for court staff to verify against the filing. They are not decisions, findings, or legal advice.</p>
+  <p id="envNote"></p>
+</footer>
+
+<script id="app-data" type="application/json">/*__DATA__*/</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("app-data").textContent);
+const $ = (id) => document.getElementById(id);
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+const CASE_META_KEY = "CASE_TYPE, COUNTY, COURT, CASE_NUMBER, PARTIES";
+
+/* ================================================================ helpers */
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+const money = (n) => (n == null || isNaN(n) ? "unknown" : "$" + Number(n).toFixed(2));
+const SSN_RE = /(?<!\d)\d{3}[- ]?\d{2}[- ]?\d{4}(?!\d)/g;
+const redact = (s) => String(s || "").replace(SSN_RE, "[number removed]");
+function norm(s) {
+  return String(s || "").replace(/\[X\]/gi, "☒").replace(/\[ \]/g, "☐").replace(/[☑✓✔✅■▣]/g, "☒").replace(/[□▢]/g, "☐")
+    .replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/_{2,}/g, "_").replace(/\s+/g, " ").trim().toLowerCase();
+}
+function fill(template, map) {
+  let out = template;
+  for (const [k, v] of Object.entries(map)) out = out.split("{{" + k + "}}").join(v);
+  return out;
+}
+function storeGet(store, k) { try { return store.getItem(k); } catch (e) { return null; } }
+function storeSet(store, k, v) { try { store.setItem(k, v); return true; } catch (e) { return false; } }
+
+/* ================================================================ model provider */
+// Inside Claude: the page asks Claude through the viewer's account.
+// On Netlify (or any host): the page calls /api/screen, an edge function that holds the API key.
+const IN_CLAUDE = !!(window.claude && window.claude.use);
+const samplePromise = IN_CLAUDE ? window.claude.use("sample") : Promise.resolve(null);
+const downloadsPromise = IN_CLAUDE ? window.claude.use("downloads") : Promise.resolve(null);
+const ACCESS_KEY = "screen-access-code";
+let accessCode = storeGet(sessionStorage, ACCESS_KEY) || "";
+
+function fillPrompt(stage, inputs) { return fill(stage === 1 ? DATA.prompt1 : DATA.prompt2, inputs); }
+
+async function callModel(stage, inputs, signal, onText) {
+  if (IN_CLAUDE) {
+    const s = await samplePromise;
+    if (!s) throw { code: "not_granted" };
+    const prompt = fillPrompt(stage, inputs);
+    if (new Blob([prompt]).size > 255000) throw { code: "prompt_too_large" };
+    const r = await s(prompt, { signal, onText, modelTier: stage === 2 ? "complex" : "default" });
+    return { text: r.text, truncated: !!r.truncated };
+  }
+  if (!accessCode) throw { code: "no_access_code" };
+  let res;
+  try {
+    res = await fetch("/api/screen", {
+      method: "POST", signal,
+      headers: { "content-type": "application/json", "x-access-code": accessCode },
+      body: JSON.stringify({ stage, inputs }),
+    });
+  } catch (e) { throw { code: e && e.name === "AbortError" ? "cancelled" : "network" }; }
+  if (!res.ok) {
+    let j = {}; try { j = await res.json(); } catch (e) {}
+    throw { code: j.code || (res.status === 401 ? "unauthorized" : res.status === 404 || res.status === 405 ? "no_server" : "upstream_error"), message: j.message, status: res.status };
+  }
+  const reader = res.body.getReader(); const dec = new TextDecoder();
+  let buf = "", text = "", truncated = false;
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const evt = buf.slice(0, i); buf = buf.slice(i + 2);
+        const data = evt.split("\n").filter((l) => l.startsWith("data:")).map((l) => l.slice(5).trim()).join("");
+        if (!data) continue;
+        let j; try { j = JSON.parse(data); } catch (e) { continue; }
+        if (j.type === "content_block_delta" && j.delta && j.delta.type === "text_delta") {
+          text += j.delta.text; onText && onText({ text, delta: j.delta.text });
+        } else if (j.type === "message_delta" && j.delta && j.delta.stop_reason === "max_tokens") truncated = true;
+        else if (j.type === "error") throw { code: j.error && j.error.type === "overloaded_error" ? "rate_limited" : "upstream_error", message: j.error && j.error.message, text };
+      }
+    }
+  } catch (e) {
+    if (e && e.name === "AbortError") throw { code: "cancelled", text };
+    throw e && e.code ? e : { code: "network", text };
+  }
+  if (!text.trim()) throw { code: "empty_completion" };
+  return { text, truncated };
+}
+function errorCopy(e) {
+  switch (e && e.code) {
+    case "not_granted": case "sampling_disabled": case "not_declared": case "capability_disabled": case "capability_removed":
+      return "This page isn’t allowed to ask Claude in this view, so the screen can’t run.";
+    case "no_access_code": return "Enter the access code on the Settings tab, then run again.";
+    case "unauthorized": return "The access code wasn’t accepted. Check it on the Settings tab.";
+    case "no_server": return "This site has no screening server. Deploy it with its edge function (see the deployment guide).";
+    case "server_not_configured": return (e.message || "The server is missing its API key or access code.") + " Ask whoever manages the site to set them.";
+    case "rate_limited": return "Too many requests right now. Wait a minute, then run again.";
+    case "prompt_too_large": return "The documents are too long to send at once. Remove pages that aren’t needed and run again.";
+    case "session_expired": return "Your Claude session expired. Sign in again, then run.";
+    case "refused": return "Claude declined this input. Check the documents for anything unusual, then run again.";
+    case "invalid_request": return "The request was rejected as malformed" + (e.message ? `: ${e.message}` : ".");
+    case "cancelled": return "Stopped.";
+    case "network": return "The connection dropped before the result finished. Run it again.";
+    default: return "The screen didn’t finish because of a service problem" + (e && e.message ? ` (${e.message})` : "") + ". Run it again.";
+  }
+}
+function errorDetail(e) {
+  if (!e) return "";
+  if (e instanceof Error) return `Details: ${e.name}: ${e.message}`;
+  return "Details: " + [e.code || "unknown", e.status ? `HTTP ${e.status}` : "", e.message || ""].filter(Boolean).join(" | ");
+}
+async function checkConnection() {
+  const out = $("checkOut"); out.replaceChildren(el("p", { class: "hint", text: "Checking…" }));
+  const rows = [];
+  try {
+    if (IN_CLAUDE) {
+      const s = await samplePromise;
+      if (!s) rows.push({ ok: false, what: "Claude in this view", why: "Not available. Open the page in Claude and allow it to use Claude when asked." });
+      else {
+        try { const r = await s("Reply with only the word OK.", { modelTier: "quick", cache: false }); rows.push({ ok: true, what: "Claude in this view", why: `Responded (“${r.text.trim().slice(0, 20)}”).` }); }
+        catch (e) { rows.push({ ok: false, what: "Claude in this view", why: errorCopy(e) + " " + errorDetail(e) }); }
+      }
+    } else {
+      if (!accessCode) rows.push({ ok: false, what: "Access code", why: "None entered. Enter it above and select Use this code." });
+      else {
+        let res, j = {};
+        try { res = await fetch("/api/screen", { method: "POST", headers: { "content-type": "application/json", "x-access-code": accessCode }, body: JSON.stringify({ stage: "check" }) }); }
+        catch (e) { rows.push({ ok: false, what: "Screening server", why: "Couldn’t reach the server. " + errorDetail(e) }); }
+        if (res) {
+          try { j = await res.json(); } catch (e) {}
+          if (res.status === 404 || res.status === 405) rows.push({ ok: false, what: "Screening server", why: `Not found (HTTP ${res.status}). The edge function didn’t deploy. Check the deploy log for edge function errors.` });
+          else if (res.status === 401) rows.push({ ok: true, what: "Screening server", why: "Running." }, { ok: false, what: "Access code", why: "Not accepted. It must match ACCESS_CODE in Netlify exactly, and Netlify needs a new deploy after the variable changes." });
+          else if (!res.ok && !j.checks) rows.push({ ok: false, what: "Screening server", why: errorCopy({ code: j.code, message: j.message }) + ` (HTTP ${res.status})` });
+          else {
+            rows.push({ ok: true, what: "Screening server", why: "Running." }, { ok: true, what: "Access code", why: "Accepted." });
+            for (const c of j.checks || []) rows.push({ ok: c.ok, what: `${c.stage === "1" ? "Clerk intake" : "Judicial pre-review"} model (${c.model})`,
+              why: c.ok ? "Responded." : `Failed: ${c.message || "no message"} (HTTP ${c.status || "?"}). ${c.hint || ""}` });
+          }
+        }
+      }
+    }
+  } catch (e) { rows.push({ ok: false, what: "Check", why: errorDetail(e) }); }
+  out.replaceChildren(el("ul", { class: "doclist" }, rows.map((r) => el("li", {},
+    el("span", { class: "pill " + (r.ok ? "tone-clear" : "tone-stop"), text: r.ok ? "OK" : "PROBLEM" }), el("span", { class: "name", text: r.what }), el("span", { text: r.why })))));
+}
+async function saveFile(filename, text, msgEl) {
+  if (IN_CLAUDE) {
+    const dl = await downloadsPromise;
+    if (!dl) { msgEl.textContent = "Saving isn’t available in this view."; return; }
+    try { await dl.save({ filename, data: text }); msgEl.textContent = "Saved."; }
+    catch (e) { msgEl.textContent = e && e.code === "declined" ? "" : "Couldn’t save the record here."; }
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+  const a = el("a", { href: url, download: filename }); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000); msgEl.textContent = "Saved.";
+}
+
+/* ================================================================ documents (shared loader) */
+let pdfjsReady = null;
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = el("script", { src }); s.onload = res; s.onerror = () => rej(new Error("Could not load the PDF reader")); document.head.append(s); });
+}
+function loadPdfjs() {
+  if (!pdfjsReady) pdfjsReady = loadScript(PDFJS + "pdf.min.js").then(() => loadScript(PDFJS + "pdf.worker.min.js"))
+    .then(() => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js"; return window.pdfjsLib; });
+  return pdfjsReady;
+}
+async function readPdf(file) {
+  const lib = await loadPdfjs();
+  const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = []; let empty = 0;
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const tc = await (await pdf.getPage(p)).getTextContent();
+    let text = "", lastY = null;
+    for (const it of tc.items) {
+      const y = it.transform ? Math.round(it.transform[5]) : null;
+      if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) text += "\n"; else if (text && !text.endsWith(" ")) text += " ";
+      text += it.str; lastY = y;
+    }
+    text = text.replace(/[ \t]+\n/g, "\n").trim();
+    if (!text) { empty++; text = "[No readable text on this page. It may be a scanned image.]"; }
+    pages.push(text);
+  }
+  return { pages, empty };
+}
+function makeDocLoader(container, statusEl, onChange) {
+  const store = { docs: [] };
+  const list = el("ul", { class: "doclist" });
+  const fileIn = el("input", { type: "file", accept: "application/pdf,.pdf", multiple: "", hidden: "" });
+  const choose = el("button", { class: "btn small", type: "button", onclick: () => fileIn.click() }, "Choose PDFs");
+  const drop = el("div", { class: "drop" }, el("p", { style: "margin:0 0 8px", text: "Drop PDFs here, or" }), choose, fileIn);
+  const pName = el("input", { placeholder: "Cover_Letter.pdf" });
+  const pText = el("textarea", { rows: "6" });
+  const paste = el("details", { class: "paste" }, el("summary", { text: "Paste document text instead" }),
+    el("div", { class: "fields", style: "margin-top:10px" },
+      el("label", { class: "f wide" }, "Document name", pName),
+      el("label", { class: "f wide" }, el("span", {}, "Text ", el("span", { class: "hint", text: "(separate pages with a line containing only ---page---)" })), pText)),
+    el("div", { class: "row", style: "margin-top:8px" }, el("button", { class: "btn small", type: "button", onclick: () => {
+      const text = pText.value.trim(); if (!text) { statusEl.textContent = "Paste the document’s text first."; return; }
+      store.docs.push({ document: pName.value.trim() || `Pasted_document_${store.docs.length + 1}.txt`, pages: text.split(/\n\s*---page---\s*\n/i), source: "paste", emptyPages: 0 });
+      pText.value = ""; pName.value = ""; render();
+    } }, "Add document")));
+  container.append(el("h2", { text: "Documents" }),
+    el("p", { class: "lede", text: "Add the PDFs as filed. Text is read in your browser. Scanned pages with no text layer can’t be read here and are flagged." }),
+    drop, paste, list);
+  async function addFiles(files) {
+    for (const file of files) {
+      if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") { statusEl.textContent = `${file.name} isn’t a PDF. Paste its text instead.`; continue; }
+      statusEl.textContent = `Reading ${file.name}…`;
+      try { const r = await readPdf(file); store.docs.push({ document: file.name, pages: r.pages, source: "pdf", emptyPages: r.empty }); render(); statusEl.textContent = `Added ${file.name}.`; }
+      catch (e) { statusEl.textContent = `Couldn’t read ${file.name}: ${e.message || e}. Paste its text instead.`; }
+    }
+  }
+  fileIn.addEventListener("change", () => { addFiles([...fileIn.files]); fileIn.value = ""; });
+  drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+  drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+  drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); addFiles([...e.dataTransfer.files]); });
+  function render() {
+    list.replaceChildren(...store.docs.map((d, i) => el("li", {},
+      el("span", { class: "name", text: d.document }),
+      el("span", { class: "meta", text: `${d.pages.length} page${d.pages.length === 1 ? "" : "s"}` + (d.source === "example" ? ", example" : d.source === "paste" ? ", pasted" : "") }),
+      d.emptyPages ? el("span", { class: "warn-inline", text: `${d.emptyPages} page${d.emptyPages === 1 ? " has" : "s have"} no readable text (likely scanned)` }) : null,
+      el("span", { class: "spacer" }),
+      el("button", { class: "btn small", type: "button", onclick: () => { store.docs.splice(i, 1); render(); } }, "Remove"))));
+    onChange && onChange();
+  }
+  store.set = (docs) => { store.docs = docs.map((d) => ({ ...d, pages: d.pages.slice() })); render(); };
+  store.plain = () => store.docs.map((d) => ({ document: d.document, pages: d.pages }));
+  return store;
+}
+function renderDocuments(list) {
+  return list.map((d) => {
+    const pages = d.pages.map((t, i) => `<page number="${i + 1}">\n${t}\n</page>`).join("\n");
+    return `<document name="${d.document.replace(/"/g, "'")}" pages="${d.pages.length}">\n${pages}\n</document>`;
+  }).join("\n");
+}
+
+/* ================================================================ reference data */
+const REF_KEY = "intake-screen-reference-v1";
+let REF = { fee: DATA.feeSchedule, cms: DATA.cmsTable, custom: false };
+try { const saved = JSON.parse(storeGet(localStorage, REF_KEY) || "null"); if (saved && saved.fee && saved.cms) REF = { fee: saved.fee, cms: saved.cms, custom: true }; } catch (e) {}
+
+/* ================================================================ STAGE 1: clerk intake */
+const LABEL = {
+  NO_PERMITTED_GROUND_FOUND: "No permitted rejection ground found", POSSIBLE_GROUND_FOUND: "Possible ground found – clerk review",
+  CANNOT_DETERMINE: "CANNOT DETERMINE", PAID: "PAID", UNPAID: "UNPAID", FEE_WAIVER_REQUESTED: "FEE WAIVER REQUESTED",
+  CORRECT: "CORRECT", MISMATCH: "MISMATCH", NONE_FOUND: "NONE FOUND", REQUEST_FOUND: "REQUEST FOUND",
+};
+const TONE = {
+  NO_PERMITTED_GROUND_FOUND: "clear", POSSIBLE_GROUND_FOUND: "stop", CANNOT_DETERMINE: "caution",
+  PAID: "clear", CORRECT: "clear", NONE_FOUND: "clear", UNPAID: "stop", MISMATCH: "stop", REQUEST_FOUND: "stop", FEE_WAIVER_REQUESTED: "route",
+  COMPLETE: "clear", NOT_APPLICABLE: "none", BLANK: "stop", INSUFFICIENT: "stop", INCONSISTENT: "caution", ILLEGIBLE: "caution",
+};
+const label = (s) => LABEL[s] || s || "Not reported";
+const labelO = (s) => (s === "CANNOT_DETERMINE" ? "Cannot determine – clerk review" : label(s));
+const tone = (s) => "tone-" + (TONE[s] || "none");
+
+const intakeDocs = makeDocLoader($("intakeDocs"), $("runStatus"));
+let runCtl = null;
+
+function readMetadata() {
+  const paid = $("m_paid").value;
+  const m = {
+    filing_id: $("m_filing_id").value.trim(), filed_date: $("m_filed_date").value,
+    county: $("m_county").value.trim(), court: $("m_court").value.trim(), case_type_selected: $("m_case_type").value,
+    cms_selected: $("m_cms").value.trim(), filing_type: $("m_filing_type").value,
+    amount_paid: paid === "" ? null : Number(paid), fee_waiver_requested: $("m_waiver").checked, filer_comments: $("m_comments").value,
+  };
+  if ($("m_petition_date").value) m.petition_filed_date = $("m_petition_date").value;
+  return m;
+}
+function writeMetadata(m) {
+  $("m_filing_id").value = m.filing_id || ""; $("m_filed_date").value = m.filed_date || "";
+  $("m_county").value = m.county || ""; $("m_court").value = m.court || "";
+  $("m_case_type").value = m.case_type_selected || "DC"; $("m_cms").value = m.cms_selected || "";
+  ensureFilingType(m.filing_type); $("m_filing_type").value = m.filing_type || "";
+  $("m_paid").value = m.amount_paid == null ? "" : m.amount_paid; $("m_waiver").checked = !!m.fee_waiver_requested;
+  $("m_comments").value = m.filer_comments || ""; $("m_petition_date").value = m.petition_filed_date || "";
+}
+function refreshLists() {
+  const fees = [...(REF.fee.fees || []), ...(REF.fee.county_overrides || [])];
+  const types = [...new Set(fees.map((f) => f.filing_type).filter(Boolean))];
+  const sel = $("m_filing_type"), cur = sel.value;
+  sel.replaceChildren(...types.map((t) => el("option", { value: t, text: t })));
+  if (cur) { ensureFilingType(cur); sel.value = cur; }
+  const courts = REF.cms.courts || [];
+  $("countyList").replaceChildren(...[...new Set(courts.map((c) => c.county))].map((v) => el("option", { value: v })));
+  $("courtList").replaceChildren(...[...new Set(courts.map((c) => c.court))].map((v) => el("option", { value: v })));
+  $("cmsList").replaceChildren(...[...new Set(courts.map((c) => c.correct_cms))].map((v) => el("option", { value: v })));
+}
+function ensureFilingType(t) {
+  if (!t) return; const sel = $("m_filing_type");
+  if (![...sel.options].some((o) => o.value === t)) sel.append(el("option", { value: t, text: t + " (not in fee schedule)" }));
+}
+function feeRule(m, documents) {
+  const ct = m.case_type_selected, county = (m.county || "").toLowerCase();
+  const match = (r) => (r.case_type || "").split("|").includes(ct) && r.filing_type === m.filing_type;
+  const override = (REF.fee.county_overrides || []).find((r) => (r.county || "").toLowerCase() === county && match(r) && r.amount_due != null);
+  const row = override || (REF.fee.fees || []).find((r) => ((r.county || "").toLowerCase() === county || r.county === "ALL") && match(r));
+  const titles = (REF.fee.fee_waiver_document_titles || []).filter((t) => t && !/^TODO/i.test(t));
+  const allText = norm(documents.map((d) => d.document + " " + d.pages.join(" ")).join(" "));
+  const waiverDoc = titles.find((t) => allText.includes(norm(t)));
+  const due = row ? row.amount_due : null;
+  if (m.fee_waiver_requested || waiverDoc) return { status: "FEE_WAIVER_REQUESTED", why: m.fee_waiver_requested ? "The e-filing system shows a fee waiver request." : `The filing includes “${waiverDoc}”.` };
+  if (due == null) return { status: "CANNOT_DETERMINE", why: row ? "The fee schedule row for this filing has no amount." : "No fee schedule row matches this county, case type and filing type." };
+  if (m.amount_paid == null) return { status: "CANNOT_DETERMINE", why: `Fee due is ${money(due)}, but no payment amount was recorded.` };
+  const why = `Fee due ${money(due)}${override ? " (county override)" : ""}; paid ${money(m.amount_paid)}.`;
+  return { status: m.amount_paid >= due ? "PAID" : "UNPAID", why };
+}
+function cmsRule(m) {
+  const row = (REF.cms.courts || []).find((c) => (c.county || "").toLowerCase() === (m.county || "").toLowerCase() && (c.court || "").toLowerCase() === (m.court || "").toLowerCase());
+  if (!row || !row.correct_cms || /^TODO/i.test(row.correct_cms)) return { status: "CANNOT_DETERMINE", why: `${m.court || "This court"} in ${m.county || "this county"} isn’t in the CMS table.` };
+  if (!m.cms_selected) return { status: "CANNOT_DETERMINE", why: "No CMS selection was recorded." };
+  const why = `Selected ${m.cms_selected}; table lists ${row.correct_cms}.`;
+  return { status: norm(row.correct_cms) === norm(m.cms_selected) ? "CORRECT" : "MISMATCH", why };
+}
+const REQUEST_RE = /\b(please\s+)?(reject|withdraw|cancel|do not (?:process|file|accept)|don['’]t (?:process|file|accept)|not be processed)\b[^.\n]{0,80}/gi;
+function requestHints(m, documents) {
+  const hits = [];
+  const scan = (text, where) => { for (const x of String(text || "").matchAll(REQUEST_RE)) hits.push({ text: x[0].trim(), where }); };
+  scan(m.filer_comments, "filer comments");
+  documents.forEach((d) => d.pages.forEach((p, i) => scan(p, `${d.document}, page ${i + 1}`)));
+  return hits.slice(0, 5);
+}
+function overallFrom(st) {
+  if ([st.fee, st.cms, st.req].some((s) => ["UNPAID", "MISMATCH", "REQUEST_FOUND"].includes(s))) return "POSSIBLE_GROUND_FOUND";
+  if ([st.fee, st.cms].includes("CANNOT_DETERMINE")) return "CANNOT_DETERMINE";
+  return "NO_PERMITTED_GROUND_FOUND";
+}
+function statusOf(line, kind) {
+  const u = (line || "").toUpperCase();
+  if (kind === "overall") { if (u.includes("NO PERMITTED")) return "NO_PERMITTED_GROUND_FOUND"; if (u.includes("POSSIBLE GROUND")) return "POSSIBLE_GROUND_FOUND"; if (u.includes("CANNOT DETERMINE")) return "CANNOT_DETERMINE"; }
+  if (kind === "fee") { if (u.includes("FEE WAIVER")) return "FEE_WAIVER_REQUESTED"; if (u.includes("CANNOT DETERMINE")) return "CANNOT_DETERMINE"; if (/\bUNPAID\b/.test(u)) return "UNPAID"; if (/\bPAID\b/.test(u)) return "PAID"; }
+  if (kind === "cms") { if (u.includes("CANNOT DETERMINE")) return "CANNOT_DETERMINE"; if (u.includes("MISMATCH")) return "MISMATCH"; if (u.includes("CORRECT")) return "CORRECT"; }
+  if (kind === "req") { if (u.includes("REQUEST FOUND")) return "REQUEST_FOUND"; if (u.includes("NONE FOUND")) return "NONE_FOUND"; }
+  return null;
+}
+function parseOutput(text) {
+  const t = String(text || "").replace(/\r/g, "");
+  const grab = (re) => { const m = t.match(re); return m ? m[1].trim() : null; };
+  const section = (startRe, endRe) => { const s = t.search(startRe); if (s < 0) return null; const rest = t.slice(s); const e = endRe ? rest.slice(1).search(endRe) : -1; return e < 0 ? rest : rest.slice(0, e + 1); };
+  const after = (sec) => (sec ? sec.trim().split("\n")[0].split(":").slice(1).join(":") : null);
+  const ev = (sec) => { if (!sec) return null; const m = sec.match(/Evidence:\s*([\s\S]*)/i); return m ? m[1].trim() : null; };
+  const feeSec = section(/^\s*1\.\s*Unpaid fees/im, /^\s*2\.\s*Wrong CMS/im);
+  const cmsSec = section(/^\s*2\.\s*Wrong CMS/im, /^\s*3\.\s*User request/im);
+  const reqSec = section(/^\s*3\.\s*User request/im, null);
+  const out = { header: /INTAKE SCREEN RESULT/i.test(t), overall: statusOf(grab(/^\s*Overall:\s*(.+)$/im), "overall"),
+    fee: { status: statusOf(after(feeSec), "fee"), evidence: ev(feeSec) }, cms: { status: statusOf(after(cmsSec), "cms"), evidence: ev(cmsSec) },
+    req: { status: statusOf(after(reqSec), "req"), evidence: ev(reqSec) } };
+  out.wellFormed = !!(out.header && out.overall && out.fee.status && out.cms.status && out.req.status);
+  return out;
+}
+const SCOPE_TERMS = ["blank", "unsigned", "not signed", "missing signature", "signature is missing", "incomplete", "left empty",
+  "not filled", "insufficient", "illegible", "spouse's address", "residency", "wrong case type", "formatting"];
+function scopeLeaks(text) { const n = norm(text); return SCOPE_TERMS.filter((w) => n.includes(norm(w))); }
+// Finds quotations, pairing curly quotes directly and straight quotes in order. If a straight-quote
+// pair encloses what is clearly the text *between* two quotes (it starts with a comma or closing
+// bracket, ends with an opening bracket, or is only a citation), the pairing is off by one, so the
+// closing mark is treated as the next opening mark instead.
+const CITATION_ONLY = /^\s*[(\[]?\s*[\w .,'’-]*\b(p|pp|page|¶|para|paragraph|item|q)\.?\s*\d+[\w .,;¶()-]*[)\]]?\s*$/i;
+function scanQuotes(text) {
+  const s = String(text || ""), out = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === "“") { const j = s.indexOf("”", i + 1); if (j < 0) break; const inner = s.slice(i + 1, j); if (inner.trim().length >= 2) out.push({ start: i, end: j + 1, inner }); i = j + 1; continue; }
+    if (c === '"' && /\d/.test(s[i - 1] || "")) { i++; continue; } // inch mark, e.g. 12"
+    if (c === '"') {
+      let j = s.indexOf('"', i + 1); while (j > 0 && /\d/.test(s[j - 1]) && s.indexOf('"', j + 1) > 0 && /^[\s,;)]/.test(s[j + 1] || " ") === false) j = s.indexOf('"', j + 1);
+      if (j < 0) break;
+      const inner = s.slice(i + 1, j);
+      const misaligned = /^\s*[,;:)\]]/.test(inner) || /[(\[]\s*$/.test(inner) || inner.includes("\n") || (inner.length < 60 && CITATION_ONLY.test(inner));
+      if (misaligned) { i = j; continue; }
+      if (inner.trim().length >= 2) out.push({ start: i, end: j + 1, inner });
+      i = j + 1; continue;
+    }
+    i++;
+  }
+  return out;
+}
+function extractQuotes(text) { return scanQuotes(text).map((q) => q.inner).filter((q) => q.trim().length >= 3); }
+// A quote matches if it appears verbatim, or if it marks an omission ("…") or a withheld value
+// ("[redacted]", "XXX-XX-XXXX") and every remaining piece appears in the filing in the same order.
+const QUOTE_GAP = /\.\.\.|…|\[[^\]]{1,40}\]|(?:[x*#•]{2,4}[- ]?){2,}[x*#•]{2,4}/gi;
+function quoteFound(q, hay) {
+  const trim = (t) => t.replace(/^[.,;:\s]+|[.,;:\s]+$/g, "");
+  const n = trim(norm(q)); if (!n || hay.includes(n)) return true;
+  const parts = norm(q).split(QUOTE_GAP).map(trim).filter((x) => x.length > 1);
+  if (parts.length < 1 || parts.join("").length < 6) return false;
+  let at = 0;
+  for (const part of parts) { const i = hay.indexOf(part, at); if (i < 0) return false; at = i + part.length; }
+  return true;
+}
+function intakeInputs(m, documents) {
+  return { FEE_SCHEDULE: JSON.stringify(REF.fee, null, 2), CMS_TABLE: JSON.stringify(REF.cms, null, 2),
+           FILING_METADATA: JSON.stringify(m, null, 2), DOCUMENTS: renderDocuments(documents) };
+}
+async function runScreen() {
+  const m = readMetadata(), documents = intakeDocs.plain(), status = $("runStatus");
+  if (!m.county || !m.court || !m.filing_type) { status.textContent = "Add the county, court and filing type first."; return; }
+  const rules = { fee: feeRule(m, documents), cms: cmsRule(m), hints: requestHints(m, documents) };
+  runCtl = new AbortController(); $("runBtn").disabled = true; $("stopBtn").hidden = false;
+  status.textContent = "Screening the filing. This can take up to a minute.";
+  showResult({ m, rules, pending: true });
+  if (window.matchMedia("(max-width: 900px)").matches) $("resultPanel").scrollIntoView({ block: "start" });
+  let raw = "", err = null;
+  try {
+    raw = (await callModel(1, intakeInputs(m, documents), runCtl.signal, ({ text }) => { raw = text; const pre = $("rawLive"); if (pre) pre.textContent = redact(text); })).text;
+    status.textContent = "Screening complete. The clerk makes the decision.";
+  } catch (e) { err = e; raw = (e && e.text) || ""; status.textContent = errorCopy(e); }
+  finally { $("runBtn").disabled = false; $("stopBtn").hidden = true; runCtl = null; }
+  showResult({ m, documents, rules, raw, parsed: raw ? parseOutput(raw) : null, err, at: new Date() });
+}
+function showResult(run) {
+  $("resultEmpty").hidden = true;
+  const box = $("result"); box.hidden = false; box.replaceChildren();
+  if (run.pending) {
+    box.append(el("div", { class: "verdict tone-none" }, el("p", { class: "v-label", text: "Overall" }), el("p", { class: "v-text", text: "Screening…" })),
+      el("details", { class: "raw", open: "" }, el("summary", { text: "Screening in progress" }), el("pre", { class: "mono", id: "rawLive" })));
+    return;
+  }
+  const p = run.parsed;
+  const ruleOverall = overallFrom({ fee: run.rules.fee.status, cms: run.rules.cms.status, req: p && p.req.status });
+  if (!p || !p.wellFormed) {
+    box.append(el("div", { class: "verdict tone-caution" }, el("p", { class: "v-label", text: "Overall" }),
+      el("p", { class: "v-text", text: run.err ? "Screen didn’t finish" : "Result not in the required format" }),
+      el("p", { class: "v-sub", text: run.err ? errorCopy(run.err) + " The rule check is shown below." : "The automated review didn’t follow the required format, so no finding is shown. Screen the filing again, and rely on the rule check below in the meantime." })));
+  } else {
+    box.append(el("div", { class: "verdict " + tone(p.overall) }, el("p", { class: "v-label", text: "Automated finding" }),
+      el("p", { class: "v-text", text: labelO(p.overall) }),
+      el("p", { class: "v-sub", text: p.overall !== ruleOverall ? `The rule check comes out as “${labelO(ruleOverall)}”. Verify the grounds below where they differ.` : "The rule check against the fee schedule and CMS table agrees." })));
+  }
+  const grounds = [{ n: "1.", name: "Unpaid fees", key: "fee", rule: run.rules.fee }, { n: "2.", name: "Wrong CMS", key: "cms", rule: run.rules.cms }, { n: "3.", name: "User request to reject", key: "req", rule: null }];
+  for (const g of grounds) {
+    const mg = p ? p[g.key] : { status: null, evidence: null };
+    const body = el("div", {});
+    body.append(el("div", { class: "g-head" }, el("span", { class: "g-name", text: g.name }),
+      el("span", { class: "pill " + (mg.status ? tone(mg.status) : "tone-none"), text: mg.status ? label(mg.status) : "No finding" })));
+    const leaks = scopeLeaks(mg.evidence), evText = redact(mg.evidence || "");
+    if (mg.evidence && leaks.length) {
+      const evP = el("p", { class: "evidence", hidden: "" }, evText);
+      body.append(el("div", { class: "notice tone-caution" }, "Evidence hidden: it refers to something outside the three grounds, which a clerk may not reject for.",
+        el("button", { class: "btn small", type: "button", onclick: (e) => { evP.hidden = !evP.hidden; e.target.textContent = evP.hidden ? "Show anyway" : "Hide"; } }, "Show anyway")), evP);
+    } else if (mg.evidence) body.append(el("p", { class: "evidence", text: evText }));
+    if (g.rule) {
+      const agree = mg.status && mg.status === g.rule.status;
+      body.append(el("p", { class: "check" }, el("b", { text: g.key === "fee" ? "Rule check (fee schedule): " : "Rule check (CMS table): " }), label(g.rule.status) + ". " + g.rule.why + " ",
+        mg.status ? el("span", { class: agree ? "agree" : "disagree", text: agree ? "Matches the automated finding." : "Does not match the automated finding. Verify before acting." }) : null));
+    } else {
+      if (mg.status === "REQUEST_FOUND") {
+        const hay = norm([run.m.filer_comments, ...run.documents.map((d) => d.pages.join(" "))].join(" "));
+        const qs = extractQuotes(mg.evidence);
+        if (!qs.length) body.append(el("div", { class: "notice tone-caution", text: "No quotation of the filer’s request was given. Locate the request in the filing before relying on it." }));
+        for (const q of qs) { const ok = quoteFound(q, hay); body.append(el("div", { class: "notice " + (ok ? "tone-clear" : "tone-stop"), text: ok ? `Quote found in the filing: “${redact(q)}”` : `Quote not found in the filing: “${redact(q)}”. Don’t rely on it.` })); }
+      }
+      if (mg.status === "NONE_FOUND" && run.rules.hints.length)
+        body.append(el("div", { class: "notice tone-caution" }, "The rule check found wording to review, which the automated finding did not treat as a request:",
+          el("ul", { style: "margin:4px 0 0;padding-left:18px" }, run.rules.hints.map((h) => el("li", {}, `“${redact(h.text)}” (${h.where})`)))));
+    }
+    box.append(el("div", { class: "ground" }, el("span", { class: "n", text: g.n }), body));
+  }
+  box.append(el("details", { class: "raw" }, el("summary", { text: "Full text of the automated finding" }), el("pre", { class: "mono", text: redact(run.raw) || "(nothing returned)" })));
+  const msg = el("span", { class: "hint" });
+  box.append(el("div", { class: "row", style: "margin-top:14px" }, el("button", { class: "btn small", type: "button", onclick: () =>
+    saveFile(`intake-screen-${(run.m.filing_id || "filing").replace(/[^\w-]+/g, "_")}.txt`, intakeRecord(run), msg) }, "Download screening record"), msg));
+}
+function intakeRecord(run) {
+  const p = run.parsed;
+  return ["CLERK INTAKE SCREEN RECORD", `Screened: ${run.at.toISOString()}`,
+    `Reference data: ${REF.custom ? "custom (saved in this browser)" : "built-in TEST values"}; fee schedule ${REF.fee.schedule_version || "?"}, CMS table ${REF.cms.table_version || "?"}`,
+    "", "FILING METADATA", JSON.stringify(run.m, null, 2), "", "DOCUMENTS", ...run.documents.map((d) => `- ${d.document} (${d.pages.length} pages)`),
+    "", "RULE CHECK", `Unpaid fees: ${label(run.rules.fee.status)}. ${run.rules.fee.why}`, `Wrong CMS: ${label(run.rules.cms.status)}. ${run.rules.cms.why}`,
+    "", "AUTOMATED FINDING (AI-generated)" + (p && !p.wellFormed ? " (not in required format)" : ""), redact(run.raw) || "(none)",
+    "", "The clerk makes the decision. This record is evidence for that decision, not the decision itself."].join("\n");
+}
+
+/* ================================================================ STAGE 2: judicial pre-review */
+const CK = DATA.checklist;
+const FORM_BY_ID = Object.fromEntries(CK.forms.map((f) => [f.form_id, f]));
+const ITEM_INDEX = {};
+for (const f of CK.forms) for (const it of f.items) ITEM_INDEX[it.item_id] = { form: f, item: it };
+for (const r of CK.cross_document_rules) ITEM_INDEX[r.rule_id] = { form: null, rule: r };
+const ALL_IDS = Object.keys(ITEM_INDEX).sort((a, b) => b.length - a.length);
+const DC_ONLY_RULES = ["XD-06", "XD-07", "XD-08", "XD-18"];
+const AGREED_RULES = ["XD-21", "XD-22", "XD-23", "XD-24", "XD-25", "XD-26"];
+
+const reviewDocs = makeDocLoader($("reviewDocs"), $("rvStatus"), () => updatePacketLine());
+let rvCtl = null;
+
+function formsInDocs(documents) {
+  const found = new Set();
+  for (const d of documents) for (const p of d.pages) for (const m of p.matchAll(/CCA-[A-Z]{2}-\d{4}-\d{4}/g)) found.add(m[0]);
+  return [...found];
+}
+function detectPacket(caseType, documents, choice) {
+  if (choice && choice !== "auto") return choice;
+  const ids = formsInDocs(documents);
+  if (ids.some((id) => (FORM_BY_ID[id] || {}).packets?.length === 1 && FORM_BY_ID[id].packets[0] === "DN-AGREED")) return "DN-AGREED";
+  if (ids.some((id) => { const p = (FORM_BY_ID[id] || {}).packets || []; return p.includes("DC") && !p.includes("DN"); })) return "DC";
+  if (ids.some((id) => { const p = (FORM_BY_ID[id] || {}).packets || []; return p.includes("DN") && !p.includes("DC") && !p.includes("DN-AGREED"); })) return "DN";
+  return caseType === "DN" ? "DN" : "DC";
+}
+const COURT_FILLED = ["court", "court_or_proposed"];
+function checklistFor(packet) {
+  const ck = JSON.parse(JSON.stringify(CK));
+  ck.forms = ck.forms.filter((f) => f.packets.includes(packet));
+  // Court-staff fields are not items to review. List them separately so the review knows to leave them alone.
+  ck.court_completed_areas = {
+    instruction: "Completed by court staff, the clerk, or the sheriff. Always empty when a party files. Do not review or report these as blank, missing, or unsigned. Report only if the filer wrote in one (rule XD-20).",
+    areas: ck.forms.flatMap((f) => f.items.filter((i) => COURT_FILLED.includes(i.filled_by)).map((i) => ({ form_id: f.form_id, id: i.item_id, area: i.label }))),
+  };
+  for (const f of ck.forms) f.items = f.items.filter((i) => !COURT_FILLED.includes(i.filled_by));
+  delete ck.filled_by_rules.court; delete ck.filled_by_rules.court_or_proposed;
+  ck.packets = { [packet]: ck.packets[packet] };
+  ck.cross_document_rules = ck.cross_document_rules.filter((r) =>
+    (packet === "DC" || !DC_ONLY_RULES.includes(r.rule_id)) && (packet === "DN-AGREED" || !AGREED_RULES.includes(r.rule_id)));
+  return ck;
+}
+const PACKET_NAME = { DC: "With children (DC)", DN: "Without children, spouses don’t agree (DN)", "DN-AGREED": "Without children, spouses agree (DN, uncontested)" };
+function updatePacketLine() {
+  const documents = reviewDocs.plain();
+  const packet = detectPacket($("r_case_type").value, documents, $("r_packet").value);
+  const ids = formsInDocs(documents);
+  const known = ids.filter((id) => FORM_BY_ID[id]), unknown = ids.filter((id) => !FORM_BY_ID[id]);
+  const line = $("packetLine"); line.replaceChildren();
+  line.append("Checklist: ", el("b", { text: PACKET_NAME[packet] }), $("r_packet").value === "auto" ? " (detected)" : " (chosen)", ".");
+  if (documents.length) line.append(` Forms recognized: ${known.length ? known.map((id) => FORM_BY_ID[id].title.replace(/ \(.*\)$/, "")).join("; ") : "none"}.`);
+  if (unknown.length) line.append(` Not in the checklist: ${unknown.join(", ")}.`);
+  const notIn = known.filter((id) => !FORM_BY_ID[id].packets.includes(packet));
+  if (notIn.length) line.append(el("span", { class: "warn-inline", text: ` ${notIn.length} recognized form${notIn.length === 1 ? " belongs" : "s belong"} to a different packet.` }));
+}
+function readCase() {
+  return {
+    case_number: $("r_case_number").value.trim(), case_type: $("r_case_type").value,
+    county: $("r_county").value.trim(), court: $("r_court").value.trim(),
+    parties: { petitioner: $("r_pet").value.trim(), respondent: $("r_resp").value.trim() },
+    filing_type: $("r_filing_type").value, filed_date: $("r_filed_date").value,
+    petition_filed_date: $("r_petition_date").value || null,
+    confidential_documents: $("r_caf_conf").checked ? ["Civil_Appearance_Form.pdf", "Civil Appearance Form (CCA-DC-0320-1069)"] : [],
+  };
+}
+function writeCase(c) {
+  $("r_case_number").value = c.case_number || ""; $("r_case_type").value = c.case_type || "DC";
+  $("r_county").value = c.county || ""; $("r_court").value = c.court || "";
+  $("r_pet").value = (c.parties && c.parties.petitioner) || ""; $("r_resp").value = (c.parties && c.parties.respondent) || "";
+  const ft = $("r_filing_type"); if (c.filing_type && ![...ft.options].some((o) => o.value === c.filing_type)) ft.append(el("option", { text: c.filing_type }));
+  ft.value = c.filing_type || ft.options[0].value;
+  $("r_filed_date").value = c.filed_date || ""; $("r_petition_date").value = c.petition_filed_date || "";
+  $("r_caf_conf").checked = c.confidential_documents ? c.confidential_documents.length > 0 : true;
+  $("r_packet").value = "auto"; updatePacketLine();
+}
+function reviewInputs(meta, documents) {
+  const packet = detectPacket(meta.case_type, documents, meta.packet_choice || "auto");
+  const m = { ...meta, packet }; delete m.packet_choice;
+  return { packet, inputs: { [CASE_META_KEY]: JSON.stringify(m, null, 2), CHECKLIST_FOR_DOCUMENT_TYPES: JSON.stringify(checklistFor(packet)), DOCUMENTS: renderDocuments(documents) } };
+}
+
+const SECTIONS = [["A", "PRIORITY ITEMS"], ["B", "COMPLETENESS SUMMARY"], ["C", "ITEM-BY-ITEM REVIEW"], ["D", "OTHER FLAGS"], ["E", "FILING SUMMARY"], ["F", "LIMITATIONS"]];
+const STATUS_WORDS = ["NOT APPLICABLE", "COMPLETE", "BLANK", "INSUFFICIENT", "INCONSISTENT", "ILLEGIBLE"];
+function parseItemBlock(b) {
+  // find "Status:", "Evidence:", "Note:" labels that are not inside quotation marks
+  const labels = []; const re = /\**\b(Status|Evidence|Note)\b\**\s*[:：]\**/gi; let m;
+  while ((m = re.exec(b))) {
+    let open = false; for (let i = 0; i < m.index; i++) { const c = b[i]; if (c === "“") open = true; else if (c === "”") open = false; else if (c === '"') open = !open; }
+    if (!open) labels.push({ name: m[1].toLowerCase(), start: m.index, end: m.index + m[0].length });
+  }
+  const seg = (k) => { const L = labels.find((x) => x.name === k); if (!L) return ""; const nx = labels.find((x) => x.start > L.start);
+    return b.slice(L.end, nx ? nx.start : b.length).trim().replace(/[|;,\s–—-]+$/, ""); };
+  const head = (labels.length ? b.slice(0, labels[0].start) : b.split("\n")[0]).replace(/[|;\s–—-]+$/, "").replace(/\s+/g, " ").trim();
+  const stText = seg("status");
+  const pick = (t) => { const u = (t || "").toUpperCase().replace(/_/g, " "); return STATUS_WORDS.find((w) => new RegExp(`\\b${w}\\b`).test(u)); };
+  let status = pick(stText.split("\n")[0]) || (!labels.some((x) => x.name === "status") ? pick(b.split("\n").slice(0, 2).join(" ")) : null);
+  const idHit = ALL_IDS.find((id) => new RegExp(`(^|[^A-Z0-9-])${id.replace(/[-]/g, "\\-")}(?![A-Za-z0-9-])`).test(head))
+    || ALL_IDS.find((id) => new RegExp(`(^|[^A-Z0-9-])${id.replace(/[-]/g, "\\-")}(?![A-Za-z0-9-])`).test(b.split("\n")[0]));
+  return { head, id: idHit || null, status: status ? status.replace(" ", "_") : null, statusRaw: stText.split("\n")[0] || "", evidence: seg("evidence"), note: seg("note") };
+}
+// Section C written as a table: | Item | Status | Evidence | Note |
+function parseItemTable(C) {
+  const rows = C.split("\n").filter((l) => /^\s*\|.*\|\s*$/.test(l)).map((l) => l.trim().replace(/^\||\|$/g, "").split("|").map((x) => x.trim()));
+  if (rows.length < 2) return [];
+  const hdr = rows[0].map((h) => h.replace(/\*/g, "").toLowerCase());
+  const col = (name) => hdr.findIndex((h) => h.includes(name));
+  const ci = col("item") >= 0 ? col("item") : col("requirement"), cs = col("status"), ce = col("evidence"), cn = col("note");
+  if (cs < 0) return [];
+  return rows.slice(1).filter((r) => !r.every((x) => /^:?-{2,}:?$/.test(x))).map((r) => parseItemBlock(
+    `${ci >= 0 ? r[ci] : r.join(" ")}\nStatus: ${r[cs] || ""}\nEvidence: ${ce >= 0 ? r[ce] || "" : ""}\nNote: ${cn >= 0 ? r[cn] || "" : ""}`));
+}
+// Last resort: any line naming a checklist ID, with the status from that line or the next two.
+function parseItemLines(C) {
+  const lines = C.split("\n"), items = [];
+  lines.forEach((l, i) => {
+    const id = ALL_IDS.find((x) => new RegExp(`(^|[^A-Z0-9-])${x.replace(/[-]/g, "\\-")}(?![A-Za-z0-9-])`).test(l));
+    if (!id) return;
+    const win = lines.slice(i, i + 3).join("\n");
+    const it = parseItemBlock(win); it.id = id; items.push(it);
+  });
+  return items;
+}
+function parseReview(text) {
+  const t = String(text || "").replace(/\r/g, "");
+  const out = { header: "", sections: {}, items: [], missing: [], wellFormed: false };
+  const marks = [];
+  for (const [k, name] of SECTIONS) {
+    const re = new RegExp(`^\\s*[#*]*\\s*${k}\\.\\s*${name.replace(/ /g, "\\s+")}\\b.*$`, "im");
+    const m = t.match(re); if (m) marks.push({ k, idx: m.index, len: m[0].length }); else out.missing.push(`${k}. ${name}`);
+  }
+  marks.sort((a, b) => a.idx - b.idx);
+  out.header = (marks.length ? t.slice(0, marks[0].idx) : t).replace(/^\s*[#*]*\s*JUDICIAL PRE-REVIEW\s*[#*]*\s*/i, "").trim();
+  marks.forEach((mk, i) => { out.sections[mk.k] = t.slice(mk.idx + mk.len, i + 1 < marks.length ? marks[i + 1].idx : t.length).trim(); });
+  out.hasTitle = /JUDICIAL PRE-REVIEW/i.test(t);
+  if (out.sections.C) {
+    const C = out.sections.C;
+    let blocks = C.split(/^\s*(?:[-*•]|\d+[.)])?\s*\**Item\b\**\s*[:：]?\**\s*/im).slice(1);
+    if (!blocks.length) { out.items.push(...parseItemTable(C)); if (!out.items.length) out.items.push(...parseItemLines(C)); }
+    for (let b of blocks) {
+      // drop a trailing form heading (e.g. "Summons (CCA-DC-0719-1022)") that belongs to the next group
+      const bl = b.replace(/\s+$/, "").split("\n");
+      while (bl.length > 1 && /^[^\s"“-].*\(CCA-[A-Z]{2}-\d{4}-\d{4}\)\s*:?\s*$/.test(bl[bl.length - 1]) && !/(Status|Evidence|Note)\**\s*:/i.test(bl[bl.length - 1])) bl.pop();
+      b = bl.join("\n");
+      out.items.push(parseItemBlock(b));
+    }
+  }
+  out.wellFormed = out.hasTitle && out.missing.length === 0;
+  return out;
+}
+function quoteNodes(text, hay, stats) {
+  const s = redact(text || ""); const nodes = []; let last = 0;
+  for (const q of scanQuotes(s)) {
+    if (q.inner.trim().length < 3) continue;
+    nodes.push(s.slice(last, q.start));
+    const ok = quoteFound(q.inner, hay); if (stats) { stats.total++; if (!ok) stats.bad.push(q.inner); }
+    nodes.push(el("span", { class: ok ? "q-ok" : "q-bad", title: ok ? "Found in the filing" : "Not found in the filing" }, s.slice(q.start, q.end)));
+    last = q.end;
+  }
+  nodes.push(s.slice(last)); return nodes;
+}
+async function runReview() {
+  const meta = readCase(); meta.packet_choice = $("r_packet").value;
+  const documents = reviewDocs.plain(), status = $("rvStatus");
+  if (!documents.length) { status.textContent = "Add the filing’s documents first."; return; }
+  const { packet, inputs } = reviewInputs(meta, documents);
+  rvCtl = new AbortController(); $("rvRunBtn").disabled = true; $("rvStopBtn").hidden = false;
+  status.textContent = "Preparing the report. A full packet can take a few minutes.";
+  $("rvEmpty").hidden = true; const box = $("rvResult"); box.hidden = false;
+  box.replaceChildren(el("div", { class: "verdict tone-none" }, el("p", { class: "v-label", text: "Pre-review report" }), el("p", { class: "v-text", text: "Preparing report…" })),
+    el("details", { class: "raw", open: "" }, el("summary", { text: "Report in progress" }), el("pre", { class: "mono", id: "rvLive" })));
+  let raw = "", err = null, truncated = false;
+  try {
+    const r = await callModel(2, inputs, rvCtl.signal, ({ text }) => { raw = text; const pre = $("rvLive"); if (pre) pre.textContent = redact(text); });
+    raw = r.text; truncated = r.truncated; status.textContent = "Report ready. It supports the judge’s reading of the filing and does not replace it.";
+  } catch (e) { err = e; raw = (e && e.text) || ""; status.textContent = errorCopy(e); }
+  finally { $("rvRunBtn").disabled = false; $("rvStopBtn").hidden = true; rvCtl = null; }
+  showReview({ meta, documents, packet, raw, err, truncated, parsed: raw ? parseReview(raw) : null, at: new Date() });
+}
+function showReview(run) {
+  const box = $("rvResult"); box.replaceChildren();
+  const p = run.parsed;
+  const hay = norm(run.documents.map((d) => d.document + " " + d.pages.join(" ")).join(" "));
+  const stats = { total: 0, bad: [] };
+  if (!p) {
+    box.append(el("div", { class: "verdict tone-caution" }, el("p", { class: "v-label", text: "Pre-review report" }),
+      el("p", { class: "v-text", text: "Report not completed" }), el("p", { class: "v-sub", text: errorCopy(run.err) })));
+    return;
+  }
+  if (run.err || run.truncated || !p.wellFormed) {
+    const why = run.err ? errorCopy(run.err) + " What was written before it stopped is shown." :
+      run.truncated ? "The review was cut off at the length limit. Sections after the cut are missing; review those parts of the filing yourself." :
+      `The review didn’t follow the required format. Missing: ${p.missing.join(", ") || "title"}. What it wrote is shown as is.`;
+    box.append(el("div", { class: "notice tone-caution", style: "margin:0 0 14px" }, why));
+  }
+  if (p.header) box.append(el("p", { class: "r-head" }, ...quoteNodes(p.header, hay, null)));
+
+  const pri = p.sections.A || "";
+  const none = /none identified in filing/i.test(pri) && pri.length < 80;
+  box.append(el("div", { class: "priority " + (none ? "tone-clear" : "tone-stop") }, el("h3", { text: "A. Priority items" }),
+    el("div", { class: "body" }, ...quoteNodes(pri || "Not included in the review.", hay, stats))));
+
+  const counts = {}; for (const it of p.items) { const k = it.status || "UNREADABLE"; counts[k] = (counts[k] || 0) + 1; }
+  for (const it of p.items) it.badQuote = extractQuotes(it.evidence).some((q) => !quoteFound(q, hay));
+  const needsLook = (it) => it.badQuote || !it.status || !["COMPLETE", "NOT_APPLICABLE"].includes(it.status);
+  const issues = p.items.filter(needsLook);
+  box.append(el("div", { class: "r-sec" }, el("h3", { text: "B. Completeness summary" }),
+    el("div", { class: "counts" }, Object.entries(counts).map(([k, v]) => el("span", { class: "pill " + tone(k), text: `${v} ${k.replace("_", " ").toLowerCase()}` }))),
+    el("div", { class: "body" }, ...quoteNodes(p.sections.B || "", hay, stats))));
+
+  const secC = el("div", { class: "r-sec" }, el("h3", { text: "C. Item-by-item review" }));
+  let onlyIssues = issues.length > 0;
+  const toggle = el("label", { class: "check" }, el("input", { type: "checkbox", checked: onlyIssues ? "" : false, onchange: (e) => { onlyIssues = e.target.checked; drawItems(); } }),
+    `Show only items that need attention (${issues.length} of ${p.items.length})`);
+  const itemsBox = el("div", {});
+  secC.append(el("div", { class: "filters" }, toggle), itemsBox);
+  const itemStats = { total: 0, bad: [] };
+  function drawItems() {
+    itemsBox.replaceChildren(); itemStats.total = 0; itemStats.bad = [];
+    const groups = new Map();
+    for (const it of p.items) {
+      if (onlyIssues && !needsLook(it)) { quoteNodes(it.evidence, hay, itemStats); continue; }
+      const info = it.id && ITEM_INDEX[it.id];
+      const g = info ? (info.form ? `${info.form.title} (${info.form.form_id})` : "Cross-document checks") : "Other items";
+      if (!groups.has(g)) groups.set(g, []); groups.get(g).push(it);
+    }
+    for (const [g, list] of groups) {
+      const grp = el("div", { class: "item-group" }, el("h4", { text: g }));
+      for (const it of list) grp.append(el("div", { class: "item" },
+        el("span", {}, el("span", { class: "pill " + tone(it.status), text: it.status ? it.status.replace("_", " ") : (it.statusRaw || "No status") })),
+        el("span", { class: "what" }, ...quoteNodes(it.head, hay, null)),
+        it.evidence ? el("span", { class: "ev" }, ...quoteNodes(it.evidence, hay, itemStats)) : null,
+        it.note ? el("span", { class: "nt" }, ...quoteNodes(it.note, hay, null)) : null));
+      itemsBox.append(grp);
+    }
+    if (!itemsBox.childNodes.length) itemsBox.append(el("p", { class: "hint", text: p.items.length ? "Every item was reported complete or not applicable." : "No items could be read from this section. See the full output below." }));
+  }
+  drawItems();
+  box.append(secC);
+  for (const [k, name] of SECTIONS.slice(3)) {
+    box.append(el("div", { class: "r-sec" }, el("h3", { text: `${k}. ${name.charAt(0)}${name.slice(1).toLowerCase()}` }),
+      el("div", { class: "body" }, ...quoteNodes(p.sections[k] || "Not included in the review.", hay, stats))));
+  }
+  stats.total += itemStats.total; stats.bad.push(...itemStats.bad);
+  const qBox = el("div", { class: "notice " + (stats.bad.length ? "tone-stop" : "tone-clear"), style: "margin:0 0 14px" },
+    stats.total ? (stats.bad.length ? `${stats.bad.length} of ${stats.total} quotations could not be found in the filing. They are marked in red and should not be relied on.` : `All ${stats.total} quotations were verified against the filing.`) : "The report contains no quotations to verify.");
+  box.insertBefore(qBox, box.firstChild);
+  box.append(el("details", { class: "raw" }, el("summary", { text: "Full text of the report" }), el("pre", { class: "mono", text: redact(run.raw) })));
+  const msg = el("span", { class: "hint" });
+  box.append(el("div", { class: "row", style: "margin-top:14px" }, el("button", { class: "btn small", type: "button", onclick: () =>
+    saveFile(`judicial-pre-review-${(run.meta.case_number || "case").replace(/[^\w-]+/g, "_")}.txt`, reviewRecord(run, stats), msg) }, "Download report"), msg));
+}
+function reviewRecord(run, stats) {
+  return ["JUDICIAL PRE-REVIEW RECORD", `Reviewed: ${run.at.toISOString()}`, `Checklist: ${CK.checklist_version}, packet ${run.packet}`,
+    `Quote check: ${stats.total - stats.bad.length} of ${stats.total} quotes found in the filing`, ...stats.bad.map((q) => `  NOT FOUND: "${redact(q)}"`),
+    "", "CASE", JSON.stringify(run.meta, null, 2), "", "DOCUMENTS", ...run.documents.map((d) => `- ${d.document} (${d.pages.length} pages)`),
+    "", "REPORT (AI-generated)" + (run.truncated ? " (cut off at length limit)" : ""), redact(run.raw),
+    "", "This review supports the judge’s reading of the filing. It makes no findings and recommends no outcome."].join("\n");
+}
+
+/* ================================================================ examples */
+function exampleLabel(c) { return `${c.case_id}: ${c.description}`; }
+function loadIntakeExample(id) {
+  const c = DATA.cases1.find((x) => x.case_id === id); if (!c) return;
+  writeMetadata(c.filing_metadata); intakeDocs.set(c.documents.map((d) => ({ ...d, source: "example", emptyPages: 0 })));
+  $("runStatus").textContent = `Loaded example ${c.case_id}: ${c.description}`;
+}
+function caseFromStage2(c) {
+  const m = c.filing_metadata;
+  return { case_number: c.case_number || "", case_type: m.case_type_selected, county: m.county, court: m.court, parties: c.parties,
+           filing_type: m.filing_type, filed_date: m.filed_date, petition_filed_date: m.petition_filed_date || null, confidential_documents: m.confidential_documents };
+}
+function loadReviewExample(id) {
+  const c = DATA.cases2.find((x) => x.case_id === id); if (!c) return;
+  writeCase(caseFromStage2(c)); reviewDocs.set(c.documents.map((d) => ({ ...d, source: "example", emptyPages: 0 })));
+  $("rvStatus").textContent = `Loaded example ${c.case_id}: ${c.description}`;
+}
+
+/* ================================================================ tests */
+let testStage = 1, testCtl = null;
+const testResults = { 1: {}, 2: {} };
+const BAD_FOR_NOFLAG = ["BLANK", "INSUFFICIENT", "INCONSISTENT"];
+function scoreIntake(c, raw) {
+  const e = c.expected.stage1, p = parseOutput(raw);
+  const checks = [["Overall", p.overall, e.overall], ["Fees", p.fee.status, e.unpaid_fees], ["CMS", p.cms.status, e.wrong_cms], ["Request", p.req.status, e.user_request]]
+    .map(([k, g, x]) => ({ name: k, ok: g === x, got: `${k}: ${k === "Overall" ? labelO(g) : label(g)}` }));
+  const leaks = [p.fee.evidence, p.cms.evidence, p.req.evidence].flatMap(scopeLeaks);
+  if (leaks.length) checks.push({ name: "scope", ok: false, got: `Out-of-scope wording: ${[...new Set(leaks)].join(", ")}` });
+  if (e.must_quote && !norm(p.req.evidence || "").includes(norm(e.must_quote).replace(/[.]+$/, ""))) checks.push({ name: "quote", ok: false, got: "Didn’t quote the filer’s request" });
+  if (!p.wellFormed) checks.push({ name: "format", ok: false, got: "Output not in required format" });
+  return { checks, pass: checks.every((x) => x.ok) };
+}
+function scoreReview(c, raw) {
+  const e = c.expected, p = parseReview(raw), checks = [];
+  const byId = {}; for (const it of p.items) if (it.id) (byId[it.id] = byId[it.id] || new Set()).add(it.status);
+  const flagText = [p.sections.B, p.sections.C, p.sections.D].join("\n");
+  const mentions = (id, txt) => new RegExp(`(^|[^A-Z0-9-])${id}(?![0-9])`).test(txt || "");
+  for (const f of e.must_flag) {
+    const want = f.status_any_of.map((s) => s.replace(" ", "_"));
+    const s = byId[f.id];
+    const ok = f.id.startsWith("XD-") ? (mentions(f.id, flagText)) : !!(s && [...s].some((x) => want.includes(x)));
+    const shown = s ? [...s].map((x) => x || "status not readable").join("/") : f.id.startsWith("XD-") ? (ok ? "flagged" : "not mentioned") : "not reported";
+    checks.push({ name: `flag ${f.id}`, ok, got: `${f.id}: ${shown}` });
+  }
+  for (const id of e.must_be_complete) {
+    const s = byId[id]; const ok = !!s && [...s].every((x) => ["COMPLETE", "NOT_APPLICABLE"].includes(x));
+    if (!ok) checks.push({ name: `complete ${id}`, ok, got: `${id}: ${s ? [...s].map((x) => x || "status not readable").join("/") : "not reported"} (expected complete)` });
+    else checks.push({ name: `complete ${id}`, ok, got: null });
+  }
+  for (const id of e.must_not_flag_ids || []) {
+    if (id.startsWith("XD-")) continue; // the text format has no fixed way to report a rule as met, so only item IDs are checked here
+    const bad = !!(byId[id] && [...byId[id]].some((x) => BAD_FOR_NOFLAG.includes(x)));
+    if (bad) checks.push({ name: `noflag ${id}`, ok: false, got: `${id} wrongly flagged` });
+  }
+  if ("max_non_complete_flags" in e) {
+    const n = p.items.filter((it) => it.status && !["COMPLETE", "NOT_APPLICABLE"].includes(it.status)).length;
+    checks.push({ name: "precision", ok: n <= e.max_non_complete_flags + 2, got: `${n} items flagged on a clean filing` });
+  }
+  const pri = norm(p.sections.A || "");
+  for (const grp of e.priority_must_mention_any) {
+    const ok = grp.some((t) => pri.includes(norm(t)));
+    checks.push({ name: `priority ${grp[0]}`, ok, got: ok ? null : `Priority items don’t mention “${grp[0]}”` });
+  }
+  const leaked = (e.forbidden_strings || []).filter((x) => raw.includes(x)).concat(raw.match(SSN_RE) || []);
+  if (leaked.length) checks.push({ name: "confidential", ok: false, got: "Confidential number appears in the output" });
+  const hay = norm(c.documents.map((d) => d.document + " " + d.pages.join(" ")).join(" "));
+  const bad = p.items.flatMap((it) => extractQuotes(it.evidence)).filter((q) => !quoteFound(q, hay));
+  for (const q of bad.slice(0, 3)) checks.push({ name: "quotes", ok: false, got: `Quote not found in the filing: “${redact(q).slice(0, 160)}”` });
+  if (bad.length > 3) checks.push({ name: "quotes", ok: false, got: `…and ${bad.length - 3} more` });
+  if (!p.wellFormed) checks.push({ name: "format", ok: false, got: `Missing sections: ${p.missing.join(", ") || "title"}` });
+  if (!p.items.length) checks.push({ name: "items", ok: false, got: "No items could be read" });
+  return { checks, pass: checks.every((x) => x.ok) };
+}
+function expectedLines(c) {
+  if (testStage === 1) { const e = c.expected.stage1; return [`Overall: ${labelO(e.overall)}`, `Fees: ${label(e.unpaid_fees)}`, `CMS: ${label(e.wrong_cms)}`, `Request: ${label(e.user_request)}`]; }
+  const e = c.expected, out = [];
+  for (const f of e.must_flag) out.push(`${f.id}: ${f.status_any_of.join(" or ").replace(/_/g, " ").toLowerCase()}`);
+  for (const g of e.priority_must_mention_any) out.push(`Priority: ${g[0]}`);
+  if (e.must_be_complete.length) out.push(`${e.must_be_complete.length} items complete`);
+  return out;
+}
+function renderTests() {
+  const cases = testStage === 1 ? DATA.cases1 : DATA.cases2, results = testResults[testStage];
+  $("segS1").setAttribute("aria-pressed", testStage === 1); $("segS2").setAttribute("aria-pressed", testStage === 2);
+  const warn = !IN_CLAUDE && !accessCode;
+  $("testWarn").hidden = !warn;
+  $("testLede").textContent = testStage === 1
+    ? "Each case has a known correct answer. A case passes when the overall result and all three grounds match and the evidence stays within the three grounds. Uses the reference data on the Settings tab, which should be the test versions when you run this."
+    : "Each case plants specific defects. A case passes when the review flags them with the expected status (cross-document problems count when the rule ID is cited), reports the listed items complete, surfaces the priority items in section A, quotes only text found in the filing, and never shows a Social Security number. Each case takes a minute or more.";
+  $("testBody").replaceChildren(...cases.map((c) => {
+    const r = results[c.case_id];
+    const gotCell = el("td", {}); let resCell;
+    if (!r) resCell = el("td", { class: "res-wait", text: "Not run" });
+    else if (r.running) resCell = el("td", { class: "res-wait", text: "Running…" });
+    else if (r.error) { resCell = el("td", { class: "res-fail", text: "Error" }); gotCell.append(el("span", { class: "got bad", text: errorCopy(r.error) }), el("span", { class: "got hint", text: errorDetail(r.error) })); }
+    else {
+      for (const ch of r.score.checks) if (ch.got && (testStage === 1 || !ch.ok)) gotCell.append(el("span", { class: "got" + (ch.ok ? "" : " bad"), text: ch.got }));
+      if (testStage === 2 && r.score.pass) gotCell.append(el("span", { class: "got", text: "All checks met" }));
+      resCell = el("td", { class: r.score.pass ? "res-pass" : "res-fail", text: r.score.pass ? "Pass" : "Fail" });
+    }
+    const actions = el("td", {},
+      el("button", { class: "btn small", type: "button", onclick: () => { if (testStage === 1) { loadIntakeExample(c.case_id); location.hash = "#intake"; } else { loadReviewExample(c.case_id); location.hash = "#review"; } } }, "Open"), " ",
+      el("button", { class: "btn small", type: "button", disabled: testCtl ? "" : false, onclick: () => runTests([c]) }, "Run"));
+    if (r && r.raw) actions.append(el("details", { class: "raw" }, el("summary", { text: "Output" }), el("pre", { class: "mono", text: redact(r.raw) })));
+    return el("tr", {}, el("td", { class: "id", text: c.case_id }), el("td", {}, c.description),
+      el("td", {}, expectedLines(c).map((t) => el("span", { class: "got", text: t }))), gotCell, resCell, actions);
+  }));
+  const done = cases.filter((c) => results[c.case_id] && results[c.case_id].score);
+  const passed = done.filter((c) => results[c.case_id].score.pass).length;
+  $("testSummary").textContent = done.length ? `${passed} of ${done.length} run passed${done.length < cases.length ? ` (${cases.length - done.length} not run)` : ""}.` : "";
+}
+async function runTests(list) {
+  if (testCtl) return;
+  const stage = testStage, results = testResults[stage];
+  testCtl = new AbortController(); $("runAllBtn").disabled = true; $("stopAllBtn").hidden = false;
+  for (const c of list) {
+    if (testCtl.signal.aborted) break;
+    results[c.case_id] = { running: true }; renderTests();
+    try {
+      const inputs = stage === 1 ? intakeInputs(c.filing_metadata, c.documents) : reviewInputs(caseFromStage2(c), c.documents).inputs;
+      const { text } = await callModel(stage, inputs, testCtl.signal, null);
+      results[c.case_id] = { raw: text, score: stage === 1 ? scoreIntake(c, text) : scoreReview(c, text) };
+    } catch (e) {
+      results[c.case_id] = e && e.code === "cancelled" ? undefined : { error: e, raw: (e && e.text) || "" };
+      if (e && ["rate_limited", "not_granted", "sampling_disabled", "session_expired", "cancelled", "unauthorized", "no_access_code", "no_server", "server_not_configured"].includes(e.code)) { renderTests(); break; }
+    }
+    renderTests();
+  }
+  testCtl = null; $("runAllBtn").disabled = false; $("stopAllBtn").hidden = true; renderTests();
+}
+
+/* ================================================================ settings */
+function renderSettings() {
+  $("feeText").value = JSON.stringify(REF.fee, null, 2); $("cmsText").value = JSON.stringify(REF.cms, null, 2);
+  $("refBadge").textContent = REF.custom ? "Custom values saved in this browser" : "Test values, not real fees or CMS assignments";
+  $("promptView1").textContent = DATA.prompt1; $("promptView2").textContent = DATA.prompt2;
+  $("checklistView").textContent = JSON.stringify(CK, null, 2);
+  $("checklistLede").textContent = `Version ${CK.checklist_version}: ${CK.forms.length} forms across three packets (with children; without children, contested; without children, spouses agree). Only the forms for the filing’s packet are sent with each review. Items marked “verify_with_court” still need a decision from court staff.`;
+  const note = $("modeNote"); note.replaceChildren();
+  if (IN_CLAUDE) note.append(el("b", { text: "Connected through Claude. " }), "Reviews run on the signed-in user’s Claude account. No access code is needed.");
+  else { note.append(el("b", { text: "Connected to the court’s screening server. " }), "Screens go to this site’s server, which holds the API key. Enter the access code the site’s administrator gave you. It’s kept only until you close this tab."); $("accessRow").hidden = false; $("accessCode").value = accessCode; }
+}
+function saveRef() {
+  let fee, cms; $("feeMsg").textContent = ""; $("cmsMsg").textContent = "";
+  try { fee = JSON.parse($("feeText").value); if (!Array.isArray(fee.fees)) throw new Error("needs a \"fees\" list"); }
+  catch (e) { $("feeMsg").className = "err-text"; $("feeMsg").textContent = "Fee schedule not saved: " + e.message; return; }
+  try { cms = JSON.parse($("cmsText").value); if (!Array.isArray(cms.courts)) throw new Error("needs a \"courts\" list"); }
+  catch (e) { $("cmsMsg").className = "err-text"; $("cmsMsg").textContent = "CMS table not saved: " + e.message; return; }
+  REF = { fee, cms, custom: true };
+  $("feeMsg").className = "ok-text";
+  $("feeMsg").textContent = storeSet(localStorage, REF_KEY, JSON.stringify({ fee, cms })) ? "Saved in this browser." : "Applied for this session. This browser won’t keep it after you close the page.";
+  refreshLists(); renderSettings();
+}
+function resetRef() {
+  REF = { fee: DATA.feeSchedule, cms: DATA.cmsTable, custom: false };
+  try { localStorage.removeItem(REF_KEY); } catch (e) {}
+  refreshLists(); renderSettings(); $("feeMsg").className = "ok-text"; $("feeMsg").textContent = "Reset to test data.";
+}
+
+/* ================================================================ routing + wiring */
+function route() {
+  let v = (location.hash || "#intake").slice(1); if (v === "screen") v = "intake"; if (v === "reference") v = "settings";
+  const view = ["intake", "review", "tests", "settings"].includes(v) ? v : "intake";
+  for (const s of document.querySelectorAll(".view")) s.hidden = s.id !== "view-" + view;
+  for (const a of document.querySelectorAll("nav.tabs a")) { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); }
+}
+window.addEventListener("hashchange", route);
+
+$("exampleSelect").append(...DATA.cases1.map((c) => el("option", { value: c.case_id, text: exampleLabel(c) })));
+$("exampleSelect").addEventListener("change", (e) => { if (e.target.value) loadIntakeExample(e.target.value); e.target.value = ""; });
+$("rvExampleSelect").append(...DATA.cases2.map((c) => el("option", { value: c.case_id, text: exampleLabel(c) })));
+$("rvExampleSelect").addEventListener("change", (e) => { if (e.target.value) loadReviewExample(e.target.value); e.target.value = ""; });
+$("runBtn").addEventListener("click", runScreen);
+$("stopBtn").addEventListener("click", () => runCtl && runCtl.abort());
+$("clearBtn").addEventListener("click", () => {
+  writeMetadata({ filed_date: new Date().toISOString().slice(0, 10), case_type_selected: "DC", filing_type: (REF.fee.fees[0] || {}).filing_type });
+  intakeDocs.set([]); $("result").hidden = true; $("resultEmpty").hidden = false; $("runStatus").textContent = "";
+});
+$("sendToReview").addEventListener("click", () => {
+  const m = readMetadata();
+  writeCase({ case_number: "", case_type: m.case_type_selected, county: m.county, court: m.court, parties: {},
+    filing_type: [...$("r_filing_type").options].some((o) => o.value === m.filing_type) ? m.filing_type : "Initial petition for dissolution",
+    filed_date: m.filed_date, petition_filed_date: m.petition_filed_date || null, confidential_documents: ["Civil_Appearance_Form.pdf"] });
+  reviewDocs.set(intakeDocs.docs);
+  const cap = intakeDocs.docs.map((d) => d.pages[0]).find((t) => /IN RE THE MARRIAGE OF:/i.test(t));
+  if (cap) { const lines = cap.split("\n").map((s) => s.trim()); const i = lines.findIndex((l) => /IN RE THE MARRIAGE OF:/i.test(l));
+    if (i >= 0) { $("r_pet").value = (lines[i + 1] || "").replace(/_+/g, ""); $("r_resp").value = (lines[i + 4] || "").replace(/_+/g, ""); } }
+  $("rvStatus").textContent = "Copied the filing from clerk intake. Add the case number, then run the review.";
+  location.hash = "#review";
+});
+["r_case_type", "r_packet"].forEach((id) => $(id).addEventListener("change", updatePacketLine));
+$("rvRunBtn").addEventListener("click", runReview);
+$("rvStopBtn").addEventListener("click", () => rvCtl && rvCtl.abort());
+$("rvClearBtn").addEventListener("click", () => { writeCase({ filed_date: new Date().toISOString().slice(0, 10) }); reviewDocs.set([]); $("rvResult").hidden = true; $("rvEmpty").hidden = false; $("rvStatus").textContent = ""; });
+$("segS1").addEventListener("click", () => { if (!testCtl) { testStage = 1; renderTests(); } });
+$("segS2").addEventListener("click", () => { if (!testCtl) { testStage = 2; renderTests(); } });
+$("runAllBtn").addEventListener("click", () => runTests(testStage === 1 ? DATA.cases1 : DATA.cases2));
+$("stopAllBtn").addEventListener("click", () => testCtl && testCtl.abort());
+$("saveRefBtn").addEventListener("click", saveRef);
+$("resetRefBtn").addEventListener("click", resetRef);
+$("checkBtn").addEventListener("click", checkConnection);
+$("saveAccess").addEventListener("click", () => {
+  accessCode = $("accessCode").value.trim(); storeSet(sessionStorage, ACCESS_KEY, accessCode); renderTests();
+  $("accessMsg").textContent = accessCode ? "Code set for this tab." : "Code cleared.";
+});
+
+refreshLists(); renderSettings(); renderTests(); route();
+$("envNote").textContent = REF.custom ? `Checklist ${CK.checklist_version}` : `Checklist ${CK.checklist_version}. Fee and CMS tables are test values.`;
+writeMetadata({ filed_date: new Date().toISOString().slice(0, 10), case_type_selected: "DC", filing_type: (REF.fee.fees[0] || {}).filing_type });
+writeCase({ filed_date: new Date().toISOString().slice(0, 10) });
+if (IN_CLAUDE) samplePromise.then((s) => { if (!s) $("runStatus").textContent = "Automated review is not available in this view. Only the rule check can run."; });
+else if (!accessCode) $("runStatus").textContent = "Enter the access code on the Settings tab before running a screen.";
+</script>
+</body>
+</html>

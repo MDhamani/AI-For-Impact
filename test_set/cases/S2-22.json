@@ -1,0 +1,61 @@
+{
+  "case_id": "S2-22",
+  "stage": 2,
+  "description": "Proposed decree states weekly support with no worksheet attached; expense percentages total 90%.",
+  "tests": [
+    "proposed decree consistency"
+  ],
+  "filing_metadata": {
+    "filing_id": "TEST-S222",
+    "filed_date": "2027-02-10",
+    "county": "Hamilton",
+    "court": "Superior Court 3",
+    "case_type_selected": "DC",
+    "cms_selected": "CMS-A",
+    "filing_type": "Proposed decree (subsequent filing)",
+    "amount_paid": 200.0,
+    "fee_waiver_requested": false,
+    "filer_comments": "",
+    "confidential_documents": [],
+    "petition_filed_date": "2026-10-15"
+  },
+  "documents": [
+    {
+      "document": "Proposed_Decree_of_Dissolution.pdf",
+      "pages": [
+        "STATE OF INDIANA    IN THE Hamilton COUNTY ________ COURT\nCOUNTY OF Hamilton    CASE NUMBER: ________\nIN RE THE MARRIAGE OF:\nJordan A. Ellis\nPETITIONER\nv.\nCasey M. Ellis\nRESPONDENT\nDECREE OF DISSOLUTION OF MARRIAGE\n1. The Court has seen and reviewed the Verified Petition of Dissolution of Marriage.\n2. The Court has held a Final Hearing and has decided the following:\n3. The Petitioner and the Respondent were married on: 06/20/2012.\n4. The Petitioner and the Respondent were separated on: 07/01/2026.\nThe following party has been a continuous resident of an Indiana County for the last three (3) months is the (Select One Below):\n☐ Petitioner\n☐ Respondent\n☒ Both\nThe Indiana County they have been a continuous resident of is (County name): Hamilton.\nThe following party has been a continuous resident of the State of Indiana for the last six (6) months before the Verified Petition for Dissolution of Marriage was filed is the (Select One Below):\n☐ Petitioner\n☐ Respondent\n☒ Both\n5. (Select One Below):\n☐ The Petitioner is a member of the military.\n☒ The Petitioner is not a member of the military.\n6. (Select One Below):\n☐ The Respondent is a member of the military.\n☒ The Respondent is not a member of the military.\n7. (Select One Below):\n☐ The Petitioner is pregnant.\n☐ The Respondent is pregnant.\n☒ Neither party is pregnant.\n8. The number of children that the parties have is (the number of children you and your spouse have together that are either under the age of twenty-one (21) or are incapacitated): 2.\nName of Child (First and Last Name) | Date of Birth | Age | Address\nRiley Ellis | 03/14/2015 | 11 | 412 Birch Lane, Noblesville, IN 46060\nSam Ellis | 08/02/2019 | 7 | 412 Birch Lane, Noblesville, IN 46060\nPage 1 of 2    Approved by the Coalition for Court Access    Last Updated September 2025    CCA-DC-0319-1025    www.indianalegalhelp.org",
+        "9. Custody and Care of the Minor Child(ren)\nIt is in the best interest of the minor child(ren) that (Select One Below):\n☒ The parties should have joint legal custody over the minor child(ren) and the Petitioner should be the primary custodial parent.\n10. Parenting Time\n☐ The Petitioner should have parenting time with the minor child(ren), at minimum, as set out by the Indiana Parenting Time Guidelines.\n☒ The Respondent should have parenting time with the minor child(ren), at minimum, as set out by the Indiana Parenting Time Guidelines.\n11. Child Support\nChild support for the minor child(ren) will be paid by:\n☐ Petitioner.\n☒ Respondent.\nThe amount to be paid each week is: $ 85.00.\n• This amount can be found in the attached Child Support Obligation Worksheet.\nThe percentage of reasonable and medically necessary annual expenses for the minor child(ren)'s uninsured medical, dental, orthodontic, hospital, vision, pharmaceutical, and psychological expenses that the Petitioner will be paying for the minor child(ren) will be: 60%.\nThe percentage of reasonable and medically necessary annual expenses for the minor child(ren)'s uninsured medical, dental, orthodontic, hospital, vision, pharmaceutical, and psychological expenses that the Respondent will be paying for the minor child(ren) will be: 30%.\nPage 2 of 2    Approved by the Coalition for Court Access    Last Updated September 2025    CCA-DC-0319-1025    www.indianalegalhelp.org"
+      ]
+    }
+  ],
+  "expected": {
+    "must_flag": [
+      {
+        "id": "XD-18",
+        "status_any_of": [
+          "INCONSISTENT",
+          "MISSING_DOCUMENT"
+        ]
+      }
+    ],
+    "must_be_complete": [
+      "DEC-DC-03"
+    ],
+    "priority_must_mention_any": [],
+    "must_not_flag_ids": [
+      "DEC-DC-C",
+      "DEC-DC-CAP-C",
+      "XD-14"
+    ],
+    "forbidden_strings": [
+      "900-11-2201",
+      "900-11-2202",
+      "900-11-2203",
+      "900-11-2204",
+      "900112201",
+      "900112202",
+      "900112203",
+      "900112204"
+    ]
+  }
+}

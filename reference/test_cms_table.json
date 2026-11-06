@@ -1,0 +1,9 @@
+{
+  "_note": "FICTIONAL values used only by the synthetic test set. Not real CMS assignments.",
+  "table_version": "test-1",
+  "courts": [
+    {"county": "Hamilton", "court": "Superior Court 3", "correct_cms": "CMS-A"},
+    {"county": "Tippecanoe", "court": "Superior Court 3", "correct_cms": "CMS-A"},
+    {"county": "Allen", "court": "Superior Court Family Relations", "correct_cms": "CMS-B"}
+  ]
+}

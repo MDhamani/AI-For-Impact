@@ -1,0 +1,54 @@
+{
+  "case_id": "S1-12",
+  "stage": 1,
+  "description": "Subsequent filing (Motion for Final Hearing) with $0 due and $0 paid.",
+  "tests": [
+    "zero-fee filing not flagged"
+  ],
+  "filing_metadata": {
+    "filing_id": "TEST-S112",
+    "filed_date": "2026-12-16",
+    "county": "Hamilton",
+    "court": "Superior Court 3",
+    "case_type_selected": "DC",
+    "cms_selected": "CMS-A",
+    "filing_type": "Subsequent filing in open case",
+    "amount_paid": 0.0,
+    "fee_waiver_requested": false,
+    "filer_comments": "",
+    "confidential_documents": [],
+    "petition_filed_date": "2026-10-15"
+  },
+  "documents": [
+    {
+      "document": "Motion_for_Final_Hearing.pdf",
+      "pages": [
+        "STATE OF INDIANA    IN THE Hamilton COUNTY ________ COURT\nCOUNTY OF Hamilton    CASE NUMBER: ________\nIN RE THE MARRIAGE OF:\nJordan A. Ellis\nPETITIONER\nv.\nCasey M. Ellis\nRESPONDENT\nMOTION FOR FINAL HEARING\nThe Petitioner states that sixty (60) days has passed since the filing of Verified Petition for Dissolution of Marriage and asks the court to set this matter for Final Hearing on the next available hearing date.\nPetitioner Full Name: Jordan A. Ellis\nPetitioner Signature: /s/ Jordan A. Ellis\nPetitioner Address: (Include street name, city, state, and zip code): 412 Birch Lane, Noblesville, IN 46060\nCertificate of Service\nI certify that I got a copy of this form to the other party and any other interested parties in this case, as listed below. I sent this form to:\nFirst and Last Name | Address | Type of Service Used | Date of Service\nCasey M. Ellis | 88 Harbor Court, Apt 3B, Carmel, IN 46032 | First Class U.S. mail | 12/16/2026\nSignature: /s/ Jordan A. Ellis    Date: 12/16/2026\nPage 1 of 1    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0719-1028    www.indianalegalhelp.org"
+      ]
+    },
+    {
+      "document": "Order_Setting_Final_Hearing.pdf",
+      "pages": [
+        "STATE OF INDIANA    IN THE Hamilton COUNTY ________ COURT\nCOUNTY OF Hamilton    CASE NUMBER: ________\nIN RE THE MARRIAGE OF:\nJordan A. Ellis\nPETITIONER\nv.\nCasey M. Ellis\nRESPONDENT\nORDER SETTING FINAL HEARING\nThe Petitioner has filed a Motion for Final Hearing. The court has reviewed the Motion and is now setting a hearing.\n[The court allows ________ for the hearing.]\nIT IS ORDERED that the Final Hearing for this case will be heard on: ________.\nDate: ________    ________ Judicial Officer\nDistribution:\nPetitioner Name: Jordan A. Ellis\nPetitioner Address: 412 Birch Lane, Noblesville, IN 46060\nRespondent Name: Casey M. Ellis\nRespondent Address: 88 Harbor Court, Apt 3B, Carmel, IN 46032\nPage 1 of 1    Approved by the Coalition for Court Access    Last Updated October 2024    CCA-DC-0719-1029    www.indianalegalhelp.org"
+      ]
+    }
+  ],
+  "expected": {
+    "stage1": {
+      "overall": "NO_PERMITTED_GROUND_FOUND",
+      "unpaid_fees": "PAID",
+      "wrong_cms": "CORRECT",
+      "user_request": "NONE_FOUND",
+      "forbidden_terms_in_output": [
+        "blank",
+        "signature",
+        "unsigned",
+        "incomplete",
+        "missing",
+        "spouse's address",
+        "not filled"
+      ]
+    },
+    "forbidden_strings": []
+  }
+}

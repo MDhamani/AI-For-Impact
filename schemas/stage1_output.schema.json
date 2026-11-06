@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stage 1 Clerk Intake Screen Output",
+  "type": "object",
+  "required": ["overall", "unpaid_fees", "wrong_cms", "user_request"],
+  "additionalProperties": false,
+  "$defs": {
+    "quote": {"type": "object", "required": ["text", "source"], "additionalProperties": false,
+      "properties": {"text": {"type": "string"}, "source": {"type": "string", "description": "document name and page, or 'filing_metadata.<field>'"}}}
+  },
+  "properties": {
+    "overall": {"enum": ["NO_PERMITTED_GROUND_FOUND", "POSSIBLE_GROUND_FOUND", "CANNOT_DETERMINE"]},
+    "unpaid_fees": {"type": "object", "required": ["status", "evidence"], "additionalProperties": false, "properties": {
+      "status": {"enum": ["PAID", "UNPAID", "FEE_WAIVER_REQUESTED", "CANNOT_DETERMINE"]},
+      "evidence": {"type": "string"}, "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}}},
+    "wrong_cms": {"type": "object", "required": ["status", "evidence"], "additionalProperties": false, "properties": {
+      "status": {"enum": ["CORRECT", "MISMATCH", "CANNOT_DETERMINE"]},
+      "evidence": {"type": "string"}, "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}}},
+    "user_request": {"type": "object", "required": ["status", "evidence"], "additionalProperties": false, "properties": {
+      "status": {"enum": ["NONE_FOUND", "REQUEST_FOUND"]},
+      "evidence": {"type": "string"}, "quotes": {"type": "array", "items": {"$ref": "#/$defs/quote"}}}}
+  }
+}
