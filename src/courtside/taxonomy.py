@@ -6,11 +6,16 @@ Bad tiers, typos and broken hard rules fail when the JSON is loaded.
 import re
 from collections import Counter
 from enum import StrEnum
+from pathlib import Path
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 SEMVER = re.compile(r"\d+\.\d+\.\d+")
+
+# this file is <repo>/src/courtside/taxonomy.py, so parents[2] is the repo root
+# assumes the repo layout (editable install); apps should pass their own path
+DEFAULT_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "reason-codes-v0.1.json"
 
 
 class Tier(StrEnum):
@@ -133,3 +138,8 @@ class Taxonomy(_Strict):
         if dupes:
             raise ValueError(f"Duplicate code IDs: {', '.join(dupes)}")
         return self
+
+
+def load_taxonomy(path: Path | None = None) -> Taxonomy:
+    """Read and validate a taxonomy file; defaults to the repo's v0.1 file."""
+    return Taxonomy.model_validate_json((path or DEFAULT_PATH).read_text(encoding="utf-8"))
