@@ -1,8 +1,10 @@
-# 0003: Rules first, LLM only for fuzzy checks
+---
+status: accepted
+date: 2026-11-06
+decision-makers: Rishi Srikaanth
+---
 
-- Status: accepted (PRD DEC-3)
-- Date: 2026-11-06
-- Deciders: Rishi Srikaanth
+# 0003: Rules first, LLM only for fuzzy checks
 
 ## Context
 The pre-scan is the system under test. Most completeness checks are deterministic
@@ -16,9 +18,9 @@ or values, free-text sections, scanned notary blocks.
 
 ## Decision outcome
 Chosen option: 1. Packet → rule checks (tiers B, C, D) → LLM checks for fuzzy items:
-reason codes D7 (near-matches) and D8 (free-text sections); see PRD §5. Scanned notary
-blocks also go to the LLM. The taxonomy tags every check with its method. Rationale in
-PRD v0.2: fewer AI errors, easier to defend.
+reason codes D7 (near-matches), D8 (free-text sections) and D13 (money-judgment terms);
+see PRD §5. Scanned notary blocks also go to the LLM. The taxonomy tags every check with
+its method. Rationale: fewer AI errors, easier to defend.
 
 ## Consequences
 - Good: most flags are reproducible and explainable; LLM errors are confined to a known subset.

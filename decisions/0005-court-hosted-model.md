@@ -1,8 +1,10 @@
-# 0005: Court-hosted model; local open-weight stand-in for the demo
+---
+status: accepted
+date: 2026-11-06
+decision-makers: Rishi Srikaanth
+---
 
-- Status: accepted (PRD DEC-4; demo stand-in proposed)
-- Date: 2026-11-06
-- Deciders: Rishi Srikaanth
+# 0005: Court-hosted model; local open-weight stand-in for the demo
 
 ## Context
 Real decree packets contain confidential data. Indiana's Feb 2026 AI toolkit frames
@@ -15,8 +17,10 @@ on vendor claims.
 
 ## Decision outcome
 Chosen option: 1. Packet content never goes to a public LLM API. The demo runs a local
-open-weight model as the stand-in for the court-hosted one; the model choice is ADR 0009
-(pending). Rationale in PRD v0.2.
+open-weight model as the stand-in for the court-hosted one (stand-in proposed; the model
+choice is ADR 0010, pending). Rationale: packets are confidential under Access to Court
+Records Rule 5, and a court-hosted model fits the toolkit's "closed-and-sequestered" framing
+without relying on vendor claims.
 
 ## Consequences
 - Good: the design holds up under the court's own AI guidance.

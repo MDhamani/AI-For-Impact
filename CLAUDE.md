@@ -6,8 +6,8 @@ Rishi Srikaanth (project owner) makes design decisions. Problem statement docume
 
 ## What we're building
 A reusable kit an Indiana court could use to name decree-packet defects consistently and to measure what an AI filing-triage tool misses:
-1. A reason-code taxonomy (25 codes, 5 tiers) for agreed-divorce-with-children decree packets.
-2. An evaluation protocol: flagged queue + blind random audit of unflagged packets, miss rate with exact confidence intervals.
+1. A reason-code taxonomy (27 codes in 5 tiers, plus 1 advisory) for agreed-divorce-with-children decree packets.
+2. An evaluation protocol: review first, then reveal, on a random sample of all packets (ADR 0007); per-code recall from the synthetic benchmark; exact confidence intervals.
 3. A synthetic planted-defect benchmark of decree packets.
 4. An AI pre-scan as the system under test (rules first, LLM only for fuzzy checks).
 5. A web dashboard (audience and stack proposed in ADR 0006, DEC-10).
@@ -18,23 +18,24 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
 
 ## Hard rules (a change that breaks one doesn't ship)
 - **Synthetic data only.** Never request, store or process real court filings or case data. Fictional parties only.
-- **Flags never reject.** The pre-scan suggests codes; a person confirms every code. Trial Rule 88 limits rejection to three grounds, and no flag maps to them.
+- **Flags never reject.** The pre-scan suggests codes; a person confirms every code. Trial Rule 88 limits rejection to three grounds. The pre-scan never raises tier A codes. Tier A exists so staff code rejections consistently.
 - **Completeness, not substance.** Checks are present / absent / consistent across documents. Fairness of terms and best interests are never coded.
 - **Every check cites its source.** Each code maps to a rule, guideline, statute or packet instruction. No source, no code.
 - **Rules first, LLM for fuzzy checks only.** Each check is tagged with its method.
-- **Court-hosted model by design.** Packet content never goes to a public LLM API. The demo uses a local open-weight model as the stand-in (proposed; model choice is ADR 0009, pending).
-- **Platform-neutral taxonomy.** Codes are tied to rules, not to the screens of Odyssey (the current Tyler e-filing service) or INfile (the state's replacement). See the PRD glossary.
+- **Court-hosted model by design.** Packet content never goes to a public LLM API. The demo uses a local open-weight model as the stand-in (proposed; model choice is ADR 0010, pending).
+- **Platform-neutral taxonomy.** Codes are tied to rules, not to the screens of any e-filing product (e.g. Tyler's Odyssey File & Serve), case management system (e.g. Tyler's Odyssey) or INfile (the state's replacement e-filing system). See the PRD glossary.
 - **Log accountability.** Every reviewed packet records model version, codes flagged, reviewer decision and reviewer identity.
 
 ## Where we are (SDLC)
-- Phase 1 Requirements: PRD v0.2 drafted 2026-11-06. DEC-1–DEC-8 decided; DEC-9 pending; DEC-10 proposed (ADR 0006).
-- ADRs 0001–0005 accepted. Pending:
-  - 0006 dashboard audience and stack (proposed)
-  - 0007 taxonomy file schema (not yet written)
-  - 0008 benchmark generator design (not yet written)
-  - 0009 local model choice (not yet written)
+- Phase 1 Requirements: PRD v0.2 drafted 2026-11-06, updated 2026-11-09. DEC-1–DEC-8 and DEC-11 decided; DEC-9 pending; DEC-10 proposed (ADR 0006); DEC-12 MVP scope proposed.
+- ADRs 0001–0003, 0005 and 0007 (review first, then reveal audit) accepted; 0004 superseded by 0007. Pending:
+  - 0006 dashboard audience and stack (proposed; Streamlit recommended)
+  - 0008 taxonomy file schema (not yet written)
+  - 0009 benchmark generator design (not yet written)
+  - 0010 local model choice (not yet written)
+- MVP scope (DEC-12, proposed; 2 developers, about 8 build days): taxonomy JSON (all codes); benchmark and rules for D1, D2, D4, D7, D11, D13, LLM for D7 only; Streamlit dashboard (admin metrics + review-first screen); protocol write-up; Phase B designed, not run; filer checklist dropped.
 - Next, in order:
-  1. Taxonomy as a data file (`taxonomy/reason-codes-v0.1.json`: code, tier, outcome, source, method, comment template). Final schema depends on ADR 0007.
+  1. Taxonomy as a data file (`taxonomy/reason-codes-v0.1.json`: code, tier, outcome, source, method, comment template). Final schema depends on ADR 0008.
   2. Evaluation protocol write-up
   3. Benchmark generator (planted defects, labeled by code)
   4. Pre-scan: extractor → rule engine → LLM checks
@@ -42,7 +43,7 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
   6. Eval run and report
 
 ## Open questions that change the build
-See PRD §9. Most urgent: who reviews decree packets between clerk and judge (Q1), Allen County's monthly volume of DC (divorce with children) decrees, for audit sizing (Q6), and whether the course accepts the protocol + taxonomy + benchmark as the build (Q10).
+See PRD §9. Most urgent: who reviews decree packets between clerk and judge (Q1), Allen County's monthly volume of DC (Domestic Relations with Children) decrees, for audit sizing (Q6), and whether the course accepts the protocol + taxonomy + benchmark as the build (Q10).
 
 ## Working agreements
 - Rishi makes design decisions: for anything non-trivial, show how to research it, lay out options with trade-offs and what he might be missing, then wait for his call.

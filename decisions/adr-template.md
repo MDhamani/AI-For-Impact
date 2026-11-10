@@ -1,22 +1,32 @@
+---
+status: proposed
+date: YYYY-MM-DD
+decision-makers: Rishi Srikaanth
+---
+
 # NNNN: <short title of the decision>
 
-- Status: proposed | accepted | rejected | superseded by NNNN
-- Date: YYYY-MM-DD
-- Deciders: Rishi Srikaanth
-
-## Context
+## Context and Problem Statement
 What problem are we solving, and what forces are in play?
 
-## Considered options
-1. Option A
-2. Option B
+## Decision Drivers
+- ...
 
-## Decision outcome
+## Considered Options
+1. ...
+2. ...
+
+## Decision Outcome
 Chosen option: "<option>", because <justification>.
 
-## Consequences
+In the context of <use case>, facing <concern>, we decided for <option>, and against
+<other options>, to achieve <quality>, accepting <downside>.
+
+### Consequences
 - Good: ...
 - Bad: ...
 
 ## Sources
 - Rule, doc or PRD section this rests on.
+
+## What I learned

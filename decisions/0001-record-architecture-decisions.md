@@ -1,8 +1,10 @@
-# 0001: Record architecture decisions
+---
+status: accepted
+date: 2026-11-06
+decision-makers: Rishi Srikaanth
+---
 
-- Status: accepted
-- Date: 2026-11-06
-- Deciders: Rishi Srikaanth
+# 0001: Record architecture decisions
 
 ## Context
 Design choices were split between the PRD decisions log and the earlier

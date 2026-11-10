@@ -13,3 +13,16 @@ dist/
 
 # Personal Claude Code overrides stay local
 CLAUDE.local.md
+
+# Logs
+*.log
+logs/
+
+# Model weights (local open-weight stand-in)
+models/
+*.gguf
+*.safetensors
+
+# Generated data
+data/generated/
+benchmark/output/
