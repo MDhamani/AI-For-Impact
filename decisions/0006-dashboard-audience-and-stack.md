@@ -24,17 +24,16 @@ Stack:
 | FastAPI + React | Polished; real review queue | Roughly double the build time |
 | Python pipeline + static HTML | Quick, shareable link | Read-only, no queue |
 
-To decide: confirm the two screens below cover the demo, and that 2 developers can ship
-them within the MVP's about 8 build days (PRD DEC-12).
+Check before build: the two screens below cover the demo, and 2 developers can ship them
+within the MVP's about 8 build days (PRD DEC-12).
 
 ## Decision outcome
-Recommended (not yet accepted): Streamlit, with an admin metrics view and a review-first
+Chosen: Streamlit, with an admin metrics view and a review-first
 screen for sampled packets. Why: pipeline stays in Python; the review-first workflow
 (ADR 0007) needs an input screen, which static HTML can't provide; FastAPI + React roughly
 doubles build time for 2 developers.
 
 ## Consequences
-If accepted:
 - Good: one language end to end; the review-first screen demonstrates ADR 0007.
 - Bad: generic look; a full clerk queue stays out of scope.
 

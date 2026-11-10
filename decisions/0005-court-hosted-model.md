@@ -8,7 +8,7 @@ decision-makers: Rishi Srikaanth
 
 ## Context
 Real decree packets contain confidential data. Indiana's Feb 2026 AI toolkit frames
-acceptable tools as "closed-and-sequestered," and its Buyer's Guide warns against relying
+acceptable tools as "closed and sequestered," and its Buyer's Guide warns against relying
 on vendor claims.
 
 ## Considered options
@@ -19,7 +19,7 @@ on vendor claims.
 Chosen option: 1. Packet content never goes to a public LLM API. The demo runs a local
 open-weight model as the stand-in for the court-hosted one (stand-in proposed; the model
 choice is ADR 0010, pending). Rationale: packets are confidential under Access to Court
-Records Rule 5, and a court-hosted model fits the toolkit's "closed-and-sequestered" framing
+Records Rule 5, and a court-hosted model fits the toolkit's "closed and sequestered" framing
 without relying on vendor claims.
 
 ## Consequences

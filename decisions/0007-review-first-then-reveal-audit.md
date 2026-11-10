@@ -49,20 +49,37 @@ Chosen option: 3, review first, then reveal.
 In the context of measuring what an AI pre-scan misses in decree packets, facing an
 audit that showed reviewers the AI output and never checked flagged packets' other
 codes, we decided for a review-first, then-reveal audit on a random sample of all
-packets, and against two tracks or a weighted stratified sample, to achieve unbiased
-recall and a direct measure of automation bias, accepting extra reviewer time on
-the sampled packets.
+packets in the frame, with blind adjudication of disagreements, and against two tracks
+or a weighted stratified sample, to achieve unbiased recall and a direct measure of
+automation bias, accepting extra reviewer time on the sampled packets.
 
 Details:
-- **Sample frame.** Simple random sample of all packets, flagged and unflagged.
+- **Sample frame.** E-filed, self-represented, agreed divorce-with-children decree
+  packets in Allen County, flagged and unflagged. Each packet is sampled or not at
+  receipt, before any scan output exists, at a fixed rate (Bernoulli sampling, not a
+  simple random sample of fixed size).
+- **Hold-out.** Sampled packets stay out of the normal flag queue until the blind pass
+  is locked. The blind reviewer is a different staff member from the queue reviewer.
 - **Blind first pass.** Reviewer codes every reason code, then locks the result.
 - **Reveal.** Reviewer then sees the flags and confirms or dismisses each one. Changes
-  from the locked pass are logged as the automation-bias measure.
-- **Rare critical codes.** Per-code recall is certified on the synthetic benchmark.
-  The field audit estimates the overall miss rate.
+  from the locked pass are logged.
+- **Adjudication.** Every disagreement between the locked blind pass and the AI flags
+  goes to a second reviewer who does not know which side came from the AI. Recall and
+  precision are scored against the adjudicated answer. A post-reveal change counts as
+  automation bias only when adjudication says the change was wrong.
+- **Metrics units.** Per-code recall = TP / (TP + FN) over defective packet × code
+  cells. Field miss rate = missed defective cells ÷ all defective cells in the sample.
+  Also report the number of packets with at least one missed defect.
+- **Sizing.** Size the pilot on expected defective cells, not packets, using
+  Clopper–Pearson.
+- **Gate.** Critical-code recall is certified on the synthetic benchmark (two-sided
+  Clopper–Pearson). The field audit reports the overall miss rate and checks that
+  observed critical-code misses ≤ k, with k set by the court before use.
+- **Excluded codes.** Provisional and advisory codes are left out of headline recall
+  and the gate, and reported separately.
 - **Intervals.** Two-sided Clopper–Pearson. 30 of 30 caught gives recall of at least 88.4%.
 - **Benchmark independence.** Freeze the planted-defect set before rules are written,
-  or have different people write rules and plant defects.
+  or have different people write rules and plant defects. PRD §7 sets how.
 - **Pilot baseline.** Record timestamps (received, first review, returned or cured,
   decree entered) before the pre-scan goes live, so the time hypothesis can be tested.
 - **Canary packets.** Designed, not run. Fake filings in a real court queue would
@@ -75,6 +92,11 @@ Details:
 - Bad: more reviewer time per sampled packet than a flag-only review.
 - Bad: the sampled workflow differs from normal clerk review, so reviewers need brief training.
 - Bad: the field sample can't certify rare codes; that claim rests on the synthetic benchmark.
+- Bad: adjudication costs extra reviewer time per disagreement.
+- Bad: the narrower frame (self-represented, e-filed, agreed) yields fewer packets a
+  month, so the pilot takes longer.
+- Follow-up (2026-11-10, project owner approved editing in place): added hold-out,
+  adjudication, metric units, gate and excluded codes after independent review #2.
 - Follow-up (done 2026-11-09): PRD §6–§7 updated; ADR 0004 marked superseded; pending
   ADRs renumbered to 0008 taxonomy schema, 0009 benchmark generator, 0010 local model choice.
 

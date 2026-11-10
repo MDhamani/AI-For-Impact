@@ -19,8 +19,11 @@ or values, free-text sections, scanned notary blocks.
 ## Decision outcome
 Chosen option: 1. Packet → rule checks (tiers B, C, D) → LLM checks for fuzzy items:
 reason codes D7 (near-matches), D8 (free-text sections) and D13 (money-judgment terms);
-see PRD §5. Scanned notary blocks also go to the LLM. The taxonomy tags every check with
-its method. Rationale: fewer AI errors, easier to defend.
+see PRD §5. Scanned notary blocks (D3) also go to the LLM. The taxonomy tags every check
+with its method. Rationale: fewer AI errors, easier to defend.
+
+MVP (PRD §8, DEC-12): the LLM runs for D7 only. D13 is rules-only in the MVP; its LLM
+check, D8 and scanned notary blocks come later.
 
 ## Consequences
 - Good: most flags are reproducible and explainable; LLM errors are confined to a known subset.
