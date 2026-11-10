@@ -1,0 +1,209 @@
+{
+  "$defs": {
+    "Method": {
+      "enum": [
+        "rule",
+        "llm",
+        "hybrid",
+        "manual"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "ReasonCode": {
+      "additionalProperties": false,
+      "description": "One defect code.\n\nCross-field rules (tier A must be manual, critical only if active, advisory\ntier and status go together) are enforced at load time in Python. They are\nnot expressible in the exported JSON Schema, which checks structure only.",
+      "properties": {
+        "code": {
+          "description": "Short unique ID for the code, e.g. 'D4'.",
+          "title": "Code",
+          "type": "string"
+        },
+        "comment_template": {
+          "description": "Wording staff can use when they cite this code.",
+          "title": "Comment Template",
+          "type": "string"
+        },
+        "critical": {
+          "default": false,
+          "description": "Counts toward the critical-code recall gate (D1, D2, D4). Active codes only.",
+          "title": "Critical",
+          "type": "boolean"
+        },
+        "defect": {
+          "description": "Plain-language description of the defect.",
+          "title": "Defect",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/$defs/Method",
+          "description": "How the check is done: rule, llm, hybrid or manual."
+        },
+        "open_question": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Unresolved question about this code. Null if none.",
+          "title": "Open Question"
+        },
+        "outcome": {
+          "description": "What happens to the packet when this code applies.",
+          "title": "Outcome",
+          "type": "string"
+        },
+        "precedence": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Lower wins when codes overlap; null if no overlap.",
+          "title": "Precedence"
+        },
+        "prescan_may_raise": {
+          "description": "Whether the AI pre-scan may flag this code. Always false for tier A.",
+          "title": "Prescan May Raise",
+          "type": "boolean"
+        },
+        "sources": {
+          "description": "Rules or forms that back this code. At least one is required.",
+          "items": {
+            "$ref": "#/$defs/Source"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/Status",
+          "description": "active, provisional, advisory or retired."
+        },
+        "tier": {
+          "$ref": "#/$defs/Tier",
+          "description": "Tier of the code: A, B, C, D or advisory."
+        },
+        "title": {
+          "description": "Short name of the defect.",
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "tier",
+        "outcome",
+        "title",
+        "defect",
+        "sources",
+        "method",
+        "status",
+        "prescan_may_raise",
+        "open_question",
+        "comment_template",
+        "precedence"
+      ],
+      "title": "ReasonCode",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "instrument": {
+          "description": "The rule, statute or form this code comes from, e.g. 'TR 88'.",
+          "title": "Instrument",
+          "type": "string"
+        },
+        "pinpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Exact subsection or page, e.g. '(A)(2)'. Null if none.",
+          "title": "Pinpoint"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Link to the official text. Null if none.",
+          "title": "Url"
+        },
+        "verified": {
+          "description": "True once the citation was checked against the official source.",
+          "title": "Verified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "instrument",
+        "pinpoint",
+        "url",
+        "verified"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "active",
+        "provisional",
+        "advisory",
+        "retired"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "Tier": {
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "advisory"
+      ],
+      "title": "Tier",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Courtside Assist reason-code taxonomy. Structure only: cross-field rules (tier A is manual and never raised by the pre-scan, critical only on active codes, advisory tier and status together, unique code IDs) are enforced by the Python loader (courtside.taxonomy).",
+  "properties": {
+    "codes": {
+      "description": "Every reason code in this version. Code IDs must be unique.",
+      "items": {
+        "$ref": "#/$defs/ReasonCode"
+      },
+      "title": "Codes",
+      "type": "array"
+    },
+    "taxonomy_version": {
+      "description": "Version of this taxonomy as MAJOR.MINOR.PATCH, e.g. '0.1.0'.",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "title": "Taxonomy Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "taxonomy_version",
+    "codes"
+  ],
+  "title": "Taxonomy",
+  "type": "object"
+}

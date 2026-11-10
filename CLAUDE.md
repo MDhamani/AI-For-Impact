@@ -33,7 +33,7 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
   - 0010 local model choice (not yet written)
 - MVP scope (DEC-12, decided 2026-11-10; 2 developers, about 8 build days): taxonomy JSON (all codes); benchmark (≥30 per critical code, plus clean packets) and rules for D1, D2, D4, D5, D7 (caption only), D13 (D13 rules-only), LLM for D7 only; D11 out (TR 82: the CCA-approved ILH form must be accepted); structured JSON packets first, PDF rendering last; Streamlit dashboard (admin metrics, review-first screen, minimal blind adjudication view, accountability log); protocol write-up; Phase B designed, not run; filer checklist dropped.
 - Next, in order:
-  1. Taxonomy as a data file (`taxonomy/reason-codes-v0.1.json`: code, tier, outcome, source, method, comment template). Final schema depends on ADR 0008.
+  1. ~~Taxonomy as a data file~~ done 2026-11-10: `taxonomy/reason-codes-v0.1.json` + generated schema, validated by `courtside.taxonomy` (ADR 0008). Comment templates not yet reviewed.
   2. Evaluation protocol write-up
   3. Benchmark generator (planted defects, labeled by code)
   4. Pre-scan: extractor → rule engine → LLM checks

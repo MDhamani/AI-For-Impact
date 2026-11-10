@@ -3,7 +3,7 @@
 Bad tiers, typos and broken hard rules fail when the JSON is loaded.
 """
 
-import re
+import json
 from collections import Counter
 from enum import StrEnum
 from pathlib import Path
@@ -11,11 +11,14 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-SEMVER = re.compile(r"\d+\.\d+\.\d+")
+# one regex source: Pydantic enforces it and it lands in the JSON Schema
+SEMVER_PATTERN = r"^\d+\.\d+\.\d+$"
 
 # this file is <repo>/src/courtside/taxonomy.py, so parents[2] is the repo root
 # assumes the repo layout (editable install); apps should pass their own path
 DEFAULT_PATH = Path(__file__).resolve().parents[2] / "taxonomy" / "reason-codes-v0.1.json"
+# generated JSON Schema sits beside the data file
+SCHEMA_PATH = DEFAULT_PATH.parent / "reason-codes.schema.json"
 
 
 class Tier(StrEnum):
@@ -123,16 +126,15 @@ class ReasonCode(_Strict):
 
 class Taxonomy(_Strict):
     taxonomy_version: str = Field(
-        description="Version of this taxonomy as MAJOR.MINOR.PATCH, e.g. '0.1.0'."
+        pattern=SEMVER_PATTERN,
+        description="Version of this taxonomy as MAJOR.MINOR.PATCH, e.g. '0.1.0'.",
     )
-    codes: list[ReasonCode]
+    codes: list[ReasonCode] = Field(
+        description="Every reason code in this version. Code IDs must be unique."
+    )
 
     @model_validator(mode="after")
     def _check_file_level(self) -> Self:
-        if not SEMVER.fullmatch(self.taxonomy_version):
-            raise ValueError(
-                f"taxonomy_version {self.taxonomy_version!r} is not SemVer (MAJOR.MINOR.PATCH)"
-            )
         counts = Counter(c.code for c in self.codes)
         dupes = sorted(i for i, n in counts.items() if n > 1)
         if dupes:
@@ -143,3 +145,27 @@ class Taxonomy(_Strict):
 def load_taxonomy(path: Path | None = None) -> Taxonomy:
     """Read and validate a taxonomy file; defaults to the repo's v0.1 file."""
     return Taxonomy.model_validate_json((path or DEFAULT_PATH).read_text(encoding="utf-8"))
+
+
+def build_schema() -> dict:
+    """JSON Schema for the taxonomy file, generated from the models."""
+    schema = Taxonomy.model_json_schema()
+    schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    schema["description"] = (
+        "Courtside Assist reason-code taxonomy. Structure only: cross-field rules "
+        "(tier A is manual and never raised by the pre-scan, critical only on active "
+        "codes, advisory tier and status together, unique code IDs) "
+        "are enforced by the Python loader (courtside.taxonomy)."
+    )
+    return schema
+
+
+def export_schema(path: Path = SCHEMA_PATH) -> Path:
+    """Write the schema to disk; sorted keys keep the diff stable."""
+    text = json.dumps(build_schema(), indent=2, sort_keys=True, ensure_ascii=False)
+    path.write_text(text + "\n", encoding="utf-8")
+    return path
+
+
+if __name__ == "__main__":
+    print(f"Wrote {export_schema()}")

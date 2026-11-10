@@ -109,7 +109,7 @@ def test_duplicate_code_ids_are_rejected():
 
 @pytest.mark.parametrize("version", ["1.0", "v0.1.0", "0.1.0-beta", "a.b.c", "", "0.1.0\n"])
 def test_non_semver_version_is_rejected(version):
-    with pytest.raises(ValidationError, match="SemVer"):
+    with pytest.raises(ValidationError, match="(?s)taxonomy_version.*should match pattern"):
         Taxonomy.model_validate(make_taxonomy(taxonomy_version=version))
 
 
