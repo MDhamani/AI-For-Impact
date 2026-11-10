@@ -9,7 +9,9 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import Field, model_validator
+
+from courtside._base import Strict
 
 # one regex source: Pydantic enforces it and it lands in the JSON Schema
 SEMVER_PATTERN = r"^\d+\.\d+\.\d+$"
@@ -43,12 +45,7 @@ class Status(StrEnum):
     RETIRED = "retired"
 
 
-class _Strict(BaseModel):
-    # extra="forbid" so a typo'd key in the JSON fails instead of being dropped
-    model_config = ConfigDict(extra="forbid")
-
-
-class Source(_Strict):
+class Source(Strict):
     instrument: str = Field(
         description="The rule, statute or form this code comes from, e.g. 'TR 88'."
     )
@@ -61,7 +58,7 @@ class Source(_Strict):
     )
 
 
-class ReasonCode(_Strict):
+class ReasonCode(Strict):
     """One defect code.
 
     Cross-field rules (tier A must be manual, critical only if active, advisory
@@ -124,7 +121,7 @@ class ReasonCode(_Strict):
         return self
 
 
-class Taxonomy(_Strict):
+class Taxonomy(Strict):
     taxonomy_version: str = Field(
         pattern=SEMVER_PATTERN,
         description="Version of this taxonomy as MAJOR.MINOR.PATCH, e.g. '0.1.0'.",

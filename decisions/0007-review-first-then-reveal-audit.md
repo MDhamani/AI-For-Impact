@@ -97,6 +97,7 @@ Details:
   month, so the pilot takes longer.
 - Follow-up (2026-11-10, project owner approved editing in place): added hold-out,
   adjudication, metric units, gate and excluded codes after independent review #2.
+- Follow-up (2026-11-10, project owner approved): the field miss rate now counts scored codes only (active, `prescan_may_raise` true, checked by the pre-scan version under test). Other defects are reported as "not checked by AI". Reviewer agreement double-codes every sampled packet until 30, then 20%. See `docs/architecture/protocol.md` §5 and PRD §7.
 - Follow-up (done 2026-11-09): PRD §6–§7 updated; ADR 0004 marked superseded; pending
   ADRs renumbered to 0008 taxonomy schema, 0009 benchmark generator, 0010 local model choice.
 
