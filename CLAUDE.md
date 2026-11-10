@@ -28,7 +28,7 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
 
 ## Where we are (SDLC)
 - Phase 1 Requirements: PRD v0.2 drafted 2026-11-06, updated 2026-11-10. DEC-1–DEC-12 decided (DEC-9: Bernoulli sample of e-filed, self-represented, agreed packets pooled over months, sized on defective cells; DEC-10: Streamlit; DEC-12: MVP scope).
-- ADRs 0001–0003, 0005, 0006 (dashboard: Streamlit) and 0007 (review first, then reveal audit, with adjudication) accepted; 0004 superseded by 0007; 0008 (taxonomy schema: Pydantic models validate JSON, schema generated) and 0011 (admin taxonomy editing during the pilot: wording continues, definitions/new codes recount; per-review comment box) proposed. Pending:
+- ADRs 0001–0003, 0005, 0006 (dashboard: Streamlit) and 0007 (review first, then reveal audit, with adjudication) accepted; 0004 superseded by 0007; 0011 (admin taxonomy editing during the pilot: wording continues, definitions/new codes recount; per-review comment box) accepted; 0008 (taxonomy schema: Pydantic models validate JSON, schema generated) proposed. Pending:
   - 0009 benchmark generator design (not yet written)
   - 0010 local model choice (not yet written)
 - MVP scope (DEC-12, decided 2026-11-10; 2 developers, about 8 build days): taxonomy JSON (all codes); benchmark (≥30 per critical code, plus clean packets) and rules for D1, D2, D4, D5, D7 (caption only), D13 (D13 rules-only), LLM for D7 only; D11 out (TR 82: the CCA-approved ILH form must be accepted); structured JSON packets first, PDF rendering last; Streamlit dashboard (admin metrics, review-first screen, minimal blind adjudication view, accountability log); protocol write-up; Phase B designed, not run; filer checklist dropped.
