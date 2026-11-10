@@ -127,7 +127,7 @@ Allen County, self-represented, agreed, with children.
 | DEC-9 | Audit sizing: frame is e-filed, self-represented, agreed DC decree packets (roughly 15 a month in Allen [estimate, unverified]). Bernoulli sampling at about 40% (~6 a month), pooled over months; size on expected defective cells with Clopper–Pearson. Per-code claims rest on the benchmark | [decided] | 0007 | Q6: Allen volume is under 100/month, too low for a fixed n in a short pilot. The narrower frame makes the pilot longer |
 | DEC-10 | Dashboard audience and stack: Streamlit, admin metrics view + review-first screen | [decided] | 0006 | Pipeline stays in Python; the review-first workflow needs an input screen; see §8 |
 | DEC-11 | Audit: review first, then reveal, on a random sample of all packets in the frame; disagreements between the locked pass and the AI go to blind adjudication | [decided] | 0007 | Unbiased recall; the reference standard (adjudicated answer) never sees which side is the AI; measures automation bias. Costs more reviewer time per sampled packet and per disagreement |
-| DEC-12 | MVP scope (§8): D1, D2, D4, D5, D7, D13 | [proposed] | — | Fits 2 developers in about 8 build days; covers the 3 critical codes, the CSOW signature, one fuzzy check (D7) and one local-rule code (D13). D11 is out: under TR 82 it would fire on nearly every ILH packet (§5) |
+| DEC-12 | MVP scope (§8): D1, D2, D4, D5, D7 (caption only), D13 | [decided 2026-11-10] | — | Fits 2 developers in about 8 build days; covers the 3 critical codes, the CSOW signature, one fuzzy check (D7) and one local-rule code (D13). D7's children/dates check is provisional and left out. D11 is out: under TR 82 it would fire on nearly every ILH packet (§5) |
 
 ## 5. Reason-code taxonomy (v0.1)
 
@@ -139,7 +139,7 @@ Indiana publishes no e-filing return-reason list [verified negative search, see 
 | --- | --- | --- | --- | --- |
 | A. Clerk reject | Rejected | A1 Fee not paid / waiver not selected · A2 Wrong case management system · A3 Filer requested rejection | TR 88(A)(1) | Never. Staff code these by hand |
 | B. Can't be processed | Returned, 3 business days to cure | B1 Corrupt or not viewable · B2 Fillable PDF saved, not printed to PDF (entries missing or editable) · B3 Encrypted, password, embedded files · B4 Illegible or below scan standard (300 DPI, OCR) · B5 Unsupported special characters · B6 Wrong page size or orientation | TR 88(A)(2); User Guide | Rules |
-| C. Filing mechanics | Processed, returned by the clerk for correction (TR 88(A)(3) assigns processing and return to the clerk) | C1 Wrong filing code / description · C2 Proposed order attached to another document instead of filed under its own "Proposed Order" code · C3 Confidential document not filed separately · C4 Party information incomplete · C5 Missing signature on a document not covered by D2, D3 or D5 · C6 Case number or court missing | TR 88(A)(3); User Guide | Rules, partly. Method per code: set in ADR 0008 (pending) |
+| C. Filing mechanics | Processed, returned by the clerk for correction (TR 88(A)(3) assigns processing and return to the clerk) | C1 Wrong filing code / description · C2 Proposed order attached to another document instead of filed under its own "Proposed Order" code · C3 Confidential document not filed separately · C4 Party information incomplete · C5 Missing signature on a document not covered by D2, D3 or D5 · C6 Case number or court missing | TR 88(A)(3); User Guide | Rules, partly. Method per code: in the taxonomy file (ADR 0008) |
 | D. Decree completeness | Court cure order or refusal | D1–D8, D10–D13 (detail below) | TR 88(B); TR 6(H); Guideline 3B; IC 31-15-2-13; ILH packet; LR02-TR58-20; LR02-TR4-4 | Rules + LLM (D3 scanned notary blocks, D7, D8, D13). MVP: LLM for D7 only; the rest later |
 | E. Substance | Judge decides | Not coded: fairness of terms, best interests | — | Never |
 
@@ -194,15 +194,15 @@ Design: ADR 0007.
 
 ## 8. Deliverables and build plan
 
-**MVP scope (DEC-12) [proposed]:** 2 developers, about 8 build days.
+**MVP scope (DEC-12) [decided 2026-11-10]:** 2 developers, about 8 build days.
 
 | # | Deliverable | MVP | Notes |
 | --- | --- | --- | --- |
 | 1 | Reason-code taxonomy v0.1 + plain-language comment template per code | All codes, as JSON (schema: ADR 0008) | §5 |
 | 2 | Evaluation protocol (4–6 pages + 1-page summary) | Full write-up; Phase B designed, not run | §7 |
-| 3 | Synthetic planted-defect benchmark + datasheet | D1, D2, D4, D5, D7, D13 | Fictional parties; filled ILH forms; frozen manifest and author split (§7); generator design ADR 0009 |
+| 3 | Synthetic planted-defect benchmark + datasheet | D1, D2, D4, D5, D7 (caption only), D13 | Fictional parties; structured JSON packets (§6 input contract), filled ILH PDFs last if time allows; ≥30 instances per critical code (D1, D2, D4); clean packets for precision; some variants held out; frozen manifest and author split (§7); generator design ADR 0009 |
 | 4 | Pre-scan (system under test): extractor, rule engine, LLM checks | Rules for the 6 benchmark codes (D13 rules-only); LLM for D7 only | A local open-weight model stands in for the court-hosted one (ADR 0010) |
-| 5 | Web dashboard | Streamlit: admin metrics view + review-first screen | [decided] DEC-10, ADR 0006 |
+| 5 | Web dashboard | Streamlit: admin metrics view, review-first screen, minimal blind adjudication view (disagreements shown as A/B in random order) | [decided] DEC-10, ADR 0006; adjudication per ADR 0007. Logs model version, codes flagged, reviewer decision and reviewer identity per review |
 | 6 | One-page packet completeness checklist for filers | Dropped | CCA and ILH control the official forms |
 
 Order: taxonomy → protocol → benchmark → pre-scan → dashboard → eval run. Build on structured JSON packets first (input contract, §6); PDF rendering comes last.

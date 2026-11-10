@@ -1,0 +1,24 @@
+[project]
+name = "courtside"
+version = "0.1.0"
+description = "Reason-code taxonomy, audit protocol and synthetic benchmark for AI pre-scan of Indiana decree packets"
+authors = [
+    { name = "rishis", email = "srikaanth.r@northeastern.edu" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pydantic>=2.14.3",
+]
+
+[build-system]
+requires = ["uv_build>=0.10.3,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
