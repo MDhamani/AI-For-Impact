@@ -54,6 +54,8 @@ RuleResult = list[Flag] | NotApplicableType
 RuleFn = Callable[[Packet], RuleResult]
 
 _RULES: dict[str, RuleFn] = {}
+# remembered so run_prescan can tell the real registry from a test's swapped one
+_DEFAULT_RULES = _RULES
 
 
 def rule(code: str, registry: dict[str, RuleFn] | None = None) -> Callable[[RuleFn], RuleFn]:
@@ -184,6 +186,11 @@ def run_prescan(
     the rest still run. `strict=True` re-raises instead (for debugging).
     """
     if registry is None:
+        if _RULES is _DEFAULT_RULES:
+            # import here: the rule modules import this module, so a top import would be circular
+            from courtside.rules import load_rules
+
+            load_rules()
         registry = _RULES
     flags: list[Flag] = []
     codes_run: list[str] = []
