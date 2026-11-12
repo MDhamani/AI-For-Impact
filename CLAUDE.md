@@ -28,13 +28,13 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
 
 ## Where we are (SDLC)
 - Phase 1 Requirements: PRD v0.2 drafted 2026-11-06, updated 2026-11-10. DEC-1–DEC-12 decided (DEC-9: Bernoulli sample of e-filed, self-represented, agreed packets pooled over months, sized on defective cells; DEC-10: Streamlit; DEC-12: MVP scope).
-- ADRs 0001–0003, 0005, 0006 (dashboard: Streamlit) and 0007 (review first, then reveal audit, with adjudication) accepted; 0004 superseded by 0007; 0011 (admin taxonomy editing during the pilot: wording continues, definitions/new codes recount; per-review comment box) accepted; 0008 (taxonomy schema: Pydantic models validate JSON, schema generated) and 0009 (benchmark generator: co-dev owns it on `benchmark-gen`; Rishi writes rules; hash-only manifest; 260 packets) proposed. Pending:
+- ADRs 0001–0003, 0005, 0006 (dashboard: Streamlit) and 0007 (review first, then reveal audit, with adjudication) accepted; 0004 superseded by 0007; 0011 (admin taxonomy editing during the pilot: wording continues, definitions/new codes recount; per-review comment box) accepted; 0008 (taxonomy schema: Pydantic models validate JSON, schema generated) accepted; 0009 (benchmark generator: co-dev owns it on `benchmark-gen`; Rishi writes rules; hash-only manifest; 260 packets) and 0012 (rule engine: one function per code, preconditions + precedence, add-only LLM, RULES_VERSION + commit SHA) proposed. Pending:
   - 0010 local model choice (not yet written)
 - MVP scope (DEC-12, decided 2026-11-10; 2 developers, about 8 build days): taxonomy JSON (all codes); benchmark (≥30 per critical code, plus clean packets) and rules for D1, D2, D4, D5, D7 (caption only), D13 (D13 rules-only), LLM for D7 only; D11 out (TR 82: the CCA-approved ILH form must be accepted); structured JSON packets first, PDF rendering last; Streamlit dashboard (admin metrics, review-first screen, minimal blind adjudication view, accountability log); protocol write-up; Phase B designed, not run; filer checklist dropped.
 - Next, in order:
   1. ~~Taxonomy as a data file~~ done 2026-11-10: `taxonomy/reason-codes-v0.1.json` + generated schema, validated by `courtside.taxonomy` (ADR 0008). Comment templates not yet reviewed.
-  2. Evaluation protocol write-up
-  3. Benchmark generator (planted defects, labeled by code)
+  2. ~~Evaluation protocol write-up~~ done 2026-11-10: `docs/architecture/protocol.md` v0.1
+  3. Benchmark generator (planted defects, labeled by code): co-dev, on `benchmark-gen` (ADR 0009). Shared packet models done: `courtside.packet`
   4. Pre-scan: extractor → rule engine → LLM checks
   5. Dashboard (Streamlit, ADR 0006)
   6. Eval run and report
