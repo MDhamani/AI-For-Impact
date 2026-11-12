@@ -35,7 +35,7 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
   1. ~~Taxonomy as a data file~~ done 2026-11-10: `taxonomy/reason-codes-v0.1.json` + generated schema, validated by `courtside.taxonomy` (ADR 0008). Comment templates not yet reviewed.
   2. ~~Evaluation protocol write-up~~ done 2026-11-10: `docs/architecture/protocol.md` v0.1
   3. Benchmark generator (planted defects, labeled by code): co-dev, on `benchmark-gen` (ADR 0009). Shared packet models done: `courtside.packet`
-  4. Pre-scan: extractor → rule engine → LLM checks
+  4. Pre-scan: extractor → rule engine → LLM checks. Rule engine + MVP rules done 2026-11-12 (`courtside.prescan`, `courtside.rules`: D1, D2, D4, D5, D7 caption, D13; ADR 0012). Pending: `rules-v0.1` freeze tag, D7 LLM (ADR 0010), PDF extractor (last)
   5. Dashboard (Streamlit, ADR 0006)
   6. Eval run and report
 

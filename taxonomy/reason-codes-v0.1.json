@@ -717,7 +717,7 @@
       "status": "active",
       "critical": false,
       "prescan_may_raise": true,
-      "open_question": null,
+      "open_question": "LR02-TR58-20(C) lists its examples after 'such as', so the list isn't complete. The MVP rule matches only child support arrearage, property equalization payment and attorney fees.",
       "comment_template": "The agreement creates a money judgment, so a Notice of Judgment is needed.",
       "precedence": null
     },
