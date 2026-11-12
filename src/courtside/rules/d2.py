@@ -2,7 +2,7 @@
 
 from courtside.packet import DocType, Packet
 from courtside.prescan import RULES_VERSION, Flag, rule
-from courtside.rules._helpers import all_signed, documents, missing_signature_phrase
+from courtside.rules._helpers import documents, missing_signature_phrase
 
 
 @rule("D2")
@@ -22,11 +22,10 @@ def check_d2(packet: Packet) -> list[Flag]:
                 rules_version=RULES_VERSION,
             )
         ]
-    if any(all_signed(w) for w in waivers):
-        return []
-
-    # no single waiver has both signatures; name who is missing across all of them
+    # None means one waiver is signed by both; otherwise it names who is missing
     evidence = missing_signature_phrase(waivers, "Verified Waiver of Final Hearing")
+    if evidence is None:
+        return []
     return [
         Flag(
             code="D2",
