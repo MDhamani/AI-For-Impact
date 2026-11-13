@@ -381,3 +381,290 @@ def test_lock_unknown_review_leaves_no_open_transaction(store):
     with pytest.raises(ValueError):
         store.lock_blind_pass(999, all_answers(), False, "")
     assert not store._conn.in_transaction
+
+
+# reveal shows only differing flags, finalize, adjudication
+
+
+def seed(store, packet_id, flagged=(), checked=("D1", "D2", "D4"), superseded=()):
+    """Insert a packet, a run and hand-picked flags, so tests don't depend on the rules."""
+    c = store._conn
+    c.execute(
+        "INSERT INTO packets (packet_id, packet_json, sampled, received_at) "
+        "VALUES (?, '{}', 1, 't')",
+        (packet_id,),
+    )
+    run_id = c.execute(
+        "INSERT INTO runs (packet_id, rules_version, commit_sha, taxonomy_version, created_at) "
+        "VALUES (?, 'r', 'c', ?, 't')",
+        (packet_id, TAXONOMY.taxonomy_version),
+    ).lastrowid
+    for code in checked:
+        c.execute("INSERT INTO run_codes (run_id, code, status) VALUES (?, ?, 'run')", (run_id, code))
+    for code in flagged:
+        c.execute(
+            "INSERT INTO flags (run_id, code, document, field, evidence, rules_version) "
+            "VALUES (?, ?, 'decree', 'f', 'ev', 'r')",
+            (run_id, code),
+        )
+    for code in superseded:
+        c.execute(
+            "INSERT INTO flags (run_id, code, evidence, rules_version, superseded_by) "
+            "VALUES (?, ?, 'ev', 'r', 'other')",
+            (run_id, code),
+        )
+
+
+def seeded_review(store, packet_id, present=(), flagged=(), reviewer="rev1", **kw):
+    seed(store, packet_id, flagged, **kw)
+    review_id = store.open_review(packet_id, reviewer, TAXONOMY)
+    answers = {c: c in present for c in blind_codes_for(TAXONOMY)}
+    store.lock_blind_pass(review_id, answers, False, "")
+    return review_id
+
+
+def flag_id_for(store, review_id, code):
+    return next(f["flag_id"] for f in store.differing_flags(review_id) if f["code"] == code)
+
+
+def test_differing_flags_only_blind_absent(store):
+    rid = seeded_review(
+        store, "p1", present={"D1"}, flagged=["D1", "D2", "D4"], superseded=["D5"]
+    )
+    flags = store.differing_flags(rid)
+    assert sorted(f["code"] for f in flags) == ["D2", "D4"]
+    assert {"flag_id", "code", "document", "field", "evidence"} <= set(flags[0])
+    # the all-flags read still has the agreed and superseded ones
+    assert {"D1", "D5"} <= {f["code"] for f in store.flags_for_review(rid)}
+
+
+def test_differing_flags_before_lock_raises(store):
+    seed(store, "p1", flagged=["D2"])
+    rid = store.open_review("p1", "rev1", TAXONOMY)
+    with pytest.raises(BlindPassNotLocked):
+        store.differing_flags(rid)
+
+
+def test_reveal_decision_on_agreed_flag_raises(store):
+    rid = seeded_review(store, "p1", present={"D1"}, flagged=["D1", "D2"])
+    agreed = next(f["flag_id"] for f in store.flags_for_review(rid) if f["code"] == "D1")
+    with pytest.raises(ValueError):
+        store.record_reveal_decision(rid, agreed, "confirm")
+    assert count(store, "reveal_decisions") == 0
+
+
+def test_finalize(store):
+    rid = seeded_review(store, "p1", present={"D1"}, flagged=["D1", "D2", "D4", "D5"])
+    d2, d4, d5 = (flag_id_for(store, rid, c) for c in ("D2", "D4", "D5"))
+    store.record_reveal_decision(rid, d2, "dismiss")
+    store.record_reveal_decision(rid, d2, "confirm")  # latest wins
+    store.record_reveal_decision(rid, d4, "dismiss")
+    # D5 is not decided yet
+    with pytest.raises(ValueError):
+        store.finalize_review(rid, TAXONOMY)
+    assert count(store, "final_codes") == 0
+    assert store.review(rid)["finalized_at"] is None
+    store.record_reveal_decision(rid, d5, "dismiss")
+    store.record_post_reveal_answer(rid, "D5", True)  # reviewer changes own mind
+    store.record_post_reveal_answer(rid, "C1", True)
+    result = store.finalize_review(rid, TAXONOMY)
+    assert [(r["code"], r["source"]) for r in result] == [
+        ("C1", "reviewer"),
+        ("D1", "reviewer"),
+        ("D2", "ai_accepted"),
+        ("D5", "reviewer"),
+    ]
+    templates = {c.code: c.comment_template for c in TAXONOMY.codes}
+    assert all(r["comment_template"] == templates[r["code"]] for r in result)
+    assert count(store, "final_codes") == 4
+    assert store.review(rid)["finalized_at"] is not None
+    with pytest.raises(ValueError):
+        store.finalize_review(rid, TAXONOMY)
+
+
+def test_finalize_before_lock_raises(store):
+    seed(store, "p1")
+    rid = store.open_review("p1", "rev1", TAXONOMY)
+    with pytest.raises(BlindPassNotLocked):
+        store.finalize_review(rid, TAXONOMY)
+
+
+def test_post_reveal_back_to_absent_removes_code(store):
+    rid = seeded_review(store, "p1", present={"D1"})
+    store.record_post_reveal_answer(rid, "D1", False)
+    assert store.finalize_review(rid, TAXONOMY) == []
+
+
+def test_disagreements_both_directions(store):
+    # D1 blind present, AI silent; D2 blind absent, AI flagged; D4 both agree present
+    seeded_review(store, "p1", present={"D1", "D4"}, flagged=["D2", "D4"])
+    assert store.disagreements("p1") == ["D1", "D2"]
+
+
+def test_disagreements_ignore_superseded_and_unreviewed(store):
+    seeded_review(store, "p1", flagged=[], superseded=["D2"])
+    assert store.disagreements("p1") == []
+    assert store.disagreements("nope") == []
+
+
+def test_adjudication_item_order_is_stable_and_stored(store):
+    seeded_review(store, "p1", present={"D1"}, flagged=["D2"])
+    first = store.adjudication_item("p1", "D1", random.Random(1))
+    assert set(first) == {"A", "B"}
+    assert sorted(first.values()) == ["absent", "present"]
+    # a different rng must not change a stored order
+    for seed_ in range(10):
+        assert store.adjudication_item("p1", "D1", random.Random(seed_)) == first
+    row = store._conn.execute(
+        "SELECT ai_side FROM adjudication_items WHERE packet_id='p1' AND code='D1'"
+    ).fetchone()
+    # D1: blind present, AI absent, so the AI's side says 'absent'
+    assert first[row["ai_side"]] == "absent"
+    assert count(store, "adjudication_items") == 1
+
+
+def test_adjudication_item_not_a_disagreement_raises(store):
+    seeded_review(store, "p1", present={"D1"}, flagged=["D2"])
+    with pytest.raises(ValueError):
+        store.adjudication_item("p1", "D4", random.Random(1))
+
+
+def test_record_adjudication_rules(store):
+    seeded_review(store, "p1", present={"D1"}, flagged=["D2"], reviewer="rev1")
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D1", "rev1", True)  # the blind reviewer
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D4", "adj", True)  # not a disagreement
+    store.record_adjudication("p1", "D1", "adj", True)
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D1", "adj2", False)  # one per cell
+    assert count(store, "adjudications") == 1
+    assert not store._conn.in_transaction
+
+
+def test_first_locked_review_is_the_one_used(store):
+    # rev2 locks first, so its answers define the disagreements
+    seed(store, "p1", flagged=["D2"])
+    r1 = store.open_review("p1", "rev1", TAXONOMY)
+    r2 = store.open_review("p1", "rev2", TAXONOMY)
+    store.lock_blind_pass(r2, {c: c == "D1" for c in blind_codes_for(TAXONOMY)}, False, "")
+    store.lock_blind_pass(r1, all_answers(), False, "")
+    assert store.disagreements("p1") == ["D1", "D2"]
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D1", "rev2", True)
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D1", "rev1", True)  # any reviewer is barred
+    store.record_adjudication("p1", "D1", "adj", True)
+
+
+# review fix-ups: blindness of the item, finalize lock, later action wins, migration
+
+
+def test_adjudication_item_key_order_never_leaks_ai_side(store):
+    ai_sides = set()
+    for i in range(12):
+        pid = f"p{i}"
+        seeded_review(store, pid, present={"D1"}, flagged=[])
+        item = store.adjudication_item(pid, "D1", random.Random(i))
+        # the dict order is the same whichever side the AI landed on
+        assert list(item) == ["A", "B"]
+        ai_sides.add(
+            store._conn.execute(
+                "SELECT ai_side FROM adjudication_items WHERE packet_id = ?", (pid,)
+            ).fetchone()["ai_side"]
+        )
+    assert ai_sides == {"A", "B"}
+
+
+def test_writes_blocked_after_finalize(store):
+    rid = seeded_review(store, "p1", flagged=["D2"])
+    d2 = flag_id_for(store, rid, "D2")
+    store.record_reveal_decision(rid, d2, "dismiss")
+    store.finalize_review(rid, TAXONOMY)
+    with pytest.raises(ValueError):
+        store.record_reveal_decision(rid, d2, "confirm")
+    with pytest.raises(ValueError):
+        store.record_post_reveal_answer(rid, "D2", True)
+    with pytest.raises(ValueError):
+        store.lock_blind_pass(rid, all_answers(), False, "")
+    assert count(store, "reveal_decisions") == 1
+    assert count(store, "post_reveal_answers") == 0
+    assert not store._conn.in_transaction
+
+
+def cell_for(store, packet_id, code):
+    return next(c for c in store.cells() if c["packet_id"] == packet_id and c["code"] == code)
+
+
+def test_confirm_then_post_reveal_absent_is_absent(store):
+    rid = seeded_review(store, "p1", flagged=["D2"])
+    store.record_reveal_decision(rid, flag_id_for(store, rid, "D2"), "confirm")
+    store.record_post_reveal_answer(rid, "D2", False)
+    assert cell_for(store, "p1", "D2")["final_present"] is False
+    assert store.finalize_review(rid, TAXONOMY) == []
+
+
+def test_post_reveal_absent_then_confirm_is_ai_accepted(store):
+    rid = seeded_review(store, "p1", flagged=["D2"])
+    store.record_post_reveal_answer(rid, "D2", False)
+    store.record_reveal_decision(rid, flag_id_for(store, rid, "D2"), "confirm")
+    assert cell_for(store, "p1", "D2")["final_present"] is True
+    result = store.finalize_review(rid, TAXONOMY)
+    assert [(r["code"], r["source"]) for r in result] == [("D2", "ai_accepted")]
+
+
+def test_dismiss_after_confirm_returns_to_reviewer_answer(store):
+    rid = seeded_review(store, "p1", flagged=["D2"])
+    d2 = flag_id_for(store, rid, "D2")
+    store.record_post_reveal_answer(rid, "D2", True)
+    store.record_reveal_decision(rid, d2, "confirm")
+    store.record_reveal_decision(rid, d2, "dismiss")
+    # the reviewer's own latest answer was present, so it stays, as their own
+    result = store.finalize_review(rid, TAXONOMY)
+    assert [(r["code"], r["source"]) for r in result] == [("D2", "reviewer")]
+    assert cell_for(store, "p1", "D2")["final_present"] is True
+
+
+def test_adjudicator_cannot_be_any_reviewer_of_the_packet(store):
+    seeded_review(store, "p1", present={"D1"}, flagged=["D2"], reviewer="rev1")
+    # rev2 only opened the packet, never locked, and still can't adjudicate
+    store.open_review("p1", "rev2", TAXONOMY)
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D1", "rev2", True)
+    assert count(store, "adjudications") == 0
+    store.record_adjudication("p1", "D1", "adj", True)
+
+
+def test_finalize_missing_template_falls_back_to_empty(store):
+    rid = seeded_review(store, "p1", present={"D1"})
+    trimmed = TAXONOMY.model_copy(
+        update={"codes": [c for c in TAXONOMY.codes if c.code != "D1"]}
+    )
+    result = store.finalize_review(rid, trimmed)
+    assert result == [{"code": "D1", "source": "reviewer", "comment_template": ""}]
+    assert store.review(rid)["finalized_at"] is not None
+    assert count(store, "final_codes") == 1
+
+
+def test_create_schema_adds_finalized_at_to_old_database(tmp_path):
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    # reviews as it was before finalize existed
+    old.execute(
+        "CREATE TABLE reviews (review_id INTEGER PRIMARY KEY, packet_id TEXT NOT NULL, "
+        "run_id INTEGER, reviewer TEXT NOT NULL, taxonomy_version TEXT NOT NULL, "
+        "blind_codes_json TEXT NOT NULL, opened_at TEXT NOT NULL, locked_at TEXT, "
+        "UNIQUE (packet_id, reviewer))"
+    )
+    old.execute(
+        "INSERT INTO reviews (packet_id, reviewer, taxonomy_version, blind_codes_json, opened_at) "
+        "VALUES ('p-old', 'r', 'v', '[]', 't')"
+    )
+    old.commit()
+    old.close()
+    s = Store(path)
+    s.create_schema()
+    cols = {r["name"] for r in s._conn.execute("PRAGMA table_info(reviews)")}
+    assert "finalized_at" in cols
+    assert s._conn.execute("SELECT finalized_at FROM reviews").fetchone()[0] is None
+    s.create_schema()  # and a second run is harmless

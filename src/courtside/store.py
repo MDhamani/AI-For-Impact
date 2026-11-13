@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS reviews (
     blind_codes_json TEXT NOT NULL,
     opened_at TEXT NOT NULL,
     locked_at TEXT,
+    finalized_at TEXT,
     UNIQUE (packet_id, reviewer)
 );
 CREATE TABLE IF NOT EXISTS blind_codes (
@@ -95,6 +96,18 @@ CREATE TABLE IF NOT EXISTS adjudications (
     decided_at TEXT NOT NULL,
     UNIQUE (packet_id, code)
 );
+CREATE TABLE IF NOT EXISTS final_codes (
+    review_id INTEGER NOT NULL REFERENCES reviews(review_id),
+    code TEXT NOT NULL,
+    source TEXT NOT NULL CHECK (source IN ('reviewer', 'ai_accepted')),
+    PRIMARY KEY (review_id, code)
+);
+CREATE TABLE IF NOT EXISTS adjudication_items (
+    packet_id TEXT NOT NULL REFERENCES packets(packet_id),
+    code TEXT NOT NULL,
+    ai_side TEXT NOT NULL CHECK (ai_side IN ('A', 'B')),
+    PRIMARY KEY (packet_id, code)
+);
 CREATE TABLE IF NOT EXISTS taxonomy_edits (
     edit_id INTEGER PRIMARY KEY,
     editor TEXT NOT NULL,
@@ -115,6 +128,8 @@ CREATE INDEX IF NOT EXISTS idx_post_reveal_review ON post_reveal_answers(review_
 """
 
 DECISIONS = ("confirm", "dismiss")
+# run_codes statuses where the AI really looked at the code
+CHECKED_STATUSES = ("run", "not_applicable")
 
 
 class BlindPassNotLocked(Exception):
@@ -164,6 +179,10 @@ class Store:
     def create_schema(self) -> None:
         """Create all tables; safe to call again."""
         self._conn.executescript(SCHEMA)
+        # databases made before finalize existed lack this column
+        cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(reviews)")}
+        if "finalized_at" not in cols:
+            self._conn.execute("ALTER TABLE reviews ADD COLUMN finalized_at TEXT")
 
     def close(self) -> None:
         self._conn.close()
@@ -303,6 +322,13 @@ class Store:
             raise BlindPassNotLocked(f"Review {review_id} is not locked yet")
         return review
 
+    def _require_open_for_writes(self, review_id: int) -> sqlite3.Row:
+        """Locked but not finalized: the only state where reveal answers may be written."""
+        review = self._require_locked(review_id)
+        if review["finalized_at"] is not None:
+            raise ValueError(f"Review {review_id} is already finalized")
+        return review
+
     def flags_for_review(self, review_id: int) -> list[dict]:
         """Flags of the run the review was opened on. Refuses until the blind pass is locked."""
         review = self._require_locked(review_id)
@@ -313,18 +339,26 @@ class Store:
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def differing_flags(self, review_id: int) -> list[dict]:
+        """Flags the reviewer marked absent in the blind pass; the only ones the reveal shows."""
+        self._require_locked(review_id)
+        blind = self.blind_answers(review_id)
+        return [
+            f
+            for f in self.flags_for_review(review_id)
+            if f["superseded_by"] is None and blind.get(f["code"]) is False
+        ]
+
     def record_reveal_decision(self, review_id: int, flag_id: int, decision: str) -> None:
         """Log a confirm or dismiss on a flag. Appends; the blind answers never change."""
         if decision not in DECISIONS:
             raise ValueError(f"Decision must be one of {DECISIONS}, got {decision!r}")
-        review = self._require_locked(review_id)
-        owns = self._conn.execute(
-            "SELECT 1 FROM flags WHERE flag_id = ? AND run_id = ?",
-            (flag_id, review["run_id"]),
-        ).fetchone()
-        if owns is None:
-            raise ValueError(f"Flag {flag_id} does not belong to review {review_id}'s run")
-        with self._tx():
+        # IMMEDIATE so a finalize can't slip in between the check and the insert
+        with self._tx(immediate=True):
+            self._require_open_for_writes(review_id)
+            # the reveal only shows differing flags, so only those can be decided
+            if flag_id not in {f["flag_id"] for f in self.differing_flags(review_id)}:
+                raise ValueError(f"Flag {flag_id} is not a differing flag of review {review_id}")
             self._conn.execute(
                 "INSERT INTO reveal_decisions (review_id, flag_id, decision, decided_at) "
                 "VALUES (?, ?, ?, ?)",
@@ -333,15 +367,214 @@ class Store:
 
     def record_post_reveal_answer(self, review_id: int, code: str, present: bool) -> None:
         """Log an answer given after the reveal. Separate from blind_codes, which never change."""
-        review = self._require_locked(review_id)
-        if code not in json.loads(review["blind_codes_json"]):
-            raise ValueError(f"{code} is not one of review {review_id}'s blind codes")
-        with self._tx():
+        with self._tx(immediate=True):
+            review = self._require_open_for_writes(review_id)
+            if code not in json.loads(review["blind_codes_json"]):
+                raise ValueError(f"{code} is not one of review {review_id}'s blind codes")
             self._conn.execute(
                 "INSERT INTO post_reveal_answers (review_id, code, present, decided_at) "
                 "VALUES (?, ?, ?, ?)",
                 (review_id, code, int(present), self._stamp()),
             )
+
+    def _final_answers(self, review_id: int) -> dict[str, tuple[bool, str]]:
+        """What the reviewer ended on per blind code: (present, source). One place for the rule.
+
+        The latest action on a code wins. A post-reveal answer sets the reviewer's own
+        answer. A confirm means present (taken from the AI). A dismiss rejects the AI's
+        suggestion, so the answer goes back to the reviewer's own latest one.
+        Events are ordered by time, then by table and id when the clock ties.
+        """
+        review = self._review(review_id)
+        events = []  # (decided_at, kind, row id, code, value)
+        for r in self._conn.execute(
+            "SELECT answer_id, code, present, decided_at FROM post_reveal_answers "
+            "WHERE review_id = ?",
+            (review_id,),
+        ):
+            events.append((r["decided_at"], 0, r["answer_id"], r["code"], bool(r["present"])))
+        flag_codes = {f["flag_id"]: f["code"] for f in self.differing_flags(review_id)}
+        for r in self._conn.execute(
+            "SELECT decision_id, flag_id, decision, decided_at FROM reveal_decisions "
+            "WHERE review_id = ?",
+            (review_id,),
+        ):
+            if r["flag_id"] in flag_codes:
+                events.append(
+                    (r["decided_at"], 1, r["decision_id"], flag_codes[r["flag_id"]],
+                     r["decision"])
+                )
+        # parse the stamps so mixed formats (with or without microseconds) still sort right
+        events.sort(key=lambda e: (datetime.fromisoformat(e[0]), e[1], e[2]))
+        own = self.blind_answers(review_id)
+        final = {code: (present, "reviewer") for code, present in own.items()}
+        for _, kind, _, code, value in events:
+            if kind == 0:
+                own[code] = value
+                final[code] = (value, "reviewer")
+            elif value == "confirm":
+                final[code] = (True, "ai_accepted")
+            else:
+                final[code] = (own[code], "reviewer")
+        return {c: final[c] for c in json.loads(review["blind_codes_json"])}
+
+    def _latest_decisions(self, review_id: int) -> dict[int, str]:
+        rows = self._conn.execute(
+            "SELECT flag_id, decision FROM reveal_decisions WHERE review_id = ? "
+            "ORDER BY decision_id",
+            (review_id,),
+        ).fetchall()
+        return {r["flag_id"]: r["decision"] for r in rows}
+
+    def finalize_review(self, review_id: int, taxonomy: Taxonomy) -> list[dict]:
+        """Close a review once every differing flag has a decision. Returns the final codes."""
+        templates = {c.code: c.comment_template for c in taxonomy.codes}
+        with self._tx(immediate=True):
+            review = self._require_locked(review_id)
+            if review["finalized_at"] is not None:
+                raise ValueError(f"Review {review_id} is already finalized")
+            differing = self.differing_flags(review_id)
+            decisions = self._latest_decisions(review_id)
+            undecided = sorted(f["code"] for f in differing if f["flag_id"] not in decisions)
+            if undecided:
+                raise ValueError(f"Undecided differing flags: {undecided}")
+            final = {c: src for c, (present, src) in self._final_answers(review_id).items() if present}
+            self._conn.executemany(
+                "INSERT INTO final_codes (review_id, code, source) VALUES (?, ?, ?)",
+                [(review_id, code, source) for code, source in final.items()],
+            )
+            self._conn.execute(
+                "UPDATE reviews SET finalized_at = ? WHERE review_id = ?",
+                (self._stamp(), review_id),
+            )
+            # built before COMMIT, so a taxonomy gap can't fail after the review is closed
+            result = [
+                {"code": code, "source": final[code], "comment_template": templates.get(code, "")}
+                for code in sorted(final)
+            ]
+        return result
+
+    # adjudication
+
+    def _audited_review(self, packet_id: str) -> sqlite3.Row | None:
+        # if a packet has several reviews, the first one locked is the reference blind pass
+        return self._conn.execute(
+            "SELECT * FROM reviews WHERE packet_id = ? AND locked_at IS NOT NULL "
+            "ORDER BY locked_at, review_id LIMIT 1",
+            (packet_id,),
+        ).fetchone()
+
+    def _ai_flagged_codes(self, run_id: int | None) -> set[str]:
+        rows = self._conn.execute(
+            "SELECT DISTINCT code FROM flags WHERE run_id = ? AND superseded_by IS NULL",
+            (run_id,),
+        ).fetchall()
+        return {r["code"] for r in rows}
+
+    def disagreements(self, packet_id: str) -> list[str]:
+        """Codes where the locked blind answer and the AI differ, in either direction."""
+        review = self._audited_review(packet_id)
+        if review is None:
+            return []
+        blind = self.blind_answers(review["review_id"])
+        flagged = self._ai_flagged_codes(review["run_id"])
+        return sorted(c for c in json.loads(review["blind_codes_json"]) if blind[c] != (c in flagged))
+
+    def adjudication_item(self, packet_id: str, code: str, rng: random.Random) -> dict:
+        """The two answers as A and B, with the AI's side picked at random and then kept."""
+        if code not in self.disagreements(packet_id):
+            raise ValueError(f"{code} is not a disagreement on packet {packet_id}")
+        review = self._audited_review(packet_id)
+        blind_present = self.blind_answers(review["review_id"])[code]
+        with self._tx(immediate=True):
+            row = self._conn.execute(
+                "SELECT ai_side FROM adjudication_items WHERE packet_id = ? AND code = ?",
+                (packet_id, code),
+            ).fetchone()
+            if row is None:
+                ai_side = rng.choice(["A", "B"])
+                self._conn.execute(
+                    "INSERT INTO adjudication_items (packet_id, code, ai_side) VALUES (?, ?, ?)",
+                    (packet_id, code, ai_side),
+                )
+            else:
+                ai_side = row["ai_side"]
+        # it's a disagreement, so the AI's answer is the opposite of the blind one
+        text = {True: "present", False: "absent"}
+        sides = {ai_side: text[not blind_present], ("B" if ai_side == "A" else "A"): text[blind_present]}
+        # fixed key order, so the dict itself never shows which side is the AI
+        return {"A": sides["A"], "B": sides["B"]}
+
+    def record_adjudication(
+        self, packet_id: str, code: str, adjudicator: str, answer: bool
+    ) -> None:
+        """Save the adjudicator's answer. Not the blind reviewer; one per packet and code."""
+        review = self._audited_review(packet_id)
+        if review is None or code not in self.disagreements(packet_id):
+            raise ValueError(f"{code} is not a disagreement on packet {packet_id}")
+        reviewers = {
+            r["reviewer"]
+            for r in self._conn.execute(
+                "SELECT reviewer FROM reviews WHERE packet_id = ?", (packet_id,)
+            )
+        }
+        if adjudicator in reviewers:
+            raise ValueError("The adjudicator can't be a reviewer of this packet")
+        try:
+            with self._tx():
+                self._conn.execute(
+                    "INSERT INTO adjudications (packet_id, code, adjudicator, answer, decided_at) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (packet_id, code, adjudicator, int(answer), self._stamp()),
+                )
+        except sqlite3.IntegrityError as exc:
+            if "UNIQUE" in str(exc):
+                raise ValueError(f"{code} on packet {packet_id} is already adjudicated") from exc
+            raise
+
+    def cells(self) -> list[dict]:
+        """One row per packet and blind code, for metrics. Locked reviews only."""
+        out = []
+        packets = self._conn.execute(
+            "SELECT DISTINCT packet_id FROM reviews WHERE locked_at IS NOT NULL ORDER BY packet_id"
+        ).fetchall()
+        for (packet_id,) in packets:
+            review = self._audited_review(packet_id)
+            rid = review["review_id"]
+            blind = self.blind_answers(rid)
+            flagged = self._ai_flagged_codes(review["run_id"])
+            statuses = {
+                r["code"]: r["status"]
+                for r in self._conn.execute(
+                    "SELECT code, status FROM run_codes WHERE run_id = ?", (review["run_id"],)
+                )
+            }
+            adjudicated = {
+                r["code"]: bool(r["answer"])
+                for r in self._conn.execute(
+                    "SELECT code, answer FROM adjudications WHERE packet_id = ?", (packet_id,)
+                )
+            }
+            final = self._final_answers(rid)
+            for code in json.loads(review["blind_codes_json"]):
+                final_present, source = final[code]
+                out.append(
+                    {
+                        "packet_id": packet_id,
+                        "code": code,
+                        "blind_present": blind[code],
+                        "ai_flagged": code in flagged,
+                        "adjudicated": adjudicated.get(code),
+                        # not_applicable still counts: the rule ran and found nothing to flag
+                        "checked": statuses.get(code) in CHECKED_STATUSES,
+                        "run_status": statuses.get(code),
+                        "post_reveal_changed": final_present != blind[code] and source == "reviewer",
+                        "accepted_differing": source == "ai_accepted",
+                        # what the reviewer ended on; the latest action wins
+                        "final_present": final_present,
+                    }
+                )
+        return out
 
     # narrow reads for tests and pages; none of them return flags
 
@@ -359,6 +592,14 @@ class Store:
             "SELECT packet_id FROM packets WHERE sampled = 1 ORDER BY received_at, packet_id"
         ).fetchall()
         return [r["packet_id"] for r in rows]
+
+    def review_comment_flags(self) -> list[bool]:
+        """The doesnt_fit flag of every locked review, one per review."""
+        rows = self._conn.execute(
+            "SELECT c.doesnt_fit FROM reviews r JOIN comments c USING (review_id) "
+            "WHERE r.locked_at IS NOT NULL ORDER BY r.review_id"
+        ).fetchall()
+        return [bool(r["doesnt_fit"]) for r in rows]
 
     def comment(self, review_id: int) -> dict | None:
         row = self._conn.execute(

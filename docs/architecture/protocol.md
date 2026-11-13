@@ -101,7 +101,7 @@ Who fills each role is set by the court (§11).
 
 **Why sample every packet, not only unflagged ones.** If only unflagged packets are audited, a flagged packet's other codes are never checked and recall reads high (ADR 0007; see Begg and Greenes 1983 on verification bias). The locked blind pass also keeps the reference standard free of AI output.
 
-**Automation bias.** Reviewers trusting the AI's output too much and missing what it misses (Parasuraman and Manzey 2010). A post-reveal change counts as automation bias only when adjudication says the change was wrong (ADR 0007).
+**Automation bias.** Reviewers trusting the AI's output too much and missing what it misses (Parasuraman and Manzey 2010). A post-reveal change counts toward automation bias only when it moves the reviewer's answer to match the AI's; changes away from the AI are not counted. Such a change is wrong when the reference answer (adjudicated, else agreement) differs from it (ADR 0007). The reveal shows the reviewer only the AI flags on codes they marked absent; each must be accepted or rejected. When a reviewer acts twice on one code, the later action decides.
 
 **Reviewer agreement.** The agreement reviewer independently codes every sampled packet until 30 are double-coded, then a 20% subset of sampled packets. κ is reported as provisional until 30 packets are double-coded. Report percent agreement and Cohen's κ per code. A code with κ below 0.6 is reported but not scored [project choice] (PRD §7).
 
@@ -117,7 +117,7 @@ Who fills each role is set by the court (§11).
 
 All proportions carry a two-sided 95% Clopper–Pearson interval, including when the count is zero (PRD §7). Provisional and advisory codes are excluded from headline recall and the gate and reported separately. Admin-added codes are excluded from AI recall until a rule and benchmark packets exist for them (ADR 0011).
 
-**Scored codes.** Active codes with `prescan_may_raise` true that the pre-scan version under test actually checks. The field miss rate counts scored codes only (refines ADR 0007). Defects in all other codes (tier A, manual codes C3 and ADV1, provisional, advisory, admin-added, and codes the MVP pre-scan doesn't check) are reported separately as "not checked by AI".
+**Scored codes.** Active codes with `prescan_may_raise` true that the pre-scan version under test actually checks. A code the pre-scan ruled not applicable counts as checked, so a real defect there is a miss. The field miss rate counts scored codes only (refines ADR 0007). Defects in all other codes (tier A, manual codes C3 and ADV1, provisional, advisory, admin-added, and codes the MVP pre-scan doesn't check) are reported separately as "not checked by AI".
 
 | Metric | Formula | Phase | Reported as |
 | --- | --- | --- | --- |
@@ -126,7 +126,8 @@ All proportions carry a two-sided 95% Clopper–Pearson interval, including when
 | Not checked by AI | Defective cells in codes that are not scored | B | Count, per code |
 | Packets with a missed defect | Count of sampled packets with at least one missed defective cell in a scored code | B | Count |
 | Precision | AI flags the reference confirms ÷ all AI flags | A (planted labels, clean packets); B (adjudicated answer) | Proportion + interval, per code |
-| Automation-bias changes | Post-reveal changes that adjudication judges wrong | B | Count (denominator open, §11) |
+| Automation-bias changes | Post-reveal changes toward the AI's answer; the share the reference judges wrong | B | Count + proportion with interval |
+| Pending adjudication | Disagreements not yet adjudicated, excluded from recall, miss rate and precision until decided | B | Count, shown beside each metric |
 | Reviewer agreement | Percent agreement and Cohen's κ on double-coded packets | B | Per code; provisional until 30 packets; κ below 0.6 reported, not scored |
 | Reviewer minutes per packet | Dashboard time from opening a packet to locking or deciding it | B | With vs without flags |
 | Time to first review | Received to first review | B | Compared with the pilot baseline |
@@ -211,7 +212,6 @@ Grounded in ADR 0005, 0007, 0011 and PRD §1, §10.
 | Who fills the blind reviewer, adjudicator and agreement reviewer roles | Court | Q1 |
 | Reviewer training content | Court, with team | — |
 | Retention of comment-box text and the accountability log | Court | — |
-| Denominator for automation-bias changes | Team | — |
 | Benchmark counts for non-critical codes, number of clean packets, share of held-out variants | Team (ADR 0009, pending) | — |
 | Local model choice for the demo | Team (ADR 0010, pending) | — |
 | Who reviews decree packets between clerk and judge | Court | Q1 |
