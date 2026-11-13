@@ -1,0 +1,367 @@
+"""SQLite store for the dashboard (ADR 0013).
+
+Holds packets, pre-scan runs, reviews and the audit trail. The blind pass stays
+blind here, not in the UI: flags_for_review refuses until the review is locked.
+"""
+
+import json
+import random
+import sqlite3
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import UTC, datetime
+from pathlib import Path
+
+from courtside.packet import Packet
+from courtside.prescan import run_prescan
+from courtside.taxonomy import Status, Taxonomy
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS packets (
+    packet_id TEXT PRIMARY KEY,
+    packet_json TEXT NOT NULL,
+    sampled INTEGER NOT NULL CHECK (sampled IN (0, 1)),
+    received_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS runs (
+    run_id INTEGER PRIMARY KEY,
+    packet_id TEXT NOT NULL REFERENCES packets(packet_id),
+    rules_version TEXT NOT NULL,
+    commit_sha TEXT NOT NULL,
+    taxonomy_version TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS run_codes (
+    run_id INTEGER NOT NULL REFERENCES runs(run_id),
+    code TEXT NOT NULL,
+    status TEXT NOT NULL
+        CHECK (status IN ('run', 'not_applicable', 'skipped_unregistered', 'errored')),
+    detail TEXT,
+    PRIMARY KEY (run_id, code)
+);
+CREATE TABLE IF NOT EXISTS flags (
+    flag_id INTEGER PRIMARY KEY,
+    run_id INTEGER NOT NULL REFERENCES runs(run_id),
+    code TEXT NOT NULL,
+    document TEXT,
+    field TEXT,
+    evidence TEXT NOT NULL,
+    rules_version TEXT NOT NULL,
+    superseded_by TEXT
+);
+CREATE TABLE IF NOT EXISTS reviews (
+    review_id INTEGER PRIMARY KEY,
+    packet_id TEXT NOT NULL REFERENCES packets(packet_id),
+    run_id INTEGER REFERENCES runs(run_id),
+    reviewer TEXT NOT NULL,
+    taxonomy_version TEXT NOT NULL,
+    blind_codes_json TEXT NOT NULL,
+    opened_at TEXT NOT NULL,
+    locked_at TEXT,
+    UNIQUE (packet_id, reviewer)
+);
+CREATE TABLE IF NOT EXISTS blind_codes (
+    review_id INTEGER NOT NULL REFERENCES reviews(review_id),
+    code TEXT NOT NULL,
+    present INTEGER NOT NULL CHECK (present IN (0, 1)),
+    PRIMARY KEY (review_id, code)
+);
+CREATE TABLE IF NOT EXISTS post_reveal_answers (
+    answer_id INTEGER PRIMARY KEY,
+    review_id INTEGER NOT NULL REFERENCES reviews(review_id),
+    code TEXT NOT NULL,
+    present INTEGER NOT NULL CHECK (present IN (0, 1)),
+    decided_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS comments (
+    review_id INTEGER NOT NULL UNIQUE REFERENCES reviews(review_id),
+    doesnt_fit INTEGER NOT NULL CHECK (doesnt_fit IN (0, 1)),
+    text TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS reveal_decisions (
+    decision_id INTEGER PRIMARY KEY,
+    review_id INTEGER NOT NULL REFERENCES reviews(review_id),
+    flag_id INTEGER NOT NULL REFERENCES flags(flag_id),
+    decision TEXT NOT NULL CHECK (decision IN ('confirm', 'dismiss')),
+    decided_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS adjudications (
+    adjudication_id INTEGER PRIMARY KEY,
+    packet_id TEXT NOT NULL REFERENCES packets(packet_id),
+    code TEXT NOT NULL,
+    adjudicator TEXT NOT NULL,
+    answer INTEGER NOT NULL CHECK (answer IN (0, 1)),
+    decided_at TEXT NOT NULL,
+    UNIQUE (packet_id, code)
+);
+CREATE TABLE IF NOT EXISTS taxonomy_edits (
+    edit_id INTEGER PRIMARY KEY,
+    editor TEXT NOT NULL,
+    edited_at TEXT NOT NULL,
+    old_version TEXT NOT NULL,
+    new_version TEXT NOT NULL,
+    code TEXT NOT NULL,
+    field TEXT NOT NULL,
+    old_value TEXT,
+    new_value TEXT,
+    reason TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_runs_packet ON runs(packet_id);
+CREATE INDEX IF NOT EXISTS idx_flags_run ON flags(run_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_packet ON reviews(packet_id);
+CREATE INDEX IF NOT EXISTS idx_reveal_review ON reveal_decisions(review_id);
+CREATE INDEX IF NOT EXISTS idx_post_reveal_review ON post_reveal_answers(review_id);
+"""
+
+DECISIONS = ("confirm", "dismiss")
+
+
+class BlindPassNotLocked(Exception):
+    """Raised when flags are asked for before the blind pass is locked."""
+
+
+class MissingRun(Exception):
+    """Raised when a review has no pre-scan run to show flags from."""
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def blind_codes_for(taxonomy: Taxonomy) -> list[str]:
+    """Codes a blind reviewer answers: every code that isn't retired."""
+    # the reviewer judges the packet on its own, so tier A, advisory and manual-only
+    # codes count too; only retired codes drop out
+    return [c.code for c in taxonomy.codes if c.status != Status.RETIRED]
+
+
+class Store:
+    """Thin wrapper over one sqlite3 connection."""
+
+    def __init__(self, path: str | Path, now: Callable[[], datetime] | None = None):
+        self._now = now or _utc_now
+        # isolation_level=None = autocommit, so _tx below controls BEGIN/COMMIT itself
+        self._conn = sqlite3.connect(path, isolation_level=None)
+        self._conn.row_factory = sqlite3.Row
+        self._conn.execute("PRAGMA foreign_keys = ON")
+
+    def _stamp(self) -> str:
+        return self._now().isoformat()
+
+    @contextmanager
+    def _tx(self, immediate: bool = False) -> Iterator[None]:
+        """One transaction: commit on success, roll back on any error."""
+        # IMMEDIATE takes the write lock up front so check-then-write can't race
+        self._conn.execute("BEGIN IMMEDIATE" if immediate else "BEGIN")
+        try:
+            yield
+        except BaseException:
+            self._conn.execute("ROLLBACK")
+            raise
+        self._conn.execute("COMMIT")
+
+    def create_schema(self) -> None:
+        """Create all tables; safe to call again."""
+        self._conn.executescript(SCHEMA)
+
+    def close(self) -> None:
+        self._conn.close()
+
+    def intake(self, packet: Packet, taxonomy: Taxonomy, rate: float, rng: random.Random) -> bool:
+        """Decide sampling, scan, then store packet, run and flags together. Returns sampled."""
+        # sampling first: no scan output may exist when the coin is flipped (ADR 0007)
+        sampled = rng.random() < rate
+        flags, record = run_prescan(packet, taxonomy)
+        statuses = (
+            [(c, "run", None) for c in record.codes_run]
+            + [(c, "not_applicable", None) for c in record.not_applicable]
+            + [(c, "skipped_unregistered", None) for c in record.skipped_unregistered]
+            + [(c, "errored", msg) for c, msg in record.errored.items()]
+        )
+        # one transaction: if anything fails, no packet row is left behind
+        with self._tx():
+            self._conn.execute(
+                "INSERT INTO packets (packet_id, packet_json, sampled, received_at) "
+                "VALUES (?, ?, ?, ?)",
+                (packet.packet_id, packet.model_dump_json(), int(sampled), self._stamp()),
+            )
+            cur = self._conn.execute(
+                "INSERT INTO runs (packet_id, rules_version, commit_sha, taxonomy_version, "
+                "created_at) VALUES (?, ?, ?, ?, ?)",
+                (
+                    record.packet_id,
+                    record.rules_version,
+                    record.commit_sha,
+                    record.taxonomy_version,
+                    self._stamp(),
+                ),
+            )
+            run_id = cur.lastrowid
+            self._conn.executemany(
+                "INSERT INTO run_codes (run_id, code, status, detail) VALUES (?, ?, ?, ?)",
+                [(run_id, code, status, detail) for code, status, detail in statuses],
+            )
+            self._conn.executemany(
+                "INSERT INTO flags (run_id, code, document, field, evidence, rules_version, "
+                "superseded_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                [
+                    (
+                        run_id,
+                        f.code,
+                        f.document.value if f.document else None,
+                        f.field,
+                        f.evidence,
+                        f.rules_version,
+                        f.superseded_by,
+                    )
+                    for f in flags
+                ],
+            )
+        return sampled
+
+    def open_review(self, packet_id: str, reviewer: str, taxonomy: Taxonomy) -> int:
+        """Start a review of a sampled packet. Returns the review id."""
+        row = self._conn.execute(
+            "SELECT sampled FROM packets WHERE packet_id = ?", (packet_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"Unknown packet {packet_id}")
+        if not row["sampled"]:
+            raise ValueError(f"Packet {packet_id} was not sampled for audit")
+        run = self._conn.execute(
+            "SELECT run_id FROM runs WHERE packet_id = ? ORDER BY run_id DESC LIMIT 1",
+            (packet_id,),
+        ).fetchone()
+        if run is None:
+            raise ValueError(f"Packet {packet_id} has no pre-scan run")
+        try:
+            with self._tx():
+                cur = self._conn.execute(
+                    "INSERT INTO reviews (packet_id, run_id, reviewer, taxonomy_version, "
+                    "blind_codes_json, opened_at) VALUES (?, ?, ?, ?, ?, ?)",
+                    (
+                        packet_id,
+                        run["run_id"],
+                        reviewer,
+                        taxonomy.taxonomy_version,
+                        json.dumps(blind_codes_for(taxonomy)),
+                        self._stamp(),
+                    ),
+                )
+        except sqlite3.IntegrityError as exc:
+            if "UNIQUE" in str(exc):
+                raise ValueError(f"{reviewer} already reviewed packet {packet_id}") from exc
+            raise
+        return cur.lastrowid
+
+    def _review(self, review_id: int) -> sqlite3.Row:
+        row = self._conn.execute(
+            "SELECT * FROM reviews WHERE review_id = ?", (review_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"Unknown review {review_id}")
+        return row
+
+    def lock_blind_pass(
+        self,
+        review_id: int,
+        answers: dict[str, bool],
+        doesnt_fit: bool,
+        comment: str,
+    ) -> None:
+        """Save the blind answers and comment, then lock. All or nothing, and final."""
+        # IMMEDIATE: the locked check and the writes happen under one write lock
+        with self._tx(immediate=True):
+            review = self._review(review_id)
+            if review["locked_at"] is not None:
+                raise ValueError(f"Review {review_id} is already locked")
+            expected = set(json.loads(review["blind_codes_json"]))
+            if set(answers) != expected:
+                missing = sorted(expected - set(answers))
+                extra = sorted(set(answers) - expected)
+                raise ValueError(
+                    f"Answers must cover the blind codes: missing {missing}, extra {extra}"
+                )
+            stamp = self._stamp()
+            self._conn.executemany(
+                "INSERT INTO blind_codes (review_id, code, present) VALUES (?, ?, ?)",
+                [(review_id, code, int(present)) for code, present in answers.items()],
+            )
+            self._conn.execute(
+                "INSERT INTO comments (review_id, doesnt_fit, text, created_at) "
+                "VALUES (?, ?, ?, ?)",
+                (review_id, int(doesnt_fit), comment, stamp),
+            )
+            self._conn.execute(
+                "UPDATE reviews SET locked_at = ? WHERE review_id = ?", (stamp, review_id)
+            )
+
+    def _require_locked(self, review_id: int) -> sqlite3.Row:
+        review = self._review(review_id)
+        if review["locked_at"] is None:
+            raise BlindPassNotLocked(f"Review {review_id} is not locked yet")
+        return review
+
+    def flags_for_review(self, review_id: int) -> list[dict]:
+        """Flags of the run the review was opened on. Refuses until the blind pass is locked."""
+        review = self._require_locked(review_id)
+        if review["run_id"] is None:
+            raise MissingRun(f"Review {review_id} has no pre-scan run")
+        rows = self._conn.execute(
+            "SELECT * FROM flags WHERE run_id = ? ORDER BY flag_id", (review["run_id"],)
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def record_reveal_decision(self, review_id: int, flag_id: int, decision: str) -> None:
+        """Log a confirm or dismiss on a flag. Appends; the blind answers never change."""
+        if decision not in DECISIONS:
+            raise ValueError(f"Decision must be one of {DECISIONS}, got {decision!r}")
+        review = self._require_locked(review_id)
+        owns = self._conn.execute(
+            "SELECT 1 FROM flags WHERE flag_id = ? AND run_id = ?",
+            (flag_id, review["run_id"]),
+        ).fetchone()
+        if owns is None:
+            raise ValueError(f"Flag {flag_id} does not belong to review {review_id}'s run")
+        with self._tx():
+            self._conn.execute(
+                "INSERT INTO reveal_decisions (review_id, flag_id, decision, decided_at) "
+                "VALUES (?, ?, ?, ?)",
+                (review_id, flag_id, decision, self._stamp()),
+            )
+
+    def record_post_reveal_answer(self, review_id: int, code: str, present: bool) -> None:
+        """Log an answer given after the reveal. Separate from blind_codes, which never change."""
+        review = self._require_locked(review_id)
+        if code not in json.loads(review["blind_codes_json"]):
+            raise ValueError(f"{code} is not one of review {review_id}'s blind codes")
+        with self._tx():
+            self._conn.execute(
+                "INSERT INTO post_reveal_answers (review_id, code, present, decided_at) "
+                "VALUES (?, ?, ?, ?)",
+                (review_id, code, int(present), self._stamp()),
+            )
+
+    # narrow reads for tests and pages; none of them return flags
+
+    def review(self, review_id: int) -> dict:
+        return dict(self._review(review_id))
+
+    def blind_answers(self, review_id: int) -> dict[str, bool]:
+        rows = self._conn.execute(
+            "SELECT code, present FROM blind_codes WHERE review_id = ?", (review_id,)
+        ).fetchall()
+        return {r["code"]: bool(r["present"]) for r in rows}
+
+    def list_sampled_packets(self) -> list[str]:
+        rows = self._conn.execute(
+            "SELECT packet_id FROM packets WHERE sampled = 1 ORDER BY received_at, packet_id"
+        ).fetchall()
+        return [r["packet_id"] for r in rows]
+
+    def comment(self, review_id: int) -> dict | None:
+        row = self._conn.execute(
+            "SELECT * FROM comments WHERE review_id = ?", (review_id,)
+        ).fetchone()
+        return dict(row) if row else None
