@@ -1,0 +1,572 @@
+"""Dashboard smoke tests with Streamlit's AppTest: each page, role guards and one full walk-through."""
+
+import json
+import random
+import secrets
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from courtside.app import common
+from courtside.packet import load_packet
+from courtside.prescan import run_prescan
+from courtside.store import Store, blind_codes_for
+from courtside.taxonomy import load_taxonomy
+
+APP = Path(__file__).resolve().parents[1] / "src" / "courtside" / "app"
+SAMPLES = Path(__file__).resolve().parents[1] / "samples"
+TAXONOMY = load_taxonomy()
+TIMEOUT = 30
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    """A temp database, results folder and working directory for one test."""
+    monkeypatch.setenv("COURTSIDE_DB", str(tmp_path / "t.db"))
+    monkeypatch.setenv("COURTSIDE_RESULTS", str(tmp_path / "results"))
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
+
+
+def open_store(env) -> Store:
+    store = Store(env / "t.db")
+    store.create_schema()
+    return store
+
+
+def load_samples(env, names=None, rate=1.0):
+    store = open_store(env)
+    for p in sorted(SAMPLES.glob("*.json")):
+        if names is None or p.stem in names:
+            store.intake(load_packet(p), TAXONOMY, rate, random.Random(1))
+    store.close()
+
+
+def page(name, role=None, user="Dana") -> AppTest:
+    at = AppTest.from_file(str(APP / "views" / f"{name}.py"), default_timeout=TIMEOUT)
+    if role:
+        at.session_state["user"] = {"name": user, "role": role}
+    return at
+
+
+def press(at, label):
+    """Click the button (or form submit button) with this label, then rerun."""
+    button = next(b for b in list(at.button) + list(at.get("form_submit_button")) if b.label == label)
+    button.click().run()
+    return at
+
+
+def page_text(at) -> str:
+    """Every string anywhere in the rendered page: values, labels and bodies, nested blocks too."""
+    out = []
+
+    def walk(node):
+        for child in node.children.values():
+            if hasattr(child, "children") and child.children:
+                walk(child)
+            for attr in ("value", "label", "body"):
+                got = getattr(child, attr, None)
+                if isinstance(got, str):
+                    out.append(got)
+
+    walk(at.main)
+    walk(at.sidebar)
+    return "\n".join(out)
+
+
+def labels(at):
+    return [b.label for b in list(at.button) + list(at.get("form_submit_button"))]
+
+
+# login and navigation
+
+
+def test_login_and_logout(env):
+    at = AppTest.from_file(str(APP / "views" / "login.py"), default_timeout=TIMEOUT).run()
+    assert not at.exception
+    press(at, "Log in")
+    assert at.error and "user" not in at.session_state
+    at.text_input[0].set_value("  Dana   Lee ")
+    at.selectbox[0].select("adjudicator")
+    press(at, "Log in")
+    assert at.session_state["user"] == {"name": "Dana Lee", "role": "adjudicator"}
+    press(at, "Log out")
+    assert "user" not in at.session_state
+
+
+def test_main_runs_for_each_role(env):
+    for role in common.ROLES:
+        at = AppTest.from_file(str(APP / "main.py"), default_timeout=TIMEOUT)
+        at.session_state["user"] = {"name": "Dana", "role": role}
+        at.run()
+        assert not at.exception, role
+    at = AppTest.from_file(str(APP / "main.py"), default_timeout=TIMEOUT).run()
+    assert not at.exception
+
+
+@pytest.mark.parametrize(
+    "name, role",
+    [("intake", "admin"), ("metrics", "admin"), ("review", "reviewer"), ("adjudication", "adjudicator")],
+)
+def test_pages_guard_themselves(env, name, role):
+    wrong = next(r for r in common.ROLES if r != role)
+    for user_role in (None, wrong):
+        at = page(name, user_role).run()
+        assert not at.exception
+        assert at.error
+        assert not at.button
+    ok = page(name, role).run()
+    assert not ok.exception and not ok.error
+
+
+def test_role_pages_map_matches_views(env):
+    source = (APP / "main.py").read_text(encoding="utf-8")
+    assert '"reviewer": ["review"]' in source and '"admin": ["intake", "metrics"]' in source
+    for name in ("intake", "metrics", "review", "adjudication", "login"):
+        assert (APP / "views" / f"{name}.py").exists()
+
+
+# intake
+
+
+def test_intake_loads_demo_samples(env):
+    at = page("intake", "admin").run()
+    at.number_input[0].set_value(1.0)
+    press(at, "Load demo samples")
+    assert not at.exception
+    assert len(at.success) == len(list(SAMPLES.glob("*.json")))
+    store = open_store(env)
+    assert {p["sampled"] for p in store.list_packets()} == {True}
+    store.close()
+    # a second load skips what is stored, with no error
+    press(at, "Load demo samples")
+    assert not at.exception and not at.error and at.warning
+
+
+def test_intake_rate_zero_samples_nothing(env):
+    at = page("intake", "admin").run()
+    at.number_input[0].set_value(0.0)
+    press(at, "Load demo samples")
+    store = open_store(env)
+    assert not any(p["sampled"] for p in store.list_packets())
+    store.close()
+
+
+def test_parse_packet_gives_plain_errors():
+    packet, error = common.parse_packet("x.json", (SAMPLES / "demo-01.json").read_bytes())
+    assert packet and error is None
+    for raw in (b"not json", b'{"packet_id": "x"}', b"[]"):
+        packet, error = common.parse_packet("bad.json", raw)
+        assert packet is None and error.startswith("bad.json is not a valid packet")
+        assert "Traceback" not in error
+
+
+def test_intake_upload_invalid_shows_error_not_traceback(env):
+    at = page("intake", "admin").run()
+    at.number_input[0].set_value(1.0)
+    at.file_uploader[0].upload("bad.json", b'{"packet_id": "x"}', "application/json")
+    at.file_uploader[0].upload(
+        "good.json", (SAMPLES / "demo-01.json").read_bytes(), "application/json"
+    )
+    at.run()
+    press(at, "Load uploaded files")
+    assert not at.exception
+    assert len(at.error) == 1 and "bad.json is not a valid packet" in at.error[0].value
+    assert any("demo-01" in s.value for s in at.success)
+    store = open_store(env)
+    assert [p["packet_id"] for p in store.list_packets()] == ["demo-01"]
+    store.close()
+
+
+def test_intake_default_seed_is_random_and_recorded(env, monkeypatch):
+    monkeypatch.setattr(secrets, "randbits", lambda k: 4242)
+    at = page("intake", "admin").run()
+    at.number_input[0].set_value(0.5)
+    press(at, "Load demo samples")
+    assert not at.exception
+    store = open_store(env)
+    rows = store.list_packets()
+    store.close()
+    assert {(r["sample_rate"], r["sample_seed"]) for r in rows} == {(0.5, 4242)}
+    assert "seed 4242" in at.success[0].value and "rate 0.50" in at.success[0].value
+
+
+def test_intake_fixed_seed_only_when_asked(env, monkeypatch):
+    monkeypatch.setattr(secrets, "randbits", lambda k: 4242)
+    at = page("intake", "admin").run()
+    # a seed typed in without ticking the box is ignored
+    at.number_input[1].set_value(7)
+    press(at, "Load demo samples")
+    store = open_store(env)
+    assert {r["sample_seed"] for r in store.list_packets()} == {4242}
+    store.close()
+    monkeypatch.setenv("COURTSIDE_DB", str(env / "t2.db"))  # a fresh store, nothing stored yet
+    at = page("intake", "admin").run()
+    checkbox(at, "fixed-seed").check()
+    at.number_input[1].set_value(7)
+    press(at, "Load demo samples")
+    store = Store(env / "t2.db")
+    assert {r["sample_seed"] for r in store.list_packets()} == {7}
+    store.close()
+
+
+# review: resume, blind lock, reveal, finalize
+
+
+def checkbox(at, key):
+    return at.get_by_key(key)
+
+
+def start_review(env, packet="demo-04", user="Dana"):
+    load_samples(env, {packet})
+    at = page("review", "reviewer", user).run()
+    at.selectbox[0].select(packet)
+    checkbox(at, "start-confirm").check()
+    press(at, "Start blind review")
+    return at
+
+
+def test_review_picker_lists_only_sampled_unreviewed(env):
+    load_samples(env, {"demo-01"}, rate=0.0)
+    at = page("review", "reviewer").run()
+    assert not at.exception and at.info and not at.selectbox
+    load_samples(env, {"demo-04"})
+    at = page("review", "reviewer").run()
+    assert list(at.selectbox[0].options) == ["demo-04"]
+
+
+@pytest.mark.parametrize("n", [3, 4, 5, 6, 7, 8])
+def test_blind_page_shows_no_flag_evidence_anywhere(env, n):
+    name = f"demo-0{n}"
+    at = start_review(env, name)
+    assert not at.exception
+    flags, _ = run_prescan(load_packet(SAMPLES / f"{name}.json"), TAXONOMY)
+    assert flags
+    text = page_text(at)
+    assert "Blind pass" in text
+    for flag in flags:
+        assert flag.evidence not in text
+    assert "Accept flag" not in " ".join(labels(at))
+    # every non-retired code is on the checklist
+    assert len(at.checkbox) >= len(blind_codes_for(TAXONOMY))
+
+
+def test_start_review_needs_confirmation(env):
+    load_samples(env, {"demo-04"})
+    at = page("review", "reviewer").run()
+    press(at, "Start blind review")
+    assert at.error and "locked" in at.error[0].value
+    store = open_store(env)
+    assert store.reviews() == []
+    store.close()
+
+
+def test_picker_and_blind_page_show_opaque_ids_only(env):
+    load_samples(env)
+    at = page("review", "reviewer").run()
+    assert all(o.startswith("demo-") for o in at.selectbox[0].options)
+
+
+def refuse(monkeypatch, name, exc=None):
+    """Make one store write refuse, as it would if another tab got there between read and write."""
+
+    def boom(self, *args, **kwargs):
+        raise exc or ValueError(f"{name} refused: already done")
+
+    monkeypatch.setattr(Store, name, boom)
+
+
+def allow(monkeypatch, name, original):
+    monkeypatch.setattr(Store, name, original)
+
+
+def test_lock_refused_shows_error_not_traceback(env, monkeypatch):
+    at = start_review(env)
+    refuse(monkeypatch, "lock_blind_pass", ValueError("Review 1 is already locked"))
+    checkbox(at, "confirm-1").check()
+    press(at, "Lock blind pass")
+    assert not at.exception
+    assert at.error and "already locked" in at.error[0].value
+
+
+def test_lock_when_blindness_error_shows_plain_error(env, monkeypatch):
+    from courtside.store import BlindPassNotLocked
+
+    at = start_review(env)
+    refuse(monkeypatch, "lock_blind_pass", BlindPassNotLocked("Review 1 is not locked yet"))
+    checkbox(at, "confirm-1").check()
+    press(at, "Lock blind pass")
+    assert not at.exception and at.error
+
+
+def test_reveal_writes_refused_show_errors_not_tracebacks(env, monkeypatch):
+    at = start_review(env)
+    checkbox(at, "confirm-1").check()
+    press(at, "Lock blind pass")
+    originals = {n: getattr(Store, n) for n in ("record_reveal_decision", "record_post_reveal_answer")}
+    for name, label in (
+        ("record_reveal_decision", "Dismiss flag (this code doesn't apply)"),
+        ("record_reveal_decision", "Accept flag (this code applies)"),
+        ("record_post_reveal_answer", "Save answer change"),
+    ):
+        refuse(monkeypatch, name)
+        press(at, label)
+        assert not at.exception, label
+        assert at.error, label
+    # and finalize, once a decision exists
+    allow(monkeypatch, "record_reveal_decision", originals["record_reveal_decision"])
+    press(at, "Accept flag (this code applies)")
+    refuse(monkeypatch, "finalize_review", ValueError("Review 1 is already finalized"))
+    press(at, "Finalize review")
+    assert not at.exception and at.error and "already finalized" in at.error[0].value
+
+
+def test_open_review_and_intake_refused_show_errors(env, monkeypatch):
+    load_samples(env, {"demo-04"})
+    at = page("review", "reviewer").run()
+    original = Store.open_review
+    refuse(monkeypatch, "open_review", ValueError("Dana already reviewed packet demo-04"))
+    checkbox(at, "start-confirm").check()
+    press(at, "Start blind review")
+    assert not at.exception and at.error and "already reviewed" in at.error[0].value
+    allow(monkeypatch, "open_review", original)
+    admin = page("intake", "admin").run()
+    refuse(monkeypatch, "intake", ValueError("Packet is already stored"))
+    press(admin, "Load demo samples")
+    assert not admin.exception and admin.error
+
+
+def test_lock_needs_confirmation_then_is_permanent(env):
+    at = start_review(env)
+    press(at, "Lock blind pass")
+    assert at.error and "permanent" in at.error[0].value
+    store = open_store(env)
+    assert store.reviews()[0]["status"] == "open"
+    store.close()
+
+
+def test_review_resumes_from_store_in_a_new_session(env):
+    at = start_review(env)
+    rid = 1
+    checkbox(at, f"confirm-{rid}").check()
+    press(at, "Lock blind pass")
+    assert not at.exception
+    assert any("Reveal" in s.value for s in at.subheader)
+    # a brand new session (no session_state beyond login) lands in the reveal, not the picker
+    fresh = page("review", "reviewer").run()
+    assert any("Reveal" in s.value for s in fresh.subheader)
+    # and another reviewer sees nothing of it
+    other = page("review", "reviewer", user="Eli").run()
+    assert not any("Reveal" in s.value for s in other.subheader)
+
+
+def test_reveal_shows_only_differing_flags_and_finalize_needs_decisions(env):
+    at = start_review(env)
+    rid = 1
+    # blind pass marks D2 present, so the AI's D2 flag agrees and nothing differs
+    checkbox(at, f"blind-{rid}-D2").check()
+    checkbox(at, f"confirm-{rid}").check()
+    press(at, "Lock blind pass")
+    assert at.info and "No differences" in " ".join(i.value for i in at.info)
+    assert not any("Accept flag" in l for l in labels(at))
+    press(at, "Finalize review")
+    assert not at.exception
+    assert "final codes" in at.success[0].value
+
+
+def test_full_review_walkthrough_accept_and_finalize(env):
+    at = start_review(env)
+    rid = 1
+    checkbox(at, f"confirm-{rid}").check()
+    checkbox(at, f"comment-{rid}").set_value("hard to tell")
+    press(at, "Lock blind pass")
+    # D2 differs: the reviewer marked it absent
+    assert any("Accept flag" in l for l in labels(at))
+    assert "No Verified Waiver" in " ".join(m.value for m in at.markdown)
+    finalize = next(b for b in at.button if b.label == "Finalize review")
+    assert finalize.disabled
+    press(at, "Accept flag (this code applies)")
+    assert not next(b for b in at.button if b.label == "Finalize review").disabled
+    press(at, "Finalize review")
+    assert not at.exception
+    assert "Review finalized" in at.success[0].value
+    assert any(c.value == next(c2.comment_template for c2 in TAXONOMY.codes if c2.code == "D2")
+               for c in at.code)
+    store = open_store(env)
+    assert store.final_codes(1) == [{"code": "D2", "source": "ai_accepted"}]
+    assert store.comment(1)["text"] == "hard to tell"
+    store.close()
+
+
+def test_reject_flag_and_post_reveal_change(env):
+    at = start_review(env)
+    checkbox(at, "confirm-1").check()
+    press(at, "Lock blind pass")
+    press(at, "Dismiss flag (this code doesn't apply)")
+    at.selectbox[0].select("C1").run()  # a new code, so a new radio
+    at.radio[0].set_value("present")
+    press(at, "Save answer change")
+    press(at, "Finalize review")
+    store = open_store(env)
+    assert store.final_codes(1) == [{"code": "C1", "source": "reviewer"}]
+    store.close()
+
+
+# adjudication
+
+
+def disagreement(env):
+    """demo-04: the reviewer says D2 absent, the AI flags it. One pending disagreement."""
+    at = start_review(env)
+    checkbox(at, "confirm-1").check()
+    press(at, "Lock blind pass")
+
+
+def test_adjudication_page_hides_ai_side_and_records(env):
+    disagreement(env)
+    # the reviewer who locked is not allowed to adjudicate their own packet
+    own = page("adjudication", "adjudicator", user="Dana").run()
+    assert own.info and not own.button
+    at = page("adjudication", "adjudicator", user="Ada").run()
+    assert not at.exception
+    assert [m.label for m in at.metric] == ["Answer A", "Answer B"]
+    assert sorted(m.value for m in at.metric) == ["absent", "present"]
+    assert "AI" not in " ".join(m.label + m.value for m in at.metric)
+    # D2 reference answer: the adjudicator sides with whichever answer says "present"
+    side = "A" if at.metric[0].value == "present" else "B"
+    at.radio[0].set_value(side)
+    press(at, "Record my choice")
+    assert not at.exception
+    store = open_store(env)
+    assert store.awaiting_adjudication("Ada") == []
+    assert [c["adjudicated"] for c in store.cells() if c["code"] == "D2"] == [True]
+    store.close()
+
+
+def test_adjudication_refused_shows_error_not_traceback(env, monkeypatch):
+    disagreement(env)
+    at = page("adjudication", "adjudicator", user="Ada").run()
+    refuse(monkeypatch, "record_adjudication", ValueError("D2 on packet demo-04 is already adjudicated"))
+    press(at, "Record my choice")
+    assert not at.exception
+    assert at.error and "already adjudicated" in at.error[0].value
+
+
+def test_adjudicate_twice_the_second_tab_sees_nothing_left(env):
+    disagreement(env)
+    one = page("adjudication", "adjudicator", user="Ada").run()
+    two = page("adjudication", "adjudicator", user="Bo").run()
+    press(one, "Record my choice")
+    press(two, "Record my choice")  # the page re-reads the store, so there is nothing to submit
+    assert not two.exception
+    assert two.info and not two.metric
+
+
+def test_adjudicator_with_reviewers_name_in_other_case_is_excluded(env):
+    disagreement(env)  # reviewed by "Dana"
+    at = page("adjudication", "adjudicator", user="dana").run()
+    assert not at.exception and at.info and not at.metric
+
+
+def test_adjudication_page_empty_before_any_lock(env):
+    load_samples(env, {"demo-04"})
+    at = page("adjudication", "adjudicator", user="Ada").run()
+    assert at.info and not at.metric
+
+
+# metrics
+
+
+def test_metrics_empty_and_with_phase_a_file(env):
+    at = page("metrics", "admin").run()
+    assert not at.exception
+    out = Path(env / "results")
+    out.mkdir()
+    (out / "phase-a-0.1.0-abc.json").write_text(
+        json.dumps(
+            {
+                "rules_version": "0.1.0", "commit_sha": "abc", "taxonomy_version": "0.1.0",
+                "benchmark_version": "0.1.0", "created": "2026-11-13T00:00:00+00:00",
+                "warnings": ["D3: not checked on 5 of 5 packets (no rule registered on 5)"],
+                "per_code": {
+                    "D1": {
+                        "tp": 3, "fn": 1, "fp": 0, "tn": 4,
+                        "recall": {"k": 3, "n": 4, "rate": 0.75, "ci": [0.19, 0.99]},
+                        "precision": {"k": 3, "n": 3, "rate": 1.0, "ci": [0.29, 1.0]},
+                        "held_out_recall": {"k": 0, "n": 0, "rate": None, "ci": None},
+                        "right_document": {"k": 0, "n": 0, "rate": None, "ci": None},
+                        "not_checked": 0,
+                    }
+                },
+                "pooled": {
+                    "tp": 3, "fn": 1, "fp": 0, "not_checked": 5,
+                    "recall": {"k": 3, "n": 4, "rate": 0.75, "ci": [0.19, 0.99]},
+                    "precision": {"k": 3, "n": 3, "rate": 1.0, "ci": [0.29, 1.0]},
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    at = page("metrics", "admin").run()
+    assert not at.exception
+    assert any("D3: not checked" in w.value for w in at.warning)
+
+
+def test_metrics_and_log_show_no_ai_codes_for_unlocked_review(env):
+    start_review(env, "demo-04")  # open review; the AI flagged D2 on this packet
+    at = page("metrics", "admin").run()
+    assert not at.exception
+    assert "No locked reviews" in page_text(at)
+    assert len(at.dataframe) == 1  # the log; no recall or precision tables yet
+    log = at.dataframe[0].value
+    assert list(log["reviewer"]) == ["Dana"]
+    assert log["ai_flagged_codes"].isna().all()
+    assert "D2" not in log.to_string()
+    assert "D2" not in page_text(at)
+
+
+def test_metrics_malformed_phase_a_file_shows_error(env):
+    out = Path(env / "results")
+    out.mkdir()
+    (out / "phase-a-bad.json").write_text("{not json", encoding="utf-8")
+    at = page("metrics", "admin").run()
+    assert not at.exception and any("phase-a-bad.json" in e.value for e in at.error)
+    (out / "phase-a-bad.json").write_text('{"rules_version": "0.1.0"}', encoding="utf-8")
+    at = page("metrics", "admin").run()
+    assert not at.exception and any("phase-a-bad.json" in e.value for e in at.error)
+
+
+# end to end through the pages
+
+
+def test_end_to_end_intake_to_metrics(env):
+    admin = page("intake", "admin").run()
+    admin.number_input[0].set_value(1.0)
+    press(admin, "Load demo samples")
+    assert not admin.exception
+
+    # the reviewer locks a clean pass on demo-09 (a defect the rules miss): marks D13 present
+    review = page("review", "reviewer", user="Dana").run()
+    review.selectbox[0].select("demo-09")
+    checkbox(review, "start-confirm").check()
+    press(review, "Start blind review")
+    checkbox(review, "blind-1-D13").check()
+    checkbox(review, "confirm-1").check()
+    press(review, "Lock blind pass")
+    # AI is silent on D13, the reviewer says present: a disagreement but no flag to decide
+    press(review, "Finalize review")
+    assert not review.exception
+
+    adj = page("adjudication", "adjudicator", user="Ada").run()
+    assert [m.label for m in adj.metric] == ["Answer A", "Answer B"]
+    side = "A" if adj.metric[0].value == "present" else "B"
+    adj.radio[0].set_value(side)
+    press(adj, "Record my choice")
+
+    admin = page("metrics", "admin").run()
+    assert not admin.exception
+    store = open_store(env)
+    log = store.accountability_log()
+    store.close()
+    assert log[0]["final_codes"] == ["D13"] and log[0]["ai_flagged_codes"] == []

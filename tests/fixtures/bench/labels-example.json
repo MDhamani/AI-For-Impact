@@ -1,0 +1,13 @@
+{
+  "benchmark_version": "0.1.0",
+  "taxonomy_version": "0.1.0",
+  "packets": [
+    {
+      "packet_id": "bm-0001",
+      "planted": [
+        {"code": "D4", "document": "child_support_obligation_worksheet", "held_out": false}
+      ]
+    },
+    {"packet_id": "bm-0002", "planted": []}
+  ]
+}

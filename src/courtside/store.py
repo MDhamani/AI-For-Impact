@@ -21,7 +21,9 @@ CREATE TABLE IF NOT EXISTS packets (
     packet_id TEXT PRIMARY KEY,
     packet_json TEXT NOT NULL,
     sampled INTEGER NOT NULL CHECK (sampled IN (0, 1)),
-    received_at TEXT NOT NULL
+    received_at TEXT NOT NULL,
+    sample_rate REAL,
+    sample_seed INTEGER
 );
 CREATE TABLE IF NOT EXISTS runs (
     run_id INTEGER PRIMARY KEY,
@@ -179,16 +181,32 @@ class Store:
     def create_schema(self) -> None:
         """Create all tables; safe to call again."""
         self._conn.executescript(SCHEMA)
-        # databases made before finalize existed lack this column
-        cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(reviews)")}
-        if "finalized_at" not in cols:
-            self._conn.execute("ALTER TABLE reviews ADD COLUMN finalized_at TEXT")
+        # databases made before these columns existed get them added
+        self._add_column("reviews", "finalized_at", "TEXT")
+        self._add_column("packets", "sample_rate", "REAL")
+        self._add_column("packets", "sample_seed", "INTEGER")
+
+    def _add_column(self, table: str, column: str, ddl: str) -> None:
+        cols = {r["name"] for r in self._conn.execute(f"PRAGMA table_info({table})")}
+        if column not in cols:
+            self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}")
 
     def close(self) -> None:
         self._conn.close()
 
-    def intake(self, packet: Packet, taxonomy: Taxonomy, rate: float, rng: random.Random) -> bool:
-        """Decide sampling, scan, then store packet, run and flags together. Returns sampled."""
+    def intake(
+        self,
+        packet: Packet,
+        taxonomy: Taxonomy,
+        rate: float,
+        rng: random.Random,
+        seed: int | None = None,
+    ) -> bool:
+        """Decide sampling, scan, then store packet, run and flags together. Returns sampled.
+
+        The rate and the seed behind `rng` (if the caller knows it) are stored with the packet,
+        so the sample can be redrawn and checked later.
+        """
         # sampling first: no scan output may exist when the coin is flipped (ADR 0007)
         sampled = rng.random() < rate
         flags, record = run_prescan(packet, taxonomy)
@@ -201,9 +219,9 @@ class Store:
         # one transaction: if anything fails, no packet row is left behind
         with self._tx():
             self._conn.execute(
-                "INSERT INTO packets (packet_id, packet_json, sampled, received_at) "
-                "VALUES (?, ?, ?, ?)",
-                (packet.packet_id, packet.model_dump_json(), int(sampled), self._stamp()),
+                "INSERT INTO packets (packet_id, packet_json, sampled, received_at, "
+                "sample_rate, sample_seed) VALUES (?, ?, ?, ?, ?, ?)",
+                (packet.packet_id, packet.model_dump_json(), int(sampled), self._stamp(), rate, seed),
             )
             cur = self._conn.execute(
                 "INSERT INTO runs (packet_id, rules_version, commit_sha, taxonomy_version, "
@@ -518,7 +536,8 @@ class Store:
                 "SELECT reviewer FROM reviews WHERE packet_id = ?", (packet_id,)
             )
         }
-        if adjudicator in reviewers:
+        # names are compared ignoring case, so "dana" can't adjudicate Dana's review
+        if adjudicator.casefold() in {r.casefold() for r in reviewers}:
             raise ValueError("The adjudicator can't be a reviewer of this packet")
         try:
             with self._tx():
@@ -592,6 +611,142 @@ class Store:
             "SELECT packet_id FROM packets WHERE sampled = 1 ORDER BY received_at, packet_id"
         ).fetchall()
         return [r["packet_id"] for r in rows]
+
+    def packet(self, packet_id: str) -> Packet:
+        """The packet as received. Packets carry no flags, so this is safe before the lock."""
+        row = self._conn.execute(
+            "SELECT packet_json FROM packets WHERE packet_id = ?", (packet_id,)
+        ).fetchone()
+        if row is None:
+            raise ValueError(f"Unknown packet {packet_id}")
+        return Packet.model_validate_json(row["packet_json"])
+
+    def list_packets(self) -> list[dict]:
+        """Every stored packet with its sampling result. Sampling is no secret to the reviewer."""
+        rows = self._conn.execute(
+            "SELECT packet_id, sampled, received_at, sample_rate, sample_seed FROM packets "
+            "ORDER BY received_at, packet_id"
+        ).fetchall()
+        return [{**dict(r), "sampled": bool(r["sampled"])} for r in rows]
+
+    def reviewable_packets(self, reviewer: str) -> list[str]:
+        """Sampled packets this reviewer hasn't opened yet."""
+        rows = self._conn.execute(
+            "SELECT packet_id FROM packets WHERE sampled = 1 AND packet_id NOT IN "
+            "(SELECT packet_id FROM reviews WHERE reviewer = ?) ORDER BY received_at, packet_id",
+            (reviewer,),
+        ).fetchall()
+        return [r["packet_id"] for r in rows]
+
+    def reviews(self, reviewer: str | None = None) -> list[dict]:
+        """Review rows with a status (open, locked, finalized). No flag or AI fields."""
+        sql = (
+            "SELECT review_id, packet_id, reviewer, opened_at, locked_at, finalized_at "
+            "FROM reviews"
+        )
+        rows = self._conn.execute(
+            sql + (" WHERE reviewer = ?" if reviewer is not None else "") + " ORDER BY review_id",
+            () if reviewer is None else (reviewer,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            row = dict(r)
+            row["status"] = (
+                "finalized" if r["finalized_at"] else "locked" if r["locked_at"] else "open"
+            )
+            out.append(row)
+        return out
+
+    def reveal_decisions(self, review_id: int) -> dict[int, str]:
+        """Latest confirm or dismiss per flag id. Flag ids are only seen after the lock."""
+        self._require_locked(review_id)
+        return self._latest_decisions(review_id)
+
+    def current_answers(self, review_id: int) -> dict[str, bool]:
+        """What the reviewer stands on per blind code right now (later action wins)."""
+        self._require_locked(review_id)
+        return {c: present for c, (present, _) in self._final_answers(review_id).items()}
+
+    def final_codes(self, review_id: int) -> list[dict]:
+        """The stored final codes of a finalized review, with where each came from."""
+        if self._review(review_id)["finalized_at"] is None:
+            raise ValueError(f"Review {review_id} is not finalized yet")
+        rows = self._conn.execute(
+            "SELECT code, source FROM final_codes WHERE review_id = ? ORDER BY code",
+            (review_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+
+    def pending_adjudications(self) -> list[dict]:
+        """Every disagreement nobody has adjudicated yet, as packet and code. Locked reviews only."""
+        out = []
+        packets = self._conn.execute(
+            "SELECT DISTINCT packet_id FROM reviews WHERE locked_at IS NOT NULL ORDER BY packet_id"
+        ).fetchall()
+        for (packet_id,) in packets:
+            done = {
+                r["code"]
+                for r in self._conn.execute(
+                    "SELECT code FROM adjudications WHERE packet_id = ?", (packet_id,)
+                )
+            }
+            out.extend(
+                {"packet_id": packet_id, "code": c}
+                for c in self.disagreements(packet_id)
+                if c not in done
+            )
+        return out
+
+    def awaiting_adjudication(self, adjudicator: str) -> list[dict]:
+        """Packets with pending disagreements this person may adjudicate, with the codes.
+
+        Packets they reviewed are left out. Only codes are listed, never which side is the AI.
+        """
+        # compared ignoring case, like record_adjudication; display names stay as entered
+        reviewed_by_them = {
+            r["packet_id"]
+            for r in self._conn.execute("SELECT packet_id, reviewer FROM reviews")
+            if r["reviewer"].casefold() == adjudicator.casefold()
+        }
+        by_packet: dict[str, list[str]] = {}
+        for item in self.pending_adjudications():
+            if item["packet_id"] not in reviewed_by_them:
+                by_packet.setdefault(item["packet_id"], []).append(item["code"])
+        return [{"packet_id": p, "codes": codes} for p, codes in by_packet.items()]
+
+    def accountability_log(self) -> list[dict]:
+        """One row per review for the log (protocol §9).
+
+        Run, version and timestamp fields are always there. The AI's flagged codes and the
+        reviewer's decisions on them are None until the review is locked, so the log can't be
+        a way round the blind pass.
+        """
+        rows = self._conn.execute(
+            "SELECT r.review_id, r.packet_id, r.reviewer, r.opened_at, r.locked_at, "
+            "r.finalized_at, r.run_id, r.taxonomy_version, u.rules_version, u.commit_sha, "
+            "p.sample_rate, p.sample_seed "
+            "FROM reviews r LEFT JOIN runs u USING (run_id) "
+            "JOIN packets p ON p.packet_id = r.packet_id ORDER BY r.review_id"
+        ).fetchall()
+        out = []
+        for r in rows:
+            row = dict(r)
+            row.update(
+                ai_flagged_codes=None, accepted_codes=None, rejected_codes=None, final_codes=None
+            )
+            if r["locked_at"] is not None:
+                rid = r["review_id"]
+                row["ai_flagged_codes"] = sorted(self._ai_flagged_codes(r["run_id"]))
+                codes = {f["flag_id"]: f["code"] for f in self.differing_flags(rid)}
+                decisions = self._latest_decisions(rid)
+                for key, wanted in (("accepted_codes", "confirm"), ("rejected_codes", "dismiss")):
+                    row[key] = sorted(
+                        codes[fid] for fid, d in decisions.items() if fid in codes and d == wanted
+                    )
+            if r["finalized_at"] is not None:
+                row["final_codes"] = [c["code"] for c in self.final_codes(r["review_id"])]
+            out.append(row)
+        return out
 
     def review_comment_flags(self) -> list[bool]:
         """The doesnt_fit flag of every locked review, one per review."""

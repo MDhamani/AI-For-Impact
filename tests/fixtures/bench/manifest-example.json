@@ -1,0 +1,12 @@
+{
+  "benchmark_version": "0.1.0",
+  "taxonomy_version": "0.1.0",
+  "seed": 1,
+  "generator_commit": "0000000000000000000000000000000000000000",
+  "created": "2026-11-13",
+  "packet_count": 2,
+  "counts": {"clean": 1, "single_defect": 1, "multi_defect": 0},
+  "per_code": {"D4": 1},
+  "packets_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "labels_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}

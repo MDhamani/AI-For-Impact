@@ -1,0 +1,88 @@
+{
+  "packet_id": "demo-08",
+  "metadata": {
+    "petition_filed": "2026-05-04",
+    "packet_filed": "2026-08-12",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Greta Wrenfield",
+        "respondent": "Silas Wrenfield",
+        "case_number": "02D08-2605-DC-000108",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Greta Wrenfield",
+        "respondent": "Silas Wrenfield",
+        "case_number": "02D08-2605-DC-000108",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Greta Wrenfield",
+        "respondent": "Silas Wrenfield",
+        "case_number": "02D08-2605-DC-000108",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties agree to share legal custody of their child. Respondent owes a child support arrearage of $1,800, to be paid within 12 months. Each party keeps the personal property now in their possession."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Greta Wrenfield",
+        "respondent": "Silas Wrenfield",
+        "case_number": "02D08-2605-DC-000108",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

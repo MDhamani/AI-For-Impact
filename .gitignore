@@ -27,3 +27,7 @@ models/
 # Generated data
 data/generated/
 benchmark/output/
+
+# Local app data and Phase A results
+data/
+results/

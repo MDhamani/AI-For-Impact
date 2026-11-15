@@ -1,0 +1,68 @@
+{
+  "packet_id": "demo-02",
+  "metadata": {
+    "petition_filed": "2026-05-11",
+    "packet_filed": "2026-08-20",
+    "support_ordered": false,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Iris Brookmeadow",
+        "respondent": "Jonas Brookmeadow",
+        "case_number": "02D08-2605-DC-000102",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Iris Brookmeadow",
+        "respondent": "Jonas Brookmeadow",
+        "case_number": "02D08-2605-DC-000102",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Iris Brookmeadow",
+        "respondent": "Jonas Brookmeadow",
+        "case_number": "02D08-2605-DC-000102",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties agree to share legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends. Each party keeps the personal property now in their possession."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "packet_id": "demo-05",
+  "metadata": {
+    "petition_filed": "2026-03-09",
+    "packet_filed": "2026-06-18",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Clara Fennimore",
+        "respondent": "Hugo Fennimore",
+        "case_number": "02D08-2603-DC-000105",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Clara Fennimore",
+        "respondent": "Hugo Fennimore",
+        "case_number": "02D08-2603-DC-000105",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Clara Fennimore",
+        "respondent": "Hugo Fennimore",
+        "case_number": "02D08-2603-DC-000105",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties agree to share legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends. Each party keeps the personal property now in their possession."
+    }
+  ]
+}

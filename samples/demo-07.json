@@ -1,0 +1,88 @@
+{
+  "packet_id": "demo-07",
+  "metadata": {
+    "petition_filed": "2026-04-20",
+    "packet_filed": "2026-07-28",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Opal Thistlewood",
+        "respondent": "Marcus Thistlewood",
+        "case_number": "02D08-2604-DC-000107",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Opal Thistlewood",
+        "respondent": "Marcus Thistlewood",
+        "case_number": "02D08-2604-DC-000107",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Opal Thistlewood",
+        "respondent": "Marcus Thistlewood",
+        "case_number": "02D08-2604-DC-000170",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties agree to share legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends. Each party keeps the personal property now in their possession."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Opal Thistlewood",
+        "respondent": "Marcus Thistlewood",
+        "case_number": "02D08-2604-DC-000107",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

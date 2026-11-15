@@ -668,3 +668,174 @@ def test_create_schema_adds_finalized_at_to_old_database(tmp_path):
     assert "finalized_at" in cols
     assert s._conn.execute("SELECT finalized_at FROM reviews").fetchone()[0] is None
     s.create_schema()  # and a second run is harmless
+
+
+# narrow reads for the dashboard pages (chunk 4); none may carry flags before the lock
+
+
+def flag_bearing(obj) -> str:
+    """The text of a read result, to look for flag evidence or AI codes in it."""
+    return json.dumps(obj, default=str)
+
+
+def test_packet_read_has_no_flags(store):
+    packet = defective_packet()
+    store.intake(packet, TAXONOMY, 1.0, random.Random(1))
+    got = store.packet(packet.packet_id)
+    assert got == packet
+    with pytest.raises(ValueError):
+        store.packet("nope")
+
+
+def test_list_packets_and_reviewable(store):
+    store.intake(defective_packet("p-a"), TAXONOMY, 1.0, random.Random(1))
+    store.intake(clean_packet("p-b"), TAXONOMY, 0.0, random.Random(1))
+    assert [(p["packet_id"], p["sampled"]) for p in store.list_packets()] == [
+        ("p-a", True),
+        ("p-b", False),
+    ]
+    assert store.reviewable_packets("rev1") == ["p-a"]
+    store.open_review("p-a", "rev1", TAXONOMY)
+    assert store.reviewable_packets("rev1") == []
+    assert store.reviewable_packets("rev2") == ["p-a"]
+
+
+def test_reviews_list_status_and_no_flag_fields(store):
+    rid = sampled_review(store)
+    (row,) = store.reviews()
+    assert row["status"] == "open"
+    assert not {"flags", "ai_flagged_codes", "evidence"} & set(row)
+    assert "Verified Waiver" not in flag_bearing(row)
+    store.lock_blind_pass(rid, all_answers(), False, "")
+    assert store.reviews(reviewer="rev1")[0]["status"] == "locked"
+    assert store.reviews(reviewer="someone-else") == []
+
+
+def test_reviews_status_finalized(store):
+    rid = seeded_review(store, "p1")
+    store.finalize_review(rid, TAXONOMY)
+    assert store.reviews()[0]["status"] == "finalized"
+
+
+def test_reveal_reads_refuse_before_lock(store):
+    seed(store, "p1", flagged=["D2"])
+    rid = store.open_review("p1", "rev1", TAXONOMY)
+    with pytest.raises(BlindPassNotLocked):
+        store.reveal_decisions(rid)
+    with pytest.raises(BlindPassNotLocked):
+        store.current_answers(rid)
+
+
+def test_reveal_reads_after_lock(store):
+    rid = seeded_review(store, "p1", present={"D1"}, flagged=["D2"])
+    d2 = flag_id_for(store, rid, "D2")
+    assert store.reveal_decisions(rid) == {}
+    store.record_reveal_decision(rid, d2, "confirm")
+    assert store.reveal_decisions(rid) == {d2: "confirm"}
+    answers = store.current_answers(rid)
+    assert answers["D1"] is True and answers["D2"] is True and answers["D4"] is False
+
+
+def test_final_codes_needs_finalized_review(store):
+    rid = seeded_review(store, "p1", present={"D1"})
+    with pytest.raises(ValueError):
+        store.final_codes(rid)
+    store.finalize_review(rid, TAXONOMY)
+    assert store.final_codes(rid) == [{"code": "D1", "source": "reviewer"}]
+
+
+def test_awaiting_adjudication_blindness_and_filters(store):
+    # an unlocked review: nothing is awaiting, so no code can hint at what the AI flagged
+    seed(store, "p1", flagged=["D2"])
+    store.open_review("p1", "rev1", TAXONOMY)
+    assert store.awaiting_adjudication("adj") == []
+    assert store.pending_adjudications() == []
+
+
+def test_awaiting_adjudication_after_lock(store):
+    seeded_review(store, "p1", present={"D1"}, flagged=["D2"])
+    # a second packet reviewed by the would-be adjudicator is excluded for them
+    seeded_review(store, "p2", present={"D1"}, reviewer="adj")
+    assert store.awaiting_adjudication("adj") == [{"packet_id": "p1", "codes": ["D1", "D2"]}]
+    assert store.awaiting_adjudication("rev1") == [{"packet_id": "p2", "codes": ["D1"]}]
+    assert len(store.pending_adjudications()) == 3
+    store.record_adjudication("p1", "D1", "adj", True)
+    assert store.awaiting_adjudication("adj") == [{"packet_id": "p1", "codes": ["D2"]}]
+    store.record_adjudication("p1", "D2", "adj", True)
+    assert store.awaiting_adjudication("adj") == []
+
+
+def test_accountability_log_shows_ai_codes_only_after_lock(store):
+    seed(store, "p1", flagged=["D2"])
+    rid = store.open_review("p1", "rev1", TAXONOMY)
+    (row,) = store.accountability_log()
+    assert row["reviewer"] == "rev1" and row["locked_at"] is None
+    assert row["rules_version"] == "r" and row["commit_sha"] == "c"
+    assert row["taxonomy_version"] == TAXONOMY.taxonomy_version
+    assert row["ai_flagged_codes"] is None
+    assert row["accepted_codes"] is None and row["final_codes"] is None
+    assert "D2" not in flag_bearing(row)
+    answers = {c: False for c in blind_codes_for(TAXONOMY)}
+    store.lock_blind_pass(rid, answers, False, "")
+    (row,) = store.accountability_log()
+    assert row["ai_flagged_codes"] == ["D2"]
+    assert row["final_codes"] is None
+    store.record_reveal_decision(rid, flag_id_for(store, rid, "D2"), "confirm")
+    store.finalize_review(rid, TAXONOMY)
+    (row,) = store.accountability_log()
+    assert row["accepted_codes"] == ["D2"] and row["rejected_codes"] == []
+    assert row["final_codes"] == ["D2"] and row["finalized_at"] is not None
+
+
+def test_accountability_log_review_without_run(store):
+    seed(store, "p1")
+    store.open_review("p1", "rev1", TAXONOMY)
+    store._conn.execute("UPDATE reviews SET run_id = NULL")
+    (row,) = store.accountability_log()
+    assert row["run_id"] is None and row["rules_version"] is None
+
+
+# adjudicator exclusion ignores case; sampling seed and rate are recorded
+
+
+def test_adjudicator_exclusion_ignores_case(store):
+    seeded_review(store, "p1", present={"D1"}, flagged=["D2"], reviewer="Dana")
+    assert store.awaiting_adjudication("dana") == []
+    with pytest.raises(ValueError):
+        store.record_adjudication("p1", "D1", "dana", True)
+    # the display name stays as entered
+    assert store.reviews()[0]["reviewer"] == "Dana"
+    assert store.awaiting_adjudication("Ada") == [{"packet_id": "p1", "codes": ["D1", "D2"]}]
+    store.record_adjudication("p1", "D1", "Ada", True)
+
+
+def test_intake_records_rate_and_seed(store):
+    store.intake(clean_packet("p-a"), TAXONOMY, 0.25, random.Random(7), seed=7)
+    store.intake(clean_packet("p-b"), TAXONOMY, 1.0, random.Random(7))
+    a, b = store.list_packets()
+    assert (a["sample_rate"], a["sample_seed"]) == (0.25, 7)
+    assert (b["sample_rate"], b["sample_seed"]) == (1.0, None)
+
+
+def test_accountability_log_has_rate_and_seed(store):
+    store.intake(defective_packet("p-a"), TAXONOMY, 1.0, random.Random(5), seed=5)
+    store.open_review("p-a", "rev1", TAXONOMY)
+    (row,) = store.accountability_log()
+    assert (row["sample_rate"], row["sample_seed"]) == (1.0, 5)
+
+
+def test_create_schema_adds_sampling_columns_to_old_database(tmp_path):
+    path = tmp_path / "old.db"
+    old = sqlite3.connect(path)
+    old.execute(
+        "CREATE TABLE packets (packet_id TEXT PRIMARY KEY, packet_json TEXT NOT NULL, "
+        "sampled INTEGER NOT NULL, received_at TEXT NOT NULL)"
+    )
+    old.execute("INSERT INTO packets VALUES ('p-old', '{}', 1, 't')")
+    old.commit()
+    old.close()
+    s = Store(path)
+    s.create_schema()
+    s.create_schema()  # still safe to repeat
+    (row,) = s.list_packets()
+    assert row["packet_id"] == "p-old" and row["sample_rate"] is None and row["sample_seed"] is None

@@ -1,0 +1,88 @@
+{
+  "packet_id": "demo-09",
+  "metadata": {
+    "petition_filed": "2026-05-18",
+    "packet_filed": "2026-08-25",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Ada Hollowell",
+        "respondent": "Peter Hollowell",
+        "case_number": "02D08-2605-DC-000109",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Ada Hollowell",
+        "respondent": "Peter Hollowell",
+        "case_number": "02D08-2605-DC-000109",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Ada Hollowell",
+        "respondent": "Peter Hollowell",
+        "case_number": "02D08-2605-DC-000109",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties agree to share legal custody of their child. Respondent shall pay Petitioner a lump sum of $4,500 within 90 days, and the Court enters judgment for that sum. Each party keeps the personal property now in their possession."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Ada Hollowell",
+        "respondent": "Peter Hollowell",
+        "case_number": "02D08-2605-DC-000109",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}
