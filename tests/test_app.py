@@ -3,16 +3,18 @@
 import json
 import random
 import secrets
+import shutil
 from pathlib import Path
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from courtside import taxonomy_edit
 from courtside.app import common
 from courtside.packet import load_packet
 from courtside.prescan import run_prescan
 from courtside.store import Store, blind_codes_for
-from courtside.taxonomy import load_taxonomy
+from courtside.taxonomy import DEFAULT_PATH, load_taxonomy
 
 APP = Path(__file__).resolve().parents[1] / "src" / "courtside" / "app"
 SAMPLES = Path(__file__).resolve().parents[1] / "samples"
@@ -25,6 +27,10 @@ def env(tmp_path, monkeypatch):
     """A temp database, results folder and working directory for one test."""
     monkeypatch.setenv("COURTSIDE_DB", str(tmp_path / "t.db"))
     monkeypatch.setenv("COURTSIDE_RESULTS", str(tmp_path / "results"))
+    # a copy of the taxonomy, so editing tests never write into the repo's taxonomy folder
+    (tmp_path / "taxonomy").mkdir()
+    shutil.copy(DEFAULT_PATH, tmp_path / "taxonomy" / DEFAULT_PATH.name)
+    monkeypatch.setenv("COURTSIDE_TAXONOMY_DIR", str(tmp_path / "taxonomy"))
     monkeypatch.chdir(tmp_path)
     return tmp_path
 
@@ -107,7 +113,7 @@ def test_main_runs_for_each_role(env):
 
 @pytest.mark.parametrize(
     "name, role",
-    [("intake", "admin"), ("metrics", "admin"), ("review", "reviewer"), ("adjudication", "adjudicator")],
+    [("intake", "admin"), ("metrics", "admin"), ("taxonomy", "admin"), ("review", "reviewer"), ("adjudication", "adjudicator")],
 )
 def test_pages_guard_themselves(env, name, role):
     wrong = next(r for r in common.ROLES if r != role)
@@ -122,8 +128,8 @@ def test_pages_guard_themselves(env, name, role):
 
 def test_role_pages_map_matches_views(env):
     source = (APP / "main.py").read_text(encoding="utf-8")
-    assert '"reviewer": ["review"]' in source and '"admin": ["intake", "metrics"]' in source
-    for name in ("intake", "metrics", "review", "adjudication", "login"):
+    assert '"reviewer": ["review"]' in source and '"admin": ["intake", "metrics", "taxonomy"]' in source
+    for name in ("intake", "metrics", "taxonomy", "review", "adjudication", "login"):
         assert (APP / "views" / f"{name}.py").exists()
 
 
@@ -570,3 +576,206 @@ def test_end_to_end_intake_to_metrics(env):
     log = store.accountability_log()
     store.close()
     assert log[0]["final_codes"] == ["D13"] and log[0]["ai_flagged_codes"] == []
+
+
+# taxonomy page (ADR 0011)
+
+
+def tax_dir(env) -> Path:
+    return env / "taxonomy"
+
+
+def pick_code(at, code):
+    at.selectbox(key="tax-code").select(common.code_title(TAXONOMY, code)).run()
+
+
+def test_taxonomy_page_wording_edit_writes_patch_file_and_log(env):
+    at = page("taxonomy", "admin").run()
+    assert not at.exception
+    pick_code(at, "D4")
+    at.get_by_key("edit-D4-title").set_value("A clearer title").run()
+    text = page_text(at)
+    assert "patch" in text and "0.1.1" in text
+    at.get_by_key("edit-reason").set_value("Plainer wording").run()
+    press(at, "Save changes")
+    assert not at.exception and not at.error
+    assert "0.1.1" in " ".join(s.value for s in at.success)
+    written = load_taxonomy(tax_dir(env) / "reason-codes-v0.1.1.json")
+    assert next(c for c in written.codes if c.code == "D4").title == "A clearer title"
+    store = open_store(env)
+    rows = store.taxonomy_edits()
+    store.close()
+    assert [(r["editor"], r["code"], r["field"], r["reason"]) for r in rows] == [
+        ("Dana", "D4", "title", "Plainer wording")
+    ]
+    # the edit log table shows it
+    assert at.dataframe and "Plainer wording" in str(at.dataframe[-1].value)
+
+
+def test_taxonomy_page_definition_edit_shows_minor_bump(env):
+    at = page("taxonomy", "admin").run()
+    pick_code(at, "D4")
+    at.get_by_key("edit-D4-defect").set_value("A narrower definition.").run()
+    text = page_text(at)
+    assert "minor" in text and "0.2.0" in text and "recount" in text.lower()
+
+
+def test_taxonomy_page_needs_a_reason(env):
+    at = page("taxonomy", "admin").run()
+    pick_code(at, "D4")
+    at.get_by_key("edit-D4-title").set_value("A clearer title").run()
+    press(at, "Save changes")
+    assert at.error and "reason" in at.error[0].value
+    assert [p.name for p in tax_dir(env).iterdir()] == ["reason-codes-v0.1.json"]
+
+
+def test_taxonomy_page_nothing_changed_cannot_save(env):
+    at = page("taxonomy", "admin").run()
+    pick_code(at, "D4")
+    at.get_by_key("edit-reason").set_value("why").run()
+    press(at, "Save changes")
+    assert at.error and "No changes" in at.error[0].value
+    assert [p.name for p in tax_dir(env).iterdir()] == ["reason-codes-v0.1.json"]
+
+
+def test_taxonomy_page_removing_the_last_source_shows_plain_error(env):
+    at = page("taxonomy", "admin").run()
+    pick_code(at, "D4")
+    sources = len(next(c for c in TAXONOMY.codes if c.code == "D4").sources)
+    for i in range(sources):
+        at.get_by_key(f"edit-D4-remove-{i}").check()
+    at.get_by_key("edit-reason").set_value("why").run()
+    press(at, "Save changes")
+    assert not at.exception
+    assert at.error and "at least one source" in at.error[0].value
+    assert "Traceback" not in at.error[0].value
+    assert [p.name for p in tax_dir(env).iterdir()] == ["reason-codes-v0.1.json"]
+
+
+def test_taxonomy_page_add_source_is_minor_and_saved(env):
+    at = page("taxonomy", "admin").run()
+    pick_code(at, "D4")
+    at.get_by_key("edit-D4-new-instrument").set_value("TR 99").run()
+    assert "minor" in page_text(at)
+    at.get_by_key("edit-reason").set_value("Extra authority").run()
+    press(at, "Save changes")
+    assert not at.error
+    written = load_taxonomy(taxonomy_edit.latest_taxonomy_path(tax_dir(env)))
+    d4 = next(c for c in written.codes if c.code == "D4")
+    assert d4.sources[-1].instrument == "TR 99" and d4.sources[-1].verified is False
+
+
+def fill_add_code(at, **over):
+    values = {
+        "add-code-id": "B9", "add-title": "New gap", "add-defect": "A defect nobody named.",
+        "add-outcome": "Deficiency notice", "add-template": "Say it this way.",
+        "add-src-instrument": "TR 3.1", "add-reason": "Reviewers keep meeting this",
+        **over,
+    }
+    for key, value in values.items():
+        at.get_by_key(key).set_value(value)
+    at.get_by_key("add-tier").select("B")
+    return at
+
+
+def test_taxonomy_page_add_code_appears_in_new_reviewers_checklist(env):
+    at = page("taxonomy", "admin").run()
+    fill_add_code(at)
+    press(at, "Add code")
+    assert not at.exception and not at.error
+    latest = load_taxonomy(taxonomy_edit.latest_taxonomy_path(tax_dir(env)))
+    assert latest.taxonomy_version == "0.2.0"
+    added = next(c for c in latest.codes if c.code == "B9")
+    assert (added.method.value, added.prescan_may_raise, added.critical) == ("manual", False, False)
+    # a reviewer who starts after the edit sees it, on the blind checklist
+    load_samples(env, {"demo-04"})
+    review = page("review", "reviewer", user="Eli").run()
+    review.selectbox[0].select("demo-04")
+    checkbox(review, "start-confirm").check()
+    press(review, "Start blind review")
+    assert any(c.label.startswith("B9: New gap") for c in review.checkbox)
+    store = open_store(env)
+    assert store.review(1)["taxonomy_version"] == "0.2.0"
+    store.close()
+
+
+def test_taxonomy_page_add_code_without_source_shows_plain_error(env):
+    at = page("taxonomy", "admin").run()
+    fill_add_code(at, **{"add-src-instrument": ""})
+    press(at, "Add code")
+    assert not at.exception
+    assert at.error and "source" in at.error[0].value
+    assert [p.name for p in tax_dir(env).iterdir()] == ["reason-codes-v0.1.json"]
+
+
+def test_taxonomy_page_add_code_duplicate_id_shows_plain_error(env):
+    at = page("taxonomy", "admin").run()
+    fill_add_code(at, **{"add-code-id": "D4"})
+    press(at, "Add code")
+    assert at.error and "Duplicate" in at.error[0].value
+
+
+def test_taxonomy_page_shows_comment_count(env):
+    at = page("taxonomy", "admin").run()
+    assert "0 of 0" in page_text(at)
+
+
+def test_pages_use_the_latest_taxonomy_version(env):
+    old = load_taxonomy(tax_dir(env) / "reason-codes-v0.1.json")
+    new = old.model_copy(update={"codes": [
+        c.model_copy(update={"title": "Edited"}) if c.code == "D4" else c for c in old.codes
+    ]})
+    store = open_store(env)
+    taxonomy_edit.apply_edit(old, new, "Dana", "r", tax_dir(env), store)
+    store.close()
+    assert common.taxonomy().taxonomy_version == "0.1.1"
+    at = page("intake", "admin").run()
+    at.number_input[0].set_value(1.0)
+    press(at, "Load demo samples")
+    store = open_store(env)
+    versions = {r[0] for r in store._conn.execute("SELECT taxonomy_version FROM runs")}
+    store.close()
+    assert versions == {"0.1.1"}
+
+
+def test_metrics_page_shows_counting_since(env):
+    disagreement(env)  # demo-04 reviewed under 0.1.0: AI flagged D2, reviewer said absent
+    store = open_store(env)
+    store.record_adjudication("demo-04", "D2", "Ada", True)
+    old = load_taxonomy(tax_dir(env) / "reason-codes-v0.1.json")
+    new = old.model_copy(update={"codes": [
+        c.model_copy(update={"defect": "A narrower definition."}) if c.code == "D4" else c
+        for c in old.codes
+    ]})
+    taxonomy_edit.apply_edit(old, new, "Dana", "Tighten D4", tax_dir(env), store)
+    store.close()
+    at = page("metrics", "admin").run()
+    assert not at.exception
+    # D2 is untouched so the 0.1.0 review still counts, labeled since 0.1.0
+    recall = next(df.value for df in at.dataframe if "caught" in df.value.columns)
+    row = recall[recall["code"] == "D2"].iloc[0]
+    assert row["counting since"] == "0.1.0" and row["caught"] == 1
+    # the miss rate restarted at 0.2.0, so the 0.1.0 review is out of it
+    text = page_text(at)
+    assert "Counting since v0.2.0" in text
+    assert "0 missed of 0 defective" in text
+
+
+def test_taxonomy_page_warns_about_unlogged_version(env):
+    old = load_taxonomy(tax_dir(env) / "reason-codes-v0.1.json")
+    dropped = old.model_copy(update={"taxonomy_version": "0.1.1"})
+    (tax_dir(env) / "reason-codes-v0.1.1.json").write_text(dropped.model_dump_json(indent=2))
+    at = page("taxonomy", "admin").run()
+    assert not at.exception
+    assert any("0.1.1" in w.value and "no edit log" in w.value for w in at.warning)
+
+
+def test_taxonomy_page_add_code_preview_shows_next_minor(env):
+    at = page("taxonomy", "admin").run()
+    assert "version 0.1.0 becomes 0.2.0" in page_text(at)
+
+
+def test_metrics_page_notes_pooled_numbers_span_versions(env):
+    disagreement(env)
+    at = page("metrics", "admin").run()
+    assert "span all taxonomy versions" in page_text(at)

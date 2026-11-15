@@ -47,7 +47,9 @@ def store(tmp_path):
     return s
 
 
-def add_packet(store, pid, flagged, present, checked=("D1", "D2", "D4"), reviewer="rev1"):
+def add_packet(
+    store, pid, flagged, present, checked=("D1", "D2", "D4"), reviewer="rev1", tax=TAXONOMY
+):
     """Packet with a run, hand-set flags and a locked blind pass."""
     c = store._conn
     c.execute(
@@ -66,7 +68,7 @@ def add_packet(store, pid, flagged, present, checked=("D1", "D2", "D4"), reviewe
             "INSERT INTO flags (run_id, code, evidence, rules_version) VALUES (?, ?, 'e', 'r')",
             (run_id, code),
         )
-    rid = store.open_review(pid, reviewer, TAXONOMY)
+    rid = store.open_review(pid, reviewer, tax)
     answers = {c: c in present for c in blind_codes_for(TAXONOMY)}
     store.lock_blind_pass(rid, answers, pid == "p3", "")
     return rid
@@ -309,3 +311,116 @@ def test_clopper_pearson_7_of_71_both_bounds_tight():
     lo, hi = metrics.clopper_pearson(7, 71)
     assert lo == pytest.approx(0.0406, abs=5e-4)
     assert hi == pytest.approx(0.1926, abs=5e-4)
+
+
+# recount after taxonomy edits (ADR 0011 "Recount scope")
+
+
+def version_of(version, **code_changes):
+    """The real taxonomy at another version, with fields of some codes changed."""
+    codes = [
+        c.model_copy(update=code_changes[c.code]) if c.code in code_changes else c
+        for c in TAXONOMY.codes
+    ]
+    return TAXONOMY.model_copy(update={"taxonomy_version": version, "codes": codes})
+
+
+V011 = version_of("0.1.1", D4={"title": "Reworded"})
+V020 = version_of("0.2.0", D4={"title": "Reworded"}, D2={"defect": "A new meaning."})
+
+
+def test_cells_carry_the_review_taxonomy_version(populated):
+    assert {c["taxonomy_version"] for c in populated.cells()} == {"0.1.0"}
+
+
+def test_recount_since_patch_changes_nothing():
+    r = metrics.recount_since([TAXONOMY, V011])
+    assert set(r.codes.values()) == {"0.1.0"}
+    assert r.miss_rate == "0.1.0"
+
+
+def test_recount_since_minor_restarts_that_code_and_the_miss_rate():
+    r = metrics.recount_since([TAXONOMY, V011, V020])
+    assert r.codes["D2"] == "0.2.0"
+    assert r.codes["D4"] == "0.1.0" and r.codes["D1"] == "0.1.0"
+    assert r.miss_rate == "0.2.0"
+
+
+def test_recount_since_added_code_counts_from_its_version():
+    from courtside import taxonomy_edit  # noqa: F401  (history helpers live there)
+
+    extra = V020.codes[3].model_copy(update={"code": "B9"})
+    v030 = V020.model_copy(update={"taxonomy_version": "0.3.0", "codes": [*V020.codes, extra]})
+    r = metrics.recount_since([TAXONOMY, V011, V020, v030])
+    assert r.codes["B9"] == "0.3.0"
+    assert r.miss_rate == "0.3.0"
+    assert r.codes["D2"] == "0.2.0"
+
+
+def test_recount_since_single_version_history():
+    r = metrics.recount_since([TAXONOMY])
+    assert r.miss_rate == "0.1.0" and set(r.codes.values()) == {"0.1.0"}
+
+
+def test_recall_excludes_reviews_before_that_codes_minor_edit(store):
+    # p1 reviewed under 0.1.0, p2 under 0.2.0; both have D2 and D1 defects the AI caught
+    add_packet(store, "p1", flagged=["D1", "D2"], present={"D1", "D2"})
+    add_packet(store, "p2", flagged=["D1", "D2"], present={"D1", "D2"}, tax=V020)
+    since = metrics.recount_since([TAXONOMY, V020])
+    plain = metrics.per_code_recall(store, V020)
+    assert plain["D2"]["tp"] == 2 and plain["D1"]["tp"] == 2
+    scoped = metrics.per_code_recall(store, V020, since=since)
+    # D2 changed in 0.2.0: only p2 counts. D1 is untouched: both count.
+    assert scoped["D2"]["tp"] == 1
+    assert scoped["D1"]["tp"] == 2
+
+
+def test_precision_excludes_reviews_before_that_codes_minor_edit(store):
+    add_packet(store, "p1", flagged=["D2"], present={"D2"})
+    add_packet(store, "p2", flagged=["D2"], present={"D2"}, tax=V020)
+    since = metrics.recount_since([TAXONOMY, V020])
+    assert metrics.per_code_precision(store, V020)["D2"]["flagged"] == 2
+    assert metrics.per_code_precision(store, V020, since=since)["D2"]["flagged"] == 1
+
+
+def test_miss_rate_restarts_at_the_last_minor(store):
+    # p1 (0.1.0) missed a D1 defect; p2 (0.2.0) missed nothing
+    add_packet(store, "p1", flagged=[], present={"D1"})
+    add_packet(store, "p2", flagged=["D1"], present={"D1"}, tax=V020)
+    # the missed cell is a disagreement: adjudicate it present so it counts
+    store.record_adjudication("p1", "D1", "adj", True)
+    since = metrics.recount_since([TAXONOMY, V020])
+    assert metrics.field_miss_rate(store, V020)["missed"] == 1
+    scoped = metrics.field_miss_rate(store, V020, since=since)
+    assert scoped["missed"] == 0 and scoped["defective"] == 1
+
+
+def test_patch_only_history_keeps_everything(store):
+    add_packet(store, "p1", flagged=["D2"], present={"D2"})
+    add_packet(store, "p2", flagged=["D2"], present={"D2"}, tax=V011)
+    since = metrics.recount_since([TAXONOMY, V011])
+    assert metrics.per_code_recall(store, V011, since=since)["D2"]["tp"] == 2
+    assert metrics.field_miss_rate(store, V011, since=since)["defective"] == 2
+
+
+def test_version_compare_is_numeric_not_lexical(store):
+    v0100 = version_of("0.10.0", D2={"defect": "Changed."})
+    v090 = version_of("0.9.0", D2={"defect": "Changed once."})
+    add_packet(store, "p1", flagged=["D2"], present={"D2"}, tax=v090)
+    add_packet(store, "p2", flagged=["D2"], present={"D2"}, tax=v0100)
+    since = metrics.recount_since([TAXONOMY, v090, v0100])
+    # since D2 = 0.10.0, so a 0.9.0 review is out even though "0.9.0" > "0.10.0" as text
+    assert metrics.per_code_recall(store, v0100, since=since)["D2"]["tp"] == 1
+
+
+def test_recount_since_major_restarts_every_metric():
+    # a developer retires D12: MAJOR restarts every code and the miss rate (protocol section 5)
+    v030 = V020.model_copy(
+        update={"taxonomy_version": "0.3.0", "codes": [
+            c.model_copy(update={"status": "retired"}) if c.code == "D12" else c
+            for c in V020.codes
+        ]}
+    )
+    r = metrics.recount_since([TAXONOMY, V020, v030])
+    assert set(r.codes.values()) == {"0.3.0"}
+    assert r.miss_rate == "0.3.0"

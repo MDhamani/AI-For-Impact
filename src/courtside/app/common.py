@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from courtside.packet import Packet
 from courtside.store import BlindPassNotLocked, MissingRun, Store
 from courtside.taxonomy import ReasonCode, Taxonomy, Tier, load_taxonomy
+from courtside.taxonomy_edit import latest_taxonomy_path
 
 ROLES = ("reviewer", "adjudicator", "admin")
 # repo root: this file is <repo>/src/courtside/app/common.py
@@ -29,8 +30,13 @@ def results_dir() -> Path:
     return Path(os.environ.get("COURTSIDE_RESULTS", "results"))
 
 
+def taxonomy_dir() -> Path:
+    return Path(os.environ.get("COURTSIDE_TAXONOMY_DIR", REPO_ROOT / "taxonomy"))
+
+
 def taxonomy() -> Taxonomy:
-    return load_taxonomy()
+    """The active taxonomy: the highest-version file in the folder (ADR 0011)."""
+    return load_taxonomy(latest_taxonomy_path(taxonomy_dir()))
 
 
 @contextmanager

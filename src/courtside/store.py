@@ -581,6 +581,8 @@ class Store:
                     {
                         "packet_id": packet_id,
                         "code": code,
+                        # the taxonomy the reviewer worked under, for recounts (ADR 0011)
+                        "taxonomy_version": review["taxonomy_version"],
                         "blind_present": blind[code],
                         "ai_flagged": code in flagged,
                         "adjudicated": adjudicated.get(code),
@@ -747,6 +749,53 @@ class Store:
                 row["final_codes"] = [c["code"] for c in self.final_codes(r["review_id"])]
             out.append(row)
         return out
+
+    # taxonomy edit log (ADR 0011); no flag access here
+
+    def record_taxonomy_edit(
+        self,
+        editor: str,
+        old_version: str,
+        new_version: str,
+        reason: str,
+        changes: list[dict],
+        before_commit: Callable[[], None] | None = None,
+    ) -> None:
+        """Log one row per changed field, all in one transaction.
+
+        `changes` are dicts with code, field, old and new (any JSON-able values). The optional
+        `before_commit` runs after the inserts and before COMMIT, so the caller can write the
+        version file inside the transaction: if it raises, no rows are kept.
+        """
+        stamp = self._stamp()
+        rows = [
+            (
+                editor, stamp, old_version, new_version, c["code"], c["field"],
+                None if c["old"] is None else json.dumps(c["old"], ensure_ascii=False),
+                None if c["new"] is None else json.dumps(c["new"], ensure_ascii=False),
+                reason,
+            )
+            for c in changes
+        ]
+        try:
+            with self._tx(immediate=True):
+                self._conn.executemany(
+                    "INSERT INTO taxonomy_edits (editor, edited_at, old_version, new_version, "
+                    "code, field, old_value, new_value, reason) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    rows,
+                )
+                if before_commit is not None:
+                    before_commit()
+        except sqlite3.Error:
+            # a COMMIT that failed leaves the transaction open; close it so the store stays usable
+            if self._conn.in_transaction:
+                self._conn.execute("ROLLBACK")
+            raise
+
+    def taxonomy_edits(self) -> list[dict]:
+        """The edit log, oldest first. Values are JSON text, as stored."""
+        rows = self._conn.execute("SELECT * FROM taxonomy_edits ORDER BY edit_id").fetchall()
+        return [dict(r) for r in rows]
 
     def review_comment_flags(self) -> list[bool]:
         """The doesnt_fit flag of every locked review, one per review."""

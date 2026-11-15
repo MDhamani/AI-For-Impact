@@ -77,6 +77,7 @@ Details:
 - Bad: in Phase B, free text may contain real case details; it must stay on court systems.
 - Amends ADR 0008: the taxonomy file is no longer static during a pilot; each version is a
   new file.
+- Follow-up (2026-11-15): the edit log lives in the SQLite store (ADR 0013); version files stay JSON. MAJOR changes are developer-only in the admin page; the bump is classified from the changed fields. Pinpoints often quote the requirement, so a pinpoint change is classified MINOR, and verified sources' pinpoints are developer-only.
 
 ## Sources
 - semver.org (Semantic Versioning 2.0.0)

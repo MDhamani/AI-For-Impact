@@ -14,7 +14,7 @@ from courtside.app import common
 ROLE_PAGES = {
     "reviewer": ["review"],
     "adjudicator": ["adjudication"],
-    "admin": ["intake", "metrics"],
+    "admin": ["intake", "metrics", "taxonomy"],
 }
 
 

@@ -6,9 +6,11 @@ pending: left out of the counts and reported as `pending`.
 """
 
 import math
+from typing import NamedTuple
 
 from courtside.store import Store
 from courtside.taxonomy import Status, Taxonomy, Tier
+from courtside.taxonomy_edit import classify, classify_code, version_key
 
 
 def _binom_cdf(k: int, n: int, p: float) -> float:
@@ -64,9 +66,57 @@ def _scored_codes(taxonomy: Taxonomy) -> set[str]:
     return {c.code for c in taxonomy.codes if c.status == Status.ACTIVE and c.tier != Tier.ADVISORY}
 
 
-def _scored_cells(store: Store, taxonomy: Taxonomy) -> list[dict]:
+class Recount(NamedTuple):
+    """Where counting restarts after taxonomy edits (ADR 0011 "Recount scope")."""
+
+    codes: dict[str, str]  # code -> earliest version its definition is unchanged from
+    miss_rate: str  # version of the last MINOR edit overall
+
+
+def recount_since(history: list[Taxonomy]) -> Recount:
+    """From the version history (oldest first): where each code's count and the miss rate start.
+
+    A MINOR edit (definition change or new code) restarts that code's count and the overall
+    miss rate. PATCH edits (wording) restart nothing. A MAJOR change (developer-made) restarts
+    every metric: every code and the miss rate start at that version (protocol section 5).
+    """
+    first = history[0].taxonomy_version
+    codes = {c.code: first for c in history[0].codes}
+    miss_rate = first
+    for old, new in zip(history, history[1:]):
+        version = new.taxonomy_version
+        level = classify(old, new)
+        if level == "major":
+            codes = {c.code: version for c in new.codes}
+            miss_rate = version
+            continue
+        if level == "minor":
+            miss_rate = version
+        before = {c.code: c for c in old.codes}
+        for c in new.codes:
+            if classify_code(before.get(c.code), c) in ("minor", "major"):
+                codes[c.code] = version
+    return Recount(codes, miss_rate)
+
+
+def _scored_cells(
+    store: Store, taxonomy: Taxonomy, since: Recount | None = None, overall: bool = False
+) -> list[dict]:
+    """Checked cells of scored codes. With `since`, only reviews from that version onward.
+
+    Per-code metrics use each code's own version; `overall` uses the last-MINOR version.
+    """
     scored = _scored_codes(taxonomy)
-    return [c for c in store.cells() if c["checked"] and c["code"] in scored]
+    cells = [c for c in store.cells() if c["checked"] and c["code"] in scored]
+    if since is None:
+        return cells
+
+    def counts(cell: dict) -> bool:
+        start = since.miss_rate if overall else since.codes.get(cell["code"])
+        # numeric compare: 0.9.0 is before 0.10.0
+        return start is None or version_key(cell["taxonomy_version"]) >= version_key(start)
+
+    return [c for c in cells if counts(c)]
 
 
 def _prop(k: int, n: int) -> tuple[float | None, tuple[float, float] | None]:
@@ -74,10 +124,12 @@ def _prop(k: int, n: int) -> tuple[float | None, tuple[float, float] | None]:
     return (k / n, clopper_pearson(k, n)) if n else (None, None)
 
 
-def per_code_recall(store: Store, taxonomy: Taxonomy) -> dict[str, dict]:
+def per_code_recall(
+    store: Store, taxonomy: Taxonomy, since: Recount | None = None
+) -> dict[str, dict]:
     """Recall per scored code, with pending cells. Codes with no defect and none pending are left out."""
     counts: dict[str, list[int]] = {}
-    for cell in _scored_cells(store, taxonomy):
+    for cell in _scored_cells(store, taxonomy, since):
         ref = _reference(cell)
         row = counts.setdefault(cell["code"], [0, 0, 0])
         if ref is None:
@@ -93,9 +145,9 @@ def per_code_recall(store: Store, taxonomy: Taxonomy) -> dict[str, dict]:
     return out
 
 
-def field_miss_rate(store: Store, taxonomy: Taxonomy) -> dict:
+def field_miss_rate(store: Store, taxonomy: Taxonomy, since: Recount | None = None) -> dict:
     """Missed defective cells over all defective cells in scored codes."""
-    cells = _scored_cells(store, taxonomy)
+    cells = _scored_cells(store, taxonomy, since, overall=True)
     defective = [c for c in cells if _reference(c) is True]
     missed = [c for c in defective if not c["ai_flagged"]]
     rate, ci = _prop(len(missed), len(defective))
@@ -129,10 +181,12 @@ def precision(store: Store, taxonomy: Taxonomy) -> dict:
     return _precision_of(_scored_cells(store, taxonomy))
 
 
-def per_code_precision(store: Store, taxonomy: Taxonomy) -> dict[str, dict]:
+def per_code_precision(
+    store: Store, taxonomy: Taxonomy, since: Recount | None = None
+) -> dict[str, dict]:
     """Precision per scored code. Codes the AI never flagged are left out."""
     by_code: dict[str, list[dict]] = {}
-    for cell in _scored_cells(store, taxonomy):
+    for cell in _scored_cells(store, taxonomy, since):
         by_code.setdefault(cell["code"], []).append(cell)
     out = {code: _precision_of(cells) for code, cells in sorted(by_code.items())}
     return {c: v for c, v in out.items() if v["flagged"] + v["pending"] > 0}

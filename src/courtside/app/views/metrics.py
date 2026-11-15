@@ -5,9 +5,12 @@ import streamlit as st
 from courtside import metrics
 from courtside.app import common
 from courtside.metrics import clopper_pearson
+from courtside.taxonomy_edit import version_history
 
 common.require_role("admin")
 tax = common.taxonomy()
+# where each code's count and the miss rate restart after taxonomy edits (ADR 0011)
+since = metrics.recount_since(version_history(common.taxonomy_dir()))
 
 st.title("Metrics")
 phase_b, phase_a, log = st.tabs(["Phase B (reviews)", "Phase A (benchmark)", "Accountability log"])
@@ -20,33 +23,41 @@ with common.open_store() as store:
         if not store.review_comment_flags():
             st.info("No locked reviews yet, so there is nothing to measure.")
         else:
-            recall = metrics.per_code_recall(store, tax)
+            recall = metrics.per_code_recall(store, tax, since)
             st.subheader("Recall by code")
             st.dataframe(
                 [
                     {"code": c, "caught": v["tp"], "missed": v["fn"],
-                     "recall (95% CI)": common.fmt_prop(v["recall"], v["ci"]), "pending": v["pending"]}
+                     "recall (95% CI)": common.fmt_prop(v["recall"], v["ci"]), "pending": v["pending"],
+                     "counting since": since.codes.get(c, "")}
                     for c, v in recall.items()
                 ]
-                or [{"code": "none", "caught": 0, "missed": 0, "recall (95% CI)": "n/a", "pending": 0}],
+                or [{"code": "none", "caught": 0, "missed": 0, "recall (95% CI)": "n/a", "pending": 0,
+                  "counting since": ""}],
                 width="stretch",
             )
             st.subheader("Precision by code")
             st.dataframe(
                 [
                     {"code": c, "confirmed": v["confirmed"], "flagged": v["flagged"],
-                     "precision (95% CI)": common.fmt_prop(v["value"], v["ci"]), "pending": v["pending"]}
-                    for c, v in metrics.per_code_precision(store, tax).items()
+                     "precision (95% CI)": common.fmt_prop(v["value"], v["ci"]), "pending": v["pending"],
+                     "counting since": since.codes.get(c, "")}
+                    for c, v in metrics.per_code_precision(store, tax, since).items()
                 ]
-                or [{"code": "none", "confirmed": 0, "flagged": 0, "precision (95% CI)": "n/a", "pending": 0}],
+                or [{"code": "none", "confirmed": 0, "flagged": 0, "precision (95% CI)": "n/a", "pending": 0,
+                  "counting since": ""}],
                 width="stretch",
             )
-            miss = metrics.field_miss_rate(store, tax)
+            miss = metrics.field_miss_rate(store, tax, since)
             st.subheader("Field miss rate")
             st.metric("Missed over defective cells", common.fmt_prop(miss["rate"], miss["ci"]))
             st.caption(
+                f"Counting since v{since.miss_rate} (the last definition change or new code). "
                 f"{miss['missed']} missed of {miss['defective']} defective cells; "
                 f"{miss['packets_with_miss']} packet(s) with a miss; {miss['pending']} pending."
+            )
+            st.caption(
+                "Pooled precision, not-checked and automation bias span all taxonomy versions."
             )
             nc = metrics.not_checked_by_ai(store, tax)
             st.subheader("Not checked by AI")
