@@ -169,6 +169,14 @@ def fmt_prop(rate: float | None, ci) -> str:
     return f"{rate:.2f} ({ci[0]:.2f} to {ci[1]:.2f})"
 
 
+def fmt_llm(summary: dict | None) -> str | None:
+    """One line for the log table: 'ok 1, errored 1; fake-gemma; d7-explain-v1'. None before the lock."""
+    if summary is None:
+        return None
+    counts = ", ".join(f"{k} {n}" for k, n in summary["statuses"].items()) or "no notes"
+    return "; ".join(x for x in (counts, summary["model"], summary["prompt_version"]) if x)
+
+
 def newest_phase_a(directory: Path) -> Path | None:
     """The most recently written phase-a-*.json, or None."""
     files = sorted(directory.glob("phase-a-*.json"), key=lambda p: p.stat().st_mtime)

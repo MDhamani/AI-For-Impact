@@ -12,8 +12,9 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
+from courtside.llm import AnnotationResult
 from courtside.packet import Packet
-from courtside.prescan import run_prescan
+from courtside.prescan import Flag, run_prescan
 from courtside.taxonomy import Status, Taxonomy
 
 SCHEMA = """
@@ -51,6 +52,16 @@ CREATE TABLE IF NOT EXISTS flags (
     rules_version TEXT NOT NULL,
     superseded_by TEXT
 );
+CREATE TABLE IF NOT EXISTS annotations (
+    annotation_id INTEGER PRIMARY KEY,
+    flag_id INTEGER NOT NULL REFERENCES flags(flag_id),
+    status TEXT NOT NULL CHECK (status IN ('ok', 'errored', 'not_run')),
+    label TEXT,
+    reason TEXT,
+    error TEXT,
+    trace_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS reviews (
     review_id INTEGER PRIMARY KEY,
     packet_id TEXT NOT NULL REFERENCES packets(packet_id),
@@ -87,7 +98,8 @@ CREATE TABLE IF NOT EXISTS reveal_decisions (
     review_id INTEGER NOT NULL REFERENCES reviews(review_id),
     flag_id INTEGER NOT NULL REFERENCES flags(flag_id),
     decision TEXT NOT NULL CHECK (decision IN ('confirm', 'dismiss')),
-    decided_at TEXT NOT NULL
+    decided_at TEXT NOT NULL,
+    note_shown TEXT
 );
 CREATE TABLE IF NOT EXISTS adjudications (
     adjudication_id INTEGER PRIMARY KEY,
@@ -124,6 +136,7 @@ CREATE TABLE IF NOT EXISTS taxonomy_edits (
 );
 CREATE INDEX IF NOT EXISTS idx_runs_packet ON runs(packet_id);
 CREATE INDEX IF NOT EXISTS idx_flags_run ON flags(run_id);
+CREATE INDEX IF NOT EXISTS idx_annotations_flag ON annotations(flag_id);
 CREATE INDEX IF NOT EXISTS idx_reviews_packet ON reviews(packet_id);
 CREATE INDEX IF NOT EXISTS idx_reveal_review ON reveal_decisions(review_id);
 CREATE INDEX IF NOT EXISTS idx_post_reveal_review ON post_reveal_answers(review_id);
@@ -185,6 +198,7 @@ class Store:
         self._add_column("reviews", "finalized_at", "TEXT")
         self._add_column("packets", "sample_rate", "REAL")
         self._add_column("packets", "sample_seed", "INTEGER")
+        self._add_column("reveal_decisions", "note_shown", "TEXT")
 
     def _add_column(self, table: str, column: str, ddl: str) -> None:
         cols = {r["name"] for r in self._conn.execute(f"PRAGMA table_info({table})")}
@@ -201,15 +215,22 @@ class Store:
         rate: float,
         rng: random.Random,
         seed: int | None = None,
+        annotate: Callable[[list[Flag]], list[AnnotationResult]] | None = None,
     ) -> bool:
-        """Decide sampling, scan, then store packet, run and flags together. Returns sampled.
+        """Decide sampling, scan, annotate, then store packet, run, flags and notes together.
 
-        The rate and the seed behind `rng` (if the caller knows it) are stored with the packet,
-        so the sample can be redrawn and checked later.
+        Returns sampled. The rate and the seed behind `rng` (if the caller knows it) are stored
+        with the packet, so the sample can be redrawn and checked later.
+
+        `annotate` (the D7 LLM check, ADR 0010) gets the scan's flags in stored order and returns
+        results whose flag_index points into that list. It runs only for sampled packets, since
+        only those reach a reveal, and before the transaction opens, so a slow model never holds
+        the write lock. It must not raise (annotate_d7 never does); if it does, nothing is stored.
         """
         # sampling first: no scan output may exist when the coin is flipped (ADR 0007)
         sampled = rng.random() < rate
         flags, record = run_prescan(packet, taxonomy)
+        annotations = annotate(flags) if annotate is not None and sampled else []
         statuses = (
             [(c, "run", None) for c in record.codes_run]
             + [(c, "not_applicable", None) for c in record.not_applicable]
@@ -239,10 +260,11 @@ class Store:
                 "INSERT INTO run_codes (run_id, code, status, detail) VALUES (?, ?, ?, ?)",
                 [(run_id, code, status, detail) for code, status, detail in statuses],
             )
-            self._conn.executemany(
-                "INSERT INTO flags (run_id, code, document, field, evidence, rules_version, "
-                "superseded_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                [
+            # one insert per flag: the ids are needed to attach the annotations
+            flag_ids = [
+                self._conn.execute(
+                    "INSERT INTO flags (run_id, code, document, field, evidence, rules_version, "
+                    "superseded_by) VALUES (?, ?, ?, ?, ?, ?, ?)",
                     (
                         run_id,
                         f.code,
@@ -251,10 +273,27 @@ class Store:
                         f.evidence,
                         f.rules_version,
                         f.superseded_by,
-                    )
-                    for f in flags
-                ],
-            )
+                    ),
+                ).lastrowid
+                for f in flags
+            ]
+            for a in annotations:
+                if not 0 <= a.flag_index < len(flag_ids):
+                    # inside the transaction, so the packet and run roll back with it
+                    raise ValueError(f"Annotation points at flag {a.flag_index}, which doesn't exist")
+                self._conn.execute(
+                    "INSERT INTO annotations (flag_id, status, label, reason, error, trace_json, "
+                    "created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        flag_ids[a.flag_index],
+                        a.status,
+                        a.annotation.label.value if a.annotation else None,
+                        a.annotation.reason if a.annotation else None,
+                        a.error,
+                        json.dumps(a.trace, ensure_ascii=False),
+                        self._stamp(),
+                    ),
+                )
         return sampled
 
     def open_review(self, packet_id: str, reviewer: str, taxonomy: Taxonomy) -> int:
@@ -357,6 +396,39 @@ class Store:
         ).fetchall()
         return [dict(r) for r in rows]
 
+    def annotations_for_review(self, review_id: int) -> list[dict]:
+        """LLM notes on the flags of the review's run. Refuses until the blind pass is locked."""
+        review = self._require_locked(review_id)
+        if review["run_id"] is None:
+            raise MissingRun(f"Review {review_id} has no pre-scan run")
+        return self._annotations_of_run(review["run_id"])
+
+    def _annotations_of_run(self, run_id: int) -> list[dict]:
+        rows = self._conn.execute(
+            "SELECT a.* FROM annotations a JOIN flags f USING (flag_id) "
+            "WHERE f.run_id = ? ORDER BY a.annotation_id",
+            (run_id,),
+        ).fetchall()
+        out = []
+        for r in rows:
+            row = dict(r)
+            row["trace"] = json.loads(row.pop("trace_json"))
+            out.append(row)
+        return out
+
+    def _llm_summary(self, run_id: int | None) -> dict:
+        """Status counts plus the model and prompt version the notes were made with."""
+        notes = self._annotations_of_run(run_id) if run_id is not None else []
+        statuses: dict[str, int] = {}
+        for n in notes:
+            statuses[n["status"]] = statuses.get(n["status"], 0) + 1
+        # one call batch uses one setup, so the first trace that names one is the answer
+        model = next((n["trace"]["model"] for n in notes if n["trace"].get("model")), None)
+        version = next(
+            (n["trace"]["prompt_version"] for n in notes if n["trace"].get("prompt_version")), None
+        )
+        return {"statuses": dict(sorted(statuses.items())), "model": model, "prompt_version": version}
+
     def differing_flags(self, review_id: int) -> list[dict]:
         """Flags the reviewer marked absent in the blind pass; the only ones the reveal shows."""
         self._require_locked(review_id)
@@ -377,10 +449,16 @@ class Store:
             # the reveal only shows differing flags, so only those can be decided
             if flag_id not in {f["flag_id"] for f in self.differing_flags(review_id)}:
                 raise ValueError(f"Flag {flag_id} is not a differing flag of review {review_id}")
+            # what the reveal showed next to this flag, so analysis can split decisions by it
+            status = next(
+                (n["status"] for n in self.annotations_for_review(review_id) if n["flag_id"] == flag_id),
+                None,
+            )
+            note_shown = status if status in ("ok", "errored") else "none"
             self._conn.execute(
-                "INSERT INTO reveal_decisions (review_id, flag_id, decision, decided_at) "
-                "VALUES (?, ?, ?, ?)",
-                (review_id, flag_id, decision, self._stamp()),
+                "INSERT INTO reveal_decisions (review_id, flag_id, decision, decided_at, note_shown) "
+                "VALUES (?, ?, ?, ?, ?)",
+                (review_id, flag_id, decision, self._stamp(), note_shown),
             )
 
     def record_post_reveal_answer(self, review_id: int, code: str, present: bool) -> None:
@@ -719,9 +797,9 @@ class Store:
     def accountability_log(self) -> list[dict]:
         """One row per review for the log (protocol §9).
 
-        Run, version and timestamp fields are always there. The AI's flagged codes and the
-        reviewer's decisions on them are None until the review is locked, so the log can't be
-        a way round the blind pass.
+        Run, version and timestamp fields are always there. The AI's flagged codes, the
+        reviewer's decisions on them and the LLM summary are None until the review is locked,
+        so the log can't be a way round the blind pass.
         """
         rows = self._conn.execute(
             "SELECT r.review_id, r.packet_id, r.reviewer, r.opened_at, r.locked_at, "
@@ -734,11 +812,13 @@ class Store:
         for r in rows:
             row = dict(r)
             row.update(
-                ai_flagged_codes=None, accepted_codes=None, rejected_codes=None, final_codes=None
+                ai_flagged_codes=None, accepted_codes=None, rejected_codes=None, final_codes=None,
+                llm=None,
             )
             if r["locked_at"] is not None:
                 rid = r["review_id"]
                 row["ai_flagged_codes"] = sorted(self._ai_flagged_codes(r["run_id"]))
+                row["llm"] = self._llm_summary(r["run_id"])
                 codes = {f["flag_id"]: f["code"] for f in self.differing_flags(rid)}
                 decisions = self._latest_decisions(rid)
                 for key, wanted in (("accepted_codes", "confirm"), ("rejected_codes", "dismiss")):

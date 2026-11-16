@@ -22,14 +22,14 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
 - **Completeness, not substance.** Checks are present / absent / consistent across documents. Fairness of terms and best interests are never coded.
 - **Every check cites its source.** Each code maps to a rule, guideline, statute or packet instruction. No source, no code.
 - **Rules first, LLM for fuzzy checks only.** Each check is tagged with its method.
-- **Court-hosted model by design.** Packet content never goes to a public LLM API. The demo uses a local open-weight model as the stand-in (proposed; model choice is ADR 0010, pending).
+- **Court-hosted model by design.** Packet content never goes to a public LLM API. The demo uses a local open-weight model as the stand-in (Gemma on vLLM-Metal, ADR 0010).
 - **Platform-neutral taxonomy.** Codes are tied to rules, not to the screens of any e-filing product (e.g. Tyler's Odyssey File & Serve), case management system (e.g. Tyler's Odyssey) or INfile (the state's replacement e-filing system). See the PRD glossary.
 - **Log accountability.** Every reviewed packet records model version, codes flagged, reviewer decision and reviewer identity.
 
 ## Where we are (SDLC)
 - Phase 1 Requirements: PRD v0.2 drafted 2026-11-06, updated 2026-11-10. DEC-1–DEC-12 decided (DEC-9: Bernoulli sample of e-filed, self-represented, agreed packets pooled over months, sized on defective cells; DEC-10: Streamlit; DEC-12: MVP scope).
 - ADRs 0001–0003, 0005, 0006 (dashboard: Streamlit) and 0007 (review first, then reveal audit, with adjudication) accepted; 0004 superseded by 0007; 0011 (admin taxonomy editing during the pilot: wording continues, definitions/new codes recount; per-review comment box) accepted; 0008 (taxonomy schema: Pydantic models validate JSON, schema generated) accepted; 0009 (benchmark generator: co-dev owns it on `benchmark-gen`; Rishi writes rules; hash-only manifest; 260 packets) and 0012 (rule engine: one function per code, preconditions + precedence, add-only LLM, RULES_VERSION + commit SHA) and 0013 (dashboard: one SQLite store, loader-level blindness, demo login, one Streamlit app) proposed. Pending:
-  - 0010 local model choice (not yet written)
+  - 0010 (local model: Gemma on vLLM-Metal, D7 explain-only) accepted 2026-11-16
 - MVP scope (DEC-12, decided 2026-11-10; 2 developers, about 8 build days): taxonomy JSON (all codes); benchmark (≥30 per critical code, plus clean packets) and rules for D1, D2, D4, D5, D7 (caption only), D13 (D13 rules-only), LLM for D7 only; D11 out (TR 82: the CCA-approved ILH form must be accepted); structured JSON packets first, PDF rendering last; Streamlit dashboard (admin metrics, review-first screen, minimal blind adjudication view, accountability log); protocol write-up; Phase B designed, not run; filer checklist dropped.
 - Next, in order:
   1. ~~Taxonomy as a data file~~ done 2026-11-10: `taxonomy/reason-codes-v0.1.json` + generated schema, validated by `courtside.taxonomy` (ADR 0008). Comment templates not yet reviewed.

@@ -8,7 +8,8 @@ pending: left out of the counts and reported as `pending`.
 import math
 from typing import NamedTuple
 
-from courtside.store import Store
+from courtside.llm import AnnotationLabel
+from courtside.store import MissingRun, Store
 from courtside.taxonomy import Status, Taxonomy, Tier
 from courtside.taxonomy_edit import classify, classify_code, version_key
 
@@ -227,3 +228,52 @@ def comment_count(store: Store) -> dict:
     """Reviews flagged 'doesn't fit', out of all locked reviews."""
     reviews = store.review_comment_flags()
     return {"doesnt_fit": sum(reviews), "total_reviews": len(reviews)}
+
+
+def llm_label_acceptance(store: Store) -> dict:
+    """How often reviewers accepted a D7 flag, by the label the LLM gave it (ADR 0010).
+
+    Explain-only: this is not recall, not label accuracy, and not scored in Phase A. It looks at
+    D7 flags shown in a locked review's reveal (the reviewer marked D7 absent) that carry an ok
+    note. One unit is one review and one label, so several flags with the same label on one
+    packet don't inflate the interval. On its latest decisions a unit is `undecided` if any of
+    its flags has no decision yet; otherwise `accepted` if all its flags were confirmed,
+    `dismissed` if all were dismissed, and `mixed` if some of each. The rate is
+    accepted / (accepted + dismissed) with an exact interval; mixed and undecided units are
+    counts only. Errored and not_run notes are counted per shown flag.
+    """
+    # [accepted units, dismissed units, mixed units]
+    by_label = {l.value: [0, 0, 0] for l in AnnotationLabel}
+    undecided = errored = not_run = 0
+    for review in store.reviews():
+        if review["locked_at"] is None:
+            continue
+        rid = review["review_id"]
+        try:
+            notes = {n["flag_id"]: n for n in store.annotations_for_review(rid)}
+        except MissingRun:
+            continue
+        decisions = store.reveal_decisions(rid)
+        outcomes: dict[str, list[str | None]] = {}  # label -> each flag's decision, None if undecided
+        for flag in store.differing_flags(rid):
+            note = notes.get(flag["flag_id"])
+            if note is None:
+                continue
+            if note["status"] == "errored":
+                errored += 1
+            elif note["status"] == "not_run":
+                not_run += 1
+            elif note["label"] in by_label:  # a label this code doesn't know is skipped
+                outcomes.setdefault(note["label"], []).append(decisions.get(flag["flag_id"]))
+        for label, seen in outcomes.items():
+            if None in seen:
+                undecided += 1
+            else:
+                by_label[label][0 if set(seen) == {"confirm"} else 1 if set(seen) == {"dismiss"} else 2] += 1
+    out = {}
+    for label, (confirmed, dismissed, mixed) in by_label.items():
+        rate, ci = _prop(confirmed, confirmed + dismissed)
+        out[label] = {
+            "confirmed": confirmed, "dismissed": dismissed, "mixed": mixed, "rate": rate, "ci": ci,
+        }
+    return {"by_label": out, "undecided": undecided, "errored": errored, "not_run": not_run}

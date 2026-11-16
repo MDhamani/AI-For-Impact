@@ -52,6 +52,8 @@ def reveal(store, review: dict) -> None:
     st.success("Blind pass locked. Below are only the AI flags on codes you marked absent.")
     differing = store.differing_flags(rid)
     decisions = store.reveal_decisions(rid)
+    # LLM notes are read here, after the lock, and never in the blind pass (ADR 0010)
+    notes = {n["flag_id"]: n for n in store.annotations_for_review(rid)}
     if not differing:
         st.info("No differences from the AI. Nothing to accept or dismiss.")
     for flag in differing:
@@ -62,6 +64,12 @@ def reveal(store, review: dict) -> None:
             if where:
                 st.caption(where)
             st.write(flag["evidence"])
+            note = notes.get(fid)
+            if note and note["status"] == "ok":
+                # underscores out of the label, so markdown can't read them as emphasis
+                st.caption(f"AI note: {note['label'].replace('_', ' ')} — {note['reason']}")
+            elif note and note["status"] == "errored":
+                st.caption("AI note unavailable (errored).")
             now = decisions.get(fid)
             st.caption(
                 {"confirm": "Your decision: accepted.", "dismiss": "Your decision: dismissed."}.get(

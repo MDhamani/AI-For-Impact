@@ -779,3 +779,219 @@ def test_metrics_page_notes_pooled_numbers_span_versions(env):
     disagreement(env)
     at = page("metrics", "admin").run()
     assert "span all taxonomy versions" in page_text(at)
+
+
+# D7 LLM notes (ADR 0010): written at intake, shown only in the reveal
+
+
+NOTE = "One letter differs, so it looks like a typing slip."
+
+
+@pytest.fixture
+def llm_on(env, fake, monkeypatch):
+    monkeypatch.setenv("COURTSIDE_LLM_URL", fake.url)
+    monkeypatch.setenv("COURTSIDE_LLM_MODEL", "gemma-test")
+    return fake
+
+
+def chat_posts(fake):
+    return [r for r in fake.requests if r["path"] == "/v1/chat/completions"]
+
+
+def intake_samples(rate=1.0):
+    at = page("intake", "admin").run()
+    at.number_input[0].set_value(rate)
+    press(at, "Load demo samples")
+    assert not at.exception
+    return at
+
+
+def intake_typo(env):
+    """Store a sampled packet whose decree has a petitioner-name typo, annotated through the real client.
+
+    demo-07 only differs in the case number, which the LLM check doesn't explain (prompt v2).
+    """
+    import copy
+    from functools import partial
+
+    from courtside import llm
+    from courtside.packet import Packet
+
+    data = copy.deepcopy(json.loads((Path(__file__).parent / "fixtures" / "sample-clean.json").read_text()))
+    data["packet_id"] = "demo-typo"
+    for d in data["documents"]:
+        if d["type"] == "settlement_agreement_and_decree":
+            d["caption"]["petitioner"] = "Dana Exampel"
+    store = open_store(env)
+    store.intake(
+        Packet.model_validate(data), TAXONOMY, 1.0, random.Random(1),
+        annotate=partial(llm.annotate_d7, settings=llm.LLMSettings.from_env()),
+    )
+    store.close()
+
+
+def review_demo_07(env, user="Dana"):
+    """Start a review of demo-typo (a D7 name flag); the checklist stays all absent until locked."""
+    at = page("review", "reviewer", user).run()
+    at.selectbox[0].select("demo-typo")
+    checkbox(at, "start-confirm").check()
+    press(at, "Start blind review")
+    return at
+
+
+def lock(at, rid=1):
+    checkbox(at, f"confirm-{rid}").check()
+    press(at, "Lock blind pass")
+    assert not at.exception
+
+
+def test_intake_says_when_the_llm_is_not_configured(env, monkeypatch):
+    monkeypatch.delenv("COURTSIDE_LLM_URL", raising=False)
+    at = page("intake", "admin").run()
+    assert any("LLM: not configured" in i.value for i in at.info)
+    intake_samples()
+    store = open_store(env)
+    rows = store._conn.execute("SELECT status, label FROM annotations").fetchall()
+    store.close()
+    # demo-07 and demo-10 are the samples with a D7 flag
+    assert [(r["status"], r["label"]) for r in rows] == [("not_run", None)] * 2
+
+
+def test_intake_with_llm_annotates_sampled_d7_flags_only(env, llm_on):
+    at = page("intake", "admin").run()
+    assert not any("not configured" in i.value for i in at.info)
+    intake_samples(rate=0.0)
+    assert chat_posts(llm_on) == []  # nothing sampled, so nothing sent to the model
+    store = open_store(env)
+    assert store._conn.execute("SELECT COUNT(*) FROM annotations").fetchone()[0] == 0
+    store.close()
+
+
+def test_intake_sends_name_flags_and_not_the_case_number_flag(env, llm_on):
+    intake_samples()
+    # demo-07's flag is a case number (not sent); demo-10's is a petitioner-name typo (sent)
+    assert len(chat_posts(llm_on)) == 1
+    store = open_store(env)
+    rows = store._conn.execute(
+        "SELECT a.status, a.error, f.field FROM annotations a JOIN flags f USING (flag_id) "
+        "ORDER BY f.field"
+    ).fetchall()
+    store.close()
+    assert [(r["status"], r["field"]) for r in rows] == [
+        ("not_run", "caption.case_number"), ("ok", "caption.petitioner")]
+    assert rows[0]["error"].startswith("not sent: ")
+
+
+def test_intake_llm_requests_carry_only_the_flag_data(env, llm_on):
+    intake_typo(env)
+    (post,) = chat_posts(llm_on)
+    raw = json.dumps(post["body"]["messages"][1:])
+    assert "demo-typo" not in raw
+    assert json.loads(post["body"]["messages"][1]["content"]).keys() == {"field", "document", "evidence"}
+    store = open_store(env)
+    row = store._conn.execute("SELECT status, label, reason, trace_json FROM annotations").fetchone()
+    store.close()
+    assert (row["status"], row["label"], row["reason"]) == ("ok", "typo", NOTE)
+    trace = json.loads(row["trace_json"])
+    assert trace["model"] == "fake-gemma" and trace["requested_model"] == "gemma-test"
+
+
+def test_intake_warns_when_runtime_note_is_missing(env, llm_on, monkeypatch):
+    monkeypatch.delenv("COURTSIDE_RUNTIME_NOTE", raising=False)
+    at = page("intake", "admin").run()
+    assert any("COURTSIDE_RUNTIME_NOTE" in w.value for w in at.warning)
+    monkeypatch.setenv("COURTSIDE_RUNTIME_NOTE", "vLLM-Metal 0.1, gemma rev abc")
+    at = page("intake", "admin").run()
+    assert not any("COURTSIDE_RUNTIME_NOTE" in w.value for w in at.warning)
+
+
+def test_intake_rejects_a_remote_llm_url(env, monkeypatch):
+    monkeypatch.setenv("COURTSIDE_LLM_URL", "https://api.example.com")
+    at = page("intake", "admin").run()
+    assert not at.exception
+    assert at.error and "hard rule" in at.error[0].value
+
+
+def test_intake_bad_llm_settings_show_plain_error(env, monkeypatch):
+    monkeypatch.setenv("COURTSIDE_LLM_URL", "http://127.0.0.1:1")
+    monkeypatch.setenv("COURTSIDE_LLM_TIMEOUT", "soon")
+    at = page("intake", "admin").run()
+    assert not at.exception
+    assert at.error and "COURTSIDE_LLM_TIMEOUT" in at.error[0].value
+
+
+def test_blind_page_shows_no_ai_note(env, llm_on):
+    intake_typo(env)
+    at = review_demo_07(env)
+    text = page_text(at)
+    assert "Blind pass" in text
+    assert "AI note" not in text and NOTE not in text and "fake-gemma" not in text
+    flags, _ = run_prescan(load_packet(SAMPLES / "demo-07.json"), TAXONOMY)
+    assert flags[0].evidence not in text  # the packet itself may show; the flag text may not
+
+
+def test_reveal_shows_the_ai_note_next_to_the_d7_flag(env, llm_on):
+    intake_typo(env)
+    at = review_demo_07(env)
+    lock(at)
+    text = page_text(at)
+    assert f"AI note: typo — {NOTE}" in text
+    assert "Accept flag" in " ".join(labels(at))
+
+
+def test_reveal_humanizes_multiword_labels(env, fake, monkeypatch):
+    fake.chat = (200, {"model": "m", "choices": [{"message": {"content": json.dumps(
+        {"label": "middle_name_or_initial", "reason": "Initial only."})}}]})
+    monkeypatch.setenv("COURTSIDE_LLM_URL", fake.url)
+    intake_typo(env)
+    at = review_demo_07(env)
+    lock(at)
+    assert "AI note: middle name or initial — Initial only." in page_text(at)
+
+
+def test_reveal_says_when_the_note_errored(env, fake, monkeypatch):
+    fake.chat = (500, {"error": "boom"})
+    monkeypatch.setenv("COURTSIDE_LLM_URL", fake.url)
+    intake_typo(env)
+    at = review_demo_07(env)
+    lock(at)
+    text = page_text(at)
+    assert "AI note unavailable (errored)" in text
+    assert "Accept flag" in " ".join(labels(at))  # the rule's flag stands
+
+
+def test_reveal_shows_nothing_extra_when_not_run(env, monkeypatch):
+    monkeypatch.delenv("COURTSIDE_LLM_URL", raising=False)
+    intake_typo(env)
+    at = review_demo_07(env)
+    lock(at)
+    assert "AI note" not in page_text(at)
+    assert "Accept flag" in " ".join(labels(at))
+
+
+def test_metrics_page_shows_label_acceptance(env, llm_on):
+    intake_typo(env)
+    at = review_demo_07(env)
+    lock(at)
+    press(at, "Accept flag (this code applies)")
+    admin = page("metrics", "admin").run()
+    assert not admin.exception
+    text = page_text(admin)
+    assert "explain-only" in text and "not scored in Phase A" in text
+    table = next(
+        df.value for df in admin.dataframe if "accepted" in df.value.columns and "label" in df.value.columns
+    )
+    typo = table[table["label"] == "typo"].iloc[0]
+    assert (typo["accepted"], typo["dismissed"]) == (1, 0)
+    assert "1.00" in typo["acceptance (95% CI)"]
+
+
+def test_log_shows_llm_summary_after_lock_only(env, llm_on):
+    intake_typo(env)
+    at = review_demo_07(env)
+    admin = page("metrics", "admin").run()
+    assert "fake-gemma" not in page_text(admin) and "fake-gemma" not in admin.dataframe[0].value.to_string()
+    lock(at)
+    admin = page("metrics", "admin").run()
+    log = next(df.value for df in admin.dataframe if "reviewer" in df.value.columns)
+    assert "fake-gemma" in log["llm"].iloc[0] and "d7-explain-v2" in log["llm"].iloc[0]

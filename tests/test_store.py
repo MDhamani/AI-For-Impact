@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from courtside import llm
 from courtside import store as store_mod
 from courtside.packet import Packet
 from courtside.store import BlindPassNotLocked, MissingRun, Store, blind_codes_for
@@ -839,3 +840,237 @@ def test_create_schema_adds_sampling_columns_to_old_database(tmp_path):
     s.create_schema()  # still safe to repeat
     (row,) = s.list_packets()
     assert row["packet_id"] == "p-old" and row["sample_rate"] is None and row["sample_seed"] is None
+
+
+# D7 LLM annotations (ADR 0010): written with the run, read only after the lock
+
+
+def d7_packet(packet_id="p-d7") -> Packet:
+    # the decree's petitioner is a typo of the petition's, so the D7 rule fires
+    data = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    data["packet_id"] = packet_id
+    for d in data["documents"]:
+        if d["type"] == "settlement_agreement_and_decree":
+            d["caption"]["petitioner"] = "Dana Exampel"
+    return Packet.model_validate(data)
+
+
+def ok_annotator(flags):
+    """Stands in for annotate_d7: an ok result per D7 flag, with a small trace."""
+    return [
+        llm.AnnotationResult(
+            flag_index=i, code=f.code, document=f.document.value, field=f.field, status="ok",
+            annotation=llm.Annotation(label=llm.AnnotationLabel.TYPO, reason="ZZ-NOTE one letter off"),
+            trace={"model": "fake-gemma", "prompt_version": "d7-explain-v1"},
+        )
+        for i, f in enumerate(flags)
+        if f.code == "D7"
+    ]
+
+
+def test_annotations_table_created_and_added_to_old_database(tmp_path):
+    path = tmp_path / "old.db"
+    old = Store(path)
+    old.create_schema()
+    old._conn.execute("DROP TABLE annotations")  # a database from before annotations existed
+    old.close()
+    s = Store(path)
+    s.create_schema()
+    s.create_schema()
+    cols = {r["name"] for r in s._conn.execute("PRAGMA table_info(annotations)")}
+    assert {"annotation_id", "flag_id", "status", "label", "reason", "error", "trace_json",
+            "created_at"} <= cols
+
+
+def test_intake_stores_annotations_with_the_flags(store):
+    store.intake(d7_packet(), TAXONOMY, 1.0, random.Random(1), annotate=ok_annotator)
+    row = store._conn.execute(
+        "SELECT a.*, f.code FROM annotations a JOIN flags f USING (flag_id)"
+    ).fetchone()
+    assert row["code"] == "D7" and row["status"] == "ok" and row["label"] == "typo"
+    assert row["reason"] == "ZZ-NOTE one letter off" and row["error"] is None
+    assert json.loads(row["trace_json"])["model"] == "fake-gemma"
+    assert row["created_at"]
+    assert count(store, "annotations") == 1
+
+
+def test_intake_without_annotator_writes_no_annotations(store):
+    store.intake(d7_packet(), TAXONOMY, 1.0, random.Random(1))
+    assert count(store, "annotations") == 0 and count(store, "flags") == 1
+
+
+def test_unsampled_packets_are_not_annotated(store):
+    calls = []
+    store.intake(d7_packet(), TAXONOMY, 0.0, random.Random(1), annotate=lambda f: calls.append(f) or [])
+    assert calls == []
+    assert count(store, "annotations") == 0 and count(store, "flags") == 1
+
+
+def test_annotation_happens_after_the_coin_and_scan_and_before_any_write(store, monkeypatch):
+    order = []
+    real_scan = store_mod.run_prescan
+
+    def scan(packet, taxonomy):
+        order.append("scan")
+        return real_scan(packet, taxonomy)
+
+    def annotate(flags):
+        order.append(("annotate", count(store, "packets")))  # nothing written yet
+        return ok_annotator(flags)
+
+    class Rng(random.Random):
+        def random(self):
+            order.append("coin")
+            return 0.0
+
+    monkeypatch.setattr(store_mod, "run_prescan", scan)
+    store.intake(d7_packet(), TAXONOMY, 1.0, Rng(), annotate=annotate)
+    assert order == ["coin", "scan", ("annotate", 0)]
+
+
+def test_annotator_gets_the_flags_in_stored_order(store):
+    seen = []
+    store.intake(d7_packet(), TAXONOMY, 1.0, random.Random(1), annotate=lambda f: seen.extend(f) or [])
+    assert [f.code for f in seen] == ["D7"]
+
+
+def test_bad_annotation_rolls_back_the_whole_intake(store):
+    def bad(flags):
+        (good,) = ok_annotator(flags)
+        return [good.model_copy(update={"flag_index": 5})]  # no such flag
+
+    with pytest.raises(ValueError):
+        store.intake(d7_packet(), TAXONOMY, 1.0, random.Random(1), annotate=bad)
+    for table in ("packets", "runs", "flags", "annotations"):
+        assert count(store, table) == 0
+
+
+def test_annotator_failure_writes_nothing(store):
+    def boom(flags):
+        raise RuntimeError("annotator broke")
+
+    with pytest.raises(RuntimeError):
+        store.intake(d7_packet(), TAXONOMY, 1.0, random.Random(1), annotate=boom)
+    assert count(store, "packets") == 0
+
+
+def d7_review(store, annotate=ok_annotator, reviewer="rev1") -> int:
+    packet = d7_packet()
+    store.intake(packet, TAXONOMY, 1.0, random.Random(1), annotate=annotate)
+    return store.open_review(packet.packet_id, reviewer, TAXONOMY)
+
+
+def test_annotations_withheld_until_lock(store):
+    rid = d7_review(store)
+    with pytest.raises(BlindPassNotLocked):
+        store.annotations_for_review(rid)
+    store.lock_blind_pass(rid, all_answers(), False, "")
+    (note,) = store.annotations_for_review(rid)
+    flag = store.flags_for_review(rid)[0]
+    assert note["flag_id"] == flag["flag_id"]
+    assert (note["status"], note["label"], note["reason"]) == ("ok", "typo", "ZZ-NOTE one letter off")
+    assert note["trace"]["model"] == "fake-gemma"
+
+
+def test_no_unlocked_read_carries_annotation_text(store):
+    rid = d7_review(store)
+    for text in (
+        flag_bearing(store.reviews()),
+        flag_bearing(store.review(rid)),
+        flag_bearing(store.list_packets()),
+        flag_bearing(store.reviewable_packets("rev2")),
+        flag_bearing(store.accountability_log()),
+        flag_bearing(store.cells()),
+    ):
+        assert "ZZ-NOTE" not in text and "fake-gemma" not in text and "typo" not in text
+    for read in (store.annotations_for_review, store.differing_flags, store.reveal_decisions):
+        with pytest.raises(BlindPassNotLocked):
+            read(rid)
+
+
+def test_annotations_for_review_unknown_review_and_missing_run(store):
+    with pytest.raises(ValueError):
+        store.annotations_for_review(999)
+    rid = d7_review(store)
+    store.lock_blind_pass(rid, all_answers(), False, "")
+    store._conn.execute("UPDATE reviews SET run_id = NULL")
+    with pytest.raises(MissingRun):
+        store.annotations_for_review(rid)
+
+
+def test_accountability_log_llm_summary_only_after_lock(store):
+    rid = d7_review(store)
+    (row,) = store.accountability_log()
+    assert row["llm"] is None
+    store.lock_blind_pass(rid, all_answers(), False, "")
+    (row,) = store.accountability_log()
+    assert row["llm"] == {"statuses": {"ok": 1}, "model": "fake-gemma", "prompt_version": "d7-explain-v1"}
+
+
+def test_accountability_log_llm_summary_without_annotations(store):
+    seeded_review(store, "p1", flagged=["D2"])
+    (row,) = store.accountability_log()
+    assert row["llm"] == {"statuses": {}, "model": None, "prompt_version": None}
+
+
+def test_accountability_log_llm_summary_counts_not_run_and_errored(store):
+    def mixed(flags):
+        (ok,) = ok_annotator(flags)
+        base = ok.model_dump()
+        return [
+            ok.model_copy(update={"status": "errored", "annotation": None, "error": "Timeout",
+                                  "trace": {"model": None, "prompt_version": "d7-explain-v1"}}),
+            llm.AnnotationResult(**{**base, "status": "not_run", "annotation": None, "trace": {}}),
+        ]
+
+    rid = d7_review(store, annotate=mixed)
+    store.lock_blind_pass(rid, all_answers(), False, "")
+    (row,) = store.accountability_log()
+    assert row["llm"]["statuses"] == {"errored": 1, "not_run": 1}
+    assert row["llm"]["prompt_version"] == "d7-explain-v1"
+
+
+# the reveal decision records what the reviewer saw (ADR 0010 analysis: note shown or not)
+
+
+def decided_note(store, annotate) -> str:
+    rid = d7_review(store, annotate=annotate)
+    store.lock_blind_pass(rid, all_answers(), False, "")
+    fid = store.flags_for_review(rid)[0]["flag_id"]
+    store.record_reveal_decision(rid, fid, "confirm")
+    return store._conn.execute("SELECT note_shown FROM reveal_decisions").fetchone()[0]
+
+
+def test_reveal_decision_records_that_an_ok_note_was_shown(store):
+    assert decided_note(store, ok_annotator) == "ok"
+
+
+def test_reveal_decision_records_errored_note(store):
+    def errored(flags):
+        (ok,) = ok_annotator(flags)
+        return [ok.model_copy(update={"status": "errored", "annotation": None, "error": "x"})]
+
+    assert decided_note(store, errored) == "errored"
+
+
+@pytest.mark.parametrize("annotate", [None, lambda flags: [
+    llm.AnnotationResult(flag_index=0, code="D7", document=None, field=None, status="not_run")]])
+def test_reveal_decision_records_none_when_no_note_was_shown(store, annotate):
+    assert decided_note(store, annotate) == "none"
+
+
+def test_create_schema_adds_note_shown_to_old_database(tmp_path):
+    path = tmp_path / "old.db"
+    old = Store(path)
+    old.create_schema()
+    old._conn.execute("DROP TABLE reveal_decisions")
+    old._conn.execute(
+        "CREATE TABLE reveal_decisions (decision_id INTEGER PRIMARY KEY, review_id INTEGER NOT NULL, "
+        "flag_id INTEGER NOT NULL, decision TEXT NOT NULL, decided_at TEXT NOT NULL)"
+    )
+    old.close()
+    s = Store(path)
+    s.create_schema()
+    cols = {r["name"] for r in s._conn.execute("PRAGMA table_info(reveal_decisions)")}
+    assert "note_shown" in cols
+    s.create_schema()

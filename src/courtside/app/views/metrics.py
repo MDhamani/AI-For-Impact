@@ -76,6 +76,26 @@ with common.open_store() as store:
                 )
             else:
                 st.write("No changes toward the AI yet.")
+            llm_stats = metrics.llm_label_acceptance(store)
+            st.subheader("AI note labels (D7)")
+            st.dataframe(
+                [
+                    {"label": label,
+                     "accepted": v["confirmed"], "dismissed": v["dismissed"], "mixed": v["mixed"],
+                     "acceptance (95% CI)": common.fmt_prop(v["rate"], v["ci"])}
+                    for label, v in llm_stats["by_label"].items()
+                ],
+                width="stretch",
+            )
+            st.caption(
+                "The AI note is explain-only and not scored in Phase A (ADR 0010). Acceptance is the "
+                "share of reviews, per label, where the reviewer accepted every D7 flag with that label "
+                "(one count per review and label; reviews with both accepted and dismissed flags are "
+                "'mixed' and left out of the rate). Acceptance is not label accuracy: the note is shown before the "
+                "decision and may sway it; only flags the reviewer marked absent are counted. "
+                f"{llm_stats['undecided']} shown and undecided; {llm_stats['errored']} errored; "
+                f"{llm_stats['not_run']} not run."
+            )
             cc = metrics.comment_count(store)
             st.subheader("Comment box")
             st.write(f"{cc['doesnt_fit']} of {cc['total_reviews']} locked review(s) say a defect doesn't fit a code.")
@@ -99,6 +119,7 @@ with common.open_store() as store:
     with log:
         rows = store.accountability_log()
         if rows:
-            st.dataframe(rows, width="stretch")
+            # the LLM summary is a dict; show it as one line so the table stays flat
+            st.dataframe([{**r, "llm": common.fmt_llm(r["llm"])} for r in rows], width="stretch")
         else:
             st.info("No reviews yet.")

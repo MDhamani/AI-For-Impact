@@ -211,6 +211,20 @@ def test_run_benchmark_scores_hand_made_set(tmp_path):
     assert len(res["packets_sha256"]) == 64 and len(res["labels_sha256"]) == 64
 
 
+def test_phase_a_records_that_the_llm_is_not_scored_and_never_called(tmp_path, monkeypatch):
+    from courtside import llm
+
+    def boom(*args, **kwargs):
+        raise AssertionError("eval must not call the LLM")
+
+    monkeypatch.setattr(llm, "annotate_d7", boom)
+    root = build_bench(tmp_path, standard_entries(), PER_CODE)
+    res = ev.run_benchmark(root, load_taxonomy(), registry=REGISTRY)
+    assert res["llm"] == "not scored (explain-only, ADR 0010)"
+    path = ev.write_results(res, tmp_path / "out")
+    assert json.loads(path.read_text(encoding="utf-8"))["llm"] == res["llm"]
+
+
 def test_run_benchmark_uses_default_rules(tmp_path):
     root = build_bench(tmp_path, standard_entries(), PER_CODE)
     res = ev.run_benchmark(root, load_taxonomy())

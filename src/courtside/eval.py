@@ -223,6 +223,8 @@ def run_benchmark(
         "benchmark_version": manifest.benchmark_version,
         "packets_sha256": manifest.packets_sha256,
         "labels_sha256": manifest.labels_sha256,
+        # the D7 LLM only explains rule flags, so it has no recall to score here (ADR 0010)
+        "llm": "not scored (explain-only, ADR 0010)",
         "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         **scored,
     }

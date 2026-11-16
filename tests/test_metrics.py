@@ -424,3 +424,145 @@ def test_recount_since_major_restarts_every_metric():
     r = metrics.recount_since([TAXONOMY, V020, v030])
     assert set(r.codes.values()) == {"0.3.0"}
     assert r.miss_rate == "0.3.0"
+
+
+# LLM label acceptance (ADR 0010): explain-only, so reviewers' accept/dismiss is the signal
+
+
+def add_note(store, rid, status, label=None, code="D7"):
+    """Attach a hand-made annotation to the review's flag of this code."""
+    fid = store._conn.execute(
+        "SELECT f.flag_id FROM flags f JOIN reviews r USING (run_id) "
+        "WHERE r.review_id = ? AND f.code = ?",
+        (rid, code),
+    ).fetchone()[0]
+    store._conn.execute(
+        "INSERT INTO annotations (flag_id, status, label, reason, error, trace_json, created_at) "
+        "VALUES (?, ?, ?, 'why', NULL, '{}', 't')",
+        (fid, status, label),
+    )
+    return fid
+
+
+def test_llm_label_acceptance_counts_per_label(store):
+    def reviewed(pid, status, label, decision=None, present=()):
+        rid = add_packet(store, pid, ["D7"], present)
+        add_note(store, rid, status, label)
+        if decision:
+            store.record_reveal_decision(rid, flag_id(store, rid, "D7"), decision)
+        return rid
+
+    reviewed("p1", "ok", "typo", "confirm")
+    reviewed("p2", "ok", "typo", "dismiss")
+    reviewed("p3", "ok", "typo", "confirm")
+    reviewed("p4", "ok", "likely_different_person", "dismiss")
+    reviewed("p5", "ok", "typo")  # shown but not decided yet
+    reviewed("p6", "errored", None, "confirm")
+    reviewed("p7", "not_run", None, "dismiss")
+    # the reviewer already marked D7 present, so the flag was never shown in the reveal
+    rid = add_packet(store, "p8", ["D7"], {"D7"})
+    add_note(store, rid, "ok", "typo")
+
+    got = metrics.llm_label_acceptance(store)
+    typo = got["by_label"]["typo"]
+    assert (typo["confirmed"], typo["dismissed"]) == (2, 1)
+    assert typo["rate"] == pytest.approx(2 / 3)
+    assert typo["ci"] == metrics.clopper_pearson(2, 3)
+    ldp = got["by_label"]["likely_different_person"]
+    assert (ldp["confirmed"], ldp["dismissed"], ldp["rate"]) == (0, 1, 0.0)
+    for empty in ("middle_name_or_initial", "unclear"):
+        assert got["by_label"][empty] == {"confirmed": 0, "dismissed": 0, "mixed": 0, "rate": None, "ci": None}
+    assert list(got["by_label"]) == [
+        "typo", "middle_name_or_initial", "likely_different_person", "unclear",
+    ]
+    assert (got["undecided"], got["errored"], got["not_run"]) == (1, 1, 1)
+
+
+def test_llm_label_acceptance_empty_and_unlocked_only(store):
+    empty = {"confirmed": 0, "dismissed": 0, "mixed": 0, "rate": None, "ci": None}
+    got = metrics.llm_label_acceptance(store)
+    assert all(v == empty for v in got["by_label"].values())
+    assert (got["undecided"], got["errored"], got["not_run"]) == (0, 0, 0)
+    # an open review is invisible: nothing may be read before the lock
+    store._conn.execute(
+        "INSERT INTO packets (packet_id, packet_json, sampled, received_at) VALUES ('px', '{}', 1, 't')"
+    )
+    run_id = store._conn.execute(
+        "INSERT INTO runs (packet_id, rules_version, commit_sha, taxonomy_version, created_at) "
+        "VALUES ('px', 'r', 'c', ?, 't')", (TAXONOMY.taxonomy_version,)
+    ).lastrowid
+    store._conn.execute(
+        "INSERT INTO flags (run_id, code, evidence, rules_version) VALUES (?, 'D7', 'e', 'r')", (run_id,)
+    )
+    rid = store.open_review("px", "rev1", TAXONOMY)
+    add_note(store, rid, "ok", "typo")
+    assert metrics.llm_label_acceptance(store)["by_label"]["typo"] == empty
+
+
+def notes_on_all_d7(store, rid, labels):
+    """One ok note per D7 flag of the review, with these labels in flag order."""
+    fids = [r[0] for r in store._conn.execute(
+        "SELECT f.flag_id FROM flags f JOIN reviews r USING (run_id) "
+        "WHERE r.review_id = ? AND f.code = 'D7' ORDER BY f.flag_id", (rid,))]
+    for fid, label in zip(fids, labels):
+        store._conn.execute(
+            "INSERT INTO annotations (flag_id, status, label, reason, error, trace_json, created_at) "
+            "VALUES (?, 'ok', ?, 'why', NULL, '{}', 't')", (fid, label)
+        )
+    return fids
+
+
+def test_acceptance_counts_one_unit_per_review_and_label(store):
+    # three typo flags on one packet must not count as three observations
+    rid = add_packet(store, "p1", ["D7", "D7", "D7"], set())
+    fids = notes_on_all_d7(store, rid, ["typo", "typo", "typo"])
+    for fid in fids:
+        store.record_reveal_decision(rid, fid, "confirm")
+    # a second review where every typo flag is dismissed
+    rid2 = add_packet(store, "p2", ["D7", "D7"], set())
+    for fid in notes_on_all_d7(store, rid2, ["typo", "typo"]):
+        store.record_reveal_decision(rid2, fid, "dismiss")
+    typo = metrics.llm_label_acceptance(store)["by_label"]["typo"]
+    assert (typo["confirmed"], typo["dismissed"], typo["mixed"]) == (1, 1, 0)
+    assert typo["rate"] == 0.5 and typo["ci"] == metrics.clopper_pearson(1, 2)
+
+
+def test_acceptance_mixed_unit_is_counted_apart_and_out_of_the_rate(store):
+    # unit categories: all confirmed = accepted, all dismissed = dismissed, some each = mixed
+    rid = add_packet(store, "p1", ["D7", "D7"], set())
+    f1, f2 = notes_on_all_d7(store, rid, ["typo", "typo"])
+    store.record_reveal_decision(rid, f1, "confirm")
+    store.record_reveal_decision(rid, f2, "dismiss")
+    rid2 = add_packet(store, "p2", ["D7"], set())
+    (g,) = notes_on_all_d7(store, rid2, ["typo"])
+    store.record_reveal_decision(rid2, g, "confirm")
+    got = metrics.llm_label_acceptance(store)
+    typo = got["by_label"]["typo"]
+    assert (typo["confirmed"], typo["dismissed"], typo["mixed"]) == (1, 0, 1)
+    assert typo["rate"] == 1.0 and typo["ci"] == metrics.clopper_pearson(1, 1)
+    assert got["undecided"] == 0
+
+
+def test_acceptance_mixed_only_has_no_rate(store):
+    rid = add_packet(store, "p1", ["D7", "D7"], set())
+    f1, f2 = notes_on_all_d7(store, rid, ["typo", "typo"])
+    store.record_reveal_decision(rid, f1, "confirm")
+    store.record_reveal_decision(rid, f2, "dismiss")
+    typo = metrics.llm_label_acceptance(store)["by_label"]["typo"]
+    assert typo["mixed"] == 1 and typo["rate"] is None and typo["ci"] is None
+
+
+def test_acceptance_unit_with_an_undecided_flag_is_undecided(store):
+    rid = add_packet(store, "p1", ["D7", "D7"], set())
+    fids = notes_on_all_d7(store, rid, ["typo", "typo"])
+    store.record_reveal_decision(rid, fids[0], "confirm")
+    got = metrics.llm_label_acceptance(store)
+    assert got["by_label"]["typo"]["confirmed"] == 0 and got["undecided"] == 1
+
+
+def test_acceptance_skips_unknown_labels(store):
+    rid = add_packet(store, "p1", ["D7"], set())
+    (fid,) = notes_on_all_d7(store, rid, ["brand_new_label"])
+    store.record_reveal_decision(rid, fid, "confirm")
+    got = metrics.llm_label_acceptance(store)
+    assert all(v["confirmed"] == 0 for v in got["by_label"].values())

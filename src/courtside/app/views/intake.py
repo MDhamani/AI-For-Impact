@@ -1,10 +1,12 @@
 """Intake page (admin): load packets, sample at receipt, run the pre-scan, store it all."""
 
+import functools
 import random
 import secrets
 
 import streamlit as st
 
+from courtside import llm
 from courtside.app import common
 
 common.require_role("admin")
@@ -15,6 +17,25 @@ st.caption(
 )
 
 tax = common.taxonomy()
+# the D7 LLM note (ADR 0010); with no URL set the annotator records "not run" and the rules carry on
+try:
+    llm_settings = llm.LLMSettings.from_env()
+except ValueError as exc:
+    st.error(f"{exc}. The LLM check is off until this is fixed.")
+    llm_settings = None
+if llm_settings is None:
+    st.info("LLM: not configured (set COURTSIDE_LLM_URL). D7 flags will have no AI note.")
+else:
+    st.caption(
+        f"LLM: {llm_settings.model or 'server default model'} at {llm_settings.url}. "
+        "Sampled packets only; it explains D7 flags and never changes them."
+    )
+    if not llm_settings.runtime_note:
+        st.warning(
+            "COURTSIDE_RUNTIME_NOTE is not set. Record the vLLM-Metal version and model revision "
+            "there, so each AI note can be traced."
+        )
+annotate = functools.partial(llm.annotate_d7, settings=llm_settings)
 rate = st.number_input("Sampling rate", min_value=0.0, max_value=1.0, value=0.5, step=0.05)
 with st.expander("Advanced (reproducible demo)"):
     st.caption("By default each batch draws its own random seed. Fix one only to repeat a demo.")
@@ -43,7 +64,9 @@ if candidates:
             elif packet.packet_id in known:
                 st.warning(f"{packet.packet_id} is already stored, so {name} was skipped.")
             else:
-                ok, sampled = common.attempt(store.intake, packet, tax, float(rate), rng, seed)
+                ok, sampled = common.attempt(
+                    store.intake, packet, tax, float(rate), rng, seed, annotate=annotate
+                )
                 if ok:
                     known.add(packet.packet_id)
                     st.success(
