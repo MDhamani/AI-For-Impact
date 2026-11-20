@@ -17,8 +17,9 @@ version = tax.taxonomy_version
 # editable statuses; any other status (advisory, retired) is shown but not changed here
 EDITABLE_STATUSES = [Status.ACTIVE.value, Status.PROVISIONAL.value]
 
-st.title("Taxonomy")
-st.caption(
+common.page_header(
+    "taxonomy",
+    "Taxonomy",
     f"Active version {version}. Wording edits (title, comment, links) continue the study. "
     "Definition edits and new codes restart the affected counts. Removing or re-tiering a "
     "code is a developer job."
@@ -114,7 +115,7 @@ with common.open_store() as store:
     else:
         st.error("This edit is a major change. Ask a developer.")
     reason = st.text_input("Reason for the change (required)", key="edit-reason")
-    if st.button("Save changes"):
+    if st.button("Save changes", type="primary", icon=":material/save:"):
         try:
             new_version = taxonomy_edit.apply_edit(
                 tax, draft, user["name"], reason, common.taxonomy_dir(), store
@@ -185,7 +186,7 @@ with common.open_store() as store:
             width="stretch",
         )
     else:
-        st.info("No edits yet.")
+        st.info("No edits yet.", icon=common.EMPTY_ICON)
 
     st.subheader("Reviews that say a defect doesn't fit a code")
     cc = metrics.comment_count(store)

@@ -52,6 +52,36 @@ def open_store() -> Iterator[Store]:
         store.close()
 
 
+# branding: colors live in .streamlit/config.toml, these are the bits config can't do
+
+ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+PAGE_ICONS = {
+    "review": ":material/rate_review:",
+    "adjudication": ":material/gavel:",
+    "intake": ":material/inbox:",
+    "metrics": ":material/monitoring:",
+    "taxonomy": ":material/category:",
+    "guide": ":material/menu_book:",
+    "login": ":material/person:",
+}
+ROLE_LABELS = {"reviewer": "Reviewer", "adjudicator": "Adjudicator", "admin": "Admin"}
+# the one playful touch on empty states; the wording stays plain
+EMPTY_ICON = ":material/sports_basketball:"
+
+
+def themed_asset(stem: str) -> str:
+    """Path to the light or dark variant of an SVG in assets/, matching the active theme."""
+    mode = "dark" if st.context.theme.type == "dark" else "light"
+    return str(ASSETS_DIR / f"{stem}-{mode}.svg")
+
+
+def page_header(name: str, title: str, caption: str | None = None) -> None:
+    """Same title + one-line purpose on every page, so the app reads as one product."""
+    st.title(title, icon=PAGE_ICONS[name])
+    if caption:
+        st.caption(caption)
+
+
 # login (demo only: identity is self-declared, ADR 0013)
 
 

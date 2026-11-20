@@ -19,15 +19,40 @@ ROLE_PAGES = {
 
 
 def view(name: str, title: str, default: bool = False) -> st.Page:
-    return st.Page(f"views/{name}.py", title=title, url_path=name, default=default)
+    return st.Page(
+        f"views/{name}.py", title=title, icon=common.PAGE_ICONS[name], url_path=name, default=default
+    )
 
 
-st.set_page_config(page_title="Courtside Assist", layout="wide")
+st.set_page_config(
+    page_title="Courtside Assist", page_icon=str(common.ASSETS_DIR / "icon-light.svg"), layout="wide"
+)
+# the sidebar is navy in both modes, so its wordmark is always white; the corner icon (shown
+# when the sidebar is collapsed) follows the theme, and gives users a landmark to click back to
+st.logo(
+    str(common.ASSETS_DIR / "logo-sidebar.svg"),
+    icon_image=common.themed_asset("icon"),
+    size="large",
+)
 user = common.current_user()
 if user:
     names = ROLE_PAGES[user["role"]]
     pages = [view(n, n.title(), default=(i == 0)) for i, n in enumerate(names)]
+    pages.append(view("guide", "Guide"))
     pages.append(view("login", "Account"))
 else:
     pages = [view("login", "Login", default=True)]
-st.navigation(pages).run()
+nav = st.navigation(pages)
+# right after login, land on the role's working page instead of staying on Account
+if st.session_state.pop("just_logged_in", False):
+    st.switch_page(pages[0])
+
+with st.sidebar:
+    if user:
+        st.markdown(f":material/account_circle: **{user['name']}**")
+        st.badge(common.ROLE_LABELS[user["role"]], color="primary")
+    # always say what data this is; a production tool states its environment
+    st.badge("Demo · synthetic data only", icon=":material/science:", color="blue")
+    # Streamlit only shows the collapse button on hover, so say where it is
+    st.caption(":material/keyboard_double_arrow_left: Hide this menu with « at its top right.")
+nav.run()

@@ -10,8 +10,9 @@ from courtside import llm
 from courtside.app import common
 
 common.require_role("admin")
-st.title("Intake")
-st.caption(
+common.page_header(
+    "intake",
+    "Intake",
     "Each packet is sampled for audit at receipt, at the rate below, before the pre-scan runs. "
     "Synthetic packets only."
 )
@@ -42,8 +43,11 @@ with st.expander("Advanced (reproducible demo)"):
     use_fixed = st.checkbox("Use a fixed seed", key="fixed-seed")
     fixed_seed = st.number_input("Seed", min_value=0, value=1, step=1)
 uploads = st.file_uploader("Packet JSON files", type="json", accept_multiple_files=True)
-load_demo = st.button("Load demo samples")
-run_upload = st.button("Load uploaded files", disabled=not uploads)
+with st.container(horizontal=True):
+    run_upload = st.button(
+        "Load uploaded files", type="primary", icon=":material/upload_file:", disabled=not uploads
+    )
+    load_demo = st.button("Load demo samples", icon=":material/folder_open:")
 
 candidates: list[tuple[str, bytes]] = []
 if load_demo:
@@ -55,6 +59,8 @@ if candidates:
     # one seed per batch, drawn here and stored with every packet it sampled
     seed = int(fixed_seed) if use_fixed else secrets.randbits(32)
     rng = random.Random(seed)
+    # one summary per batch instead of a box per packet; errors still get their own line
+    picked, passed, skipped = [], [], []
     with common.open_store() as store:
         known = {p["packet_id"] for p in store.list_packets()}
         for name, raw in candidates:
@@ -62,17 +68,23 @@ if candidates:
             if error:
                 st.error(error)
             elif packet.packet_id in known:
-                st.warning(f"{packet.packet_id} is already stored, so {name} was skipped.")
+                skipped.append(packet.packet_id)
             else:
                 ok, sampled = common.attempt(
                     store.intake, packet, tax, float(rate), rng, seed, annotate=annotate
                 )
                 if ok:
                     known.add(packet.packet_id)
-                    st.success(
-                        f"{packet.packet_id}: {'sampled for audit' if sampled else 'not sampled'} "
-                        f"(rate {rate:.2f}, seed {seed})."
-                    )
+                    (picked if sampled else passed).append(packet.packet_id)
+    if skipped:
+        st.warning(f"Already stored, so skipped: {', '.join(skipped)}.")
+    if picked or passed:
+        st.success(
+            f"Loaded {len(picked) + len(passed)} packets (rate {rate:.2f}, seed {seed}). "
+            f"Sampled for audit: {', '.join(picked) or 'none'}. "
+            f"Not sampled: {', '.join(passed) or 'none'}.",
+            icon=":material/check_circle:",
+        )
 
 with common.open_store() as store:
     stored = store.list_packets()
@@ -89,4 +101,4 @@ if stored:
         width="stretch",
     )
 else:
-    st.info("No packets yet.")
+    st.info("No packets yet.", icon=common.EMPTY_ICON)

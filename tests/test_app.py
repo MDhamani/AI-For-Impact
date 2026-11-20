@@ -97,6 +97,7 @@ def test_login_and_logout(env):
     at.selectbox[0].select("adjudicator")
     press(at, "Log in")
     assert at.session_state["user"] == {"name": "Dana Lee", "role": "adjudicator"}
+    assert at.session_state["just_logged_in"]
     press(at, "Log out")
     assert "user" not in at.session_state
 
@@ -133,6 +134,48 @@ def test_role_pages_map_matches_views(env):
         assert (APP / "views" / f"{name}.py").exists()
 
 
+# guide
+
+
+@pytest.mark.parametrize("role", common.ROLES)
+def test_guide_opens_on_your_own_role(env, role):
+    at = page("guide", role).run()
+    assert not at.exception and not at.error
+    assert at.session_state["guide-role"] == role
+
+
+def test_guide_needs_login(env):
+    at = page("guide").run()
+    assert not at.exception and at.error
+
+
+# labels the guide quotes; each must still exist in a page, or the guide is lying
+GUIDE_QUOTES = [
+    "Sampled packets to review", "I understand this review must be completed and locked",
+    "Start blind review", "A defect here doesn't fit any code", "Comment (optional)",
+    "I understand the lock is permanent", "Lock blind pass", "Accept flag (this code applies)",
+    "Dismiss flag (this code doesn't apply)", "Change one of your own answers (optional)",
+    "Save answer change", "Finalize review", "Review another packet", "Finished reviews",
+    "Which answer is right?", "Record my choice", "Answer A", "Sampling rate",
+    "Advanced (reproducible demo)", "Use a fixed seed", "Packet JSON files", "Load uploaded files",
+    "Load demo samples", "Stored packets", "Phase B (reviews)", "Phase A (benchmark)",
+    "Accountability log", "Pending adjudications", "Recall by code", "Precision by code",
+    "Reason for the change (required)", "Save changes", "Add a code", "Add code", "Edit log",
+    "Reviews that say a defect doesn't fit a code",
+]
+
+
+def test_guide_quotes_match_the_pages():
+    # the guide wraps long lines, so compare with whitespace collapsed
+    guide = " ".join((APP / "views" / "guide.py").read_text(encoding="utf-8").split())
+    pages = "".join(
+        p.read_text(encoding="utf-8") for p in (APP / "views").glob("*.py") if p.name != "guide.py"
+    )
+    for quote in GUIDE_QUOTES:
+        assert quote in guide, f"guide no longer mentions {quote!r}"
+        assert quote in pages, f"no page shows {quote!r}; update the guide"
+
+
 # intake
 
 
@@ -141,7 +184,9 @@ def test_intake_loads_demo_samples(env):
     at.number_input[0].set_value(1.0)
     press(at, "Load demo samples")
     assert not at.exception
-    assert len(at.success) == len(list(SAMPLES.glob("*.json")))
+    # one summary for the batch, not a box per packet
+    assert len(at.success) == 1
+    assert f"Loaded {len(list(SAMPLES.glob('*.json')))} packets" in at.success[0].value
     store = open_store(env)
     assert {p["sampled"] for p in store.list_packets()} == {True}
     store.close()
@@ -403,6 +448,36 @@ def test_full_review_walkthrough_accept_and_finalize(env):
     assert store.final_codes(1) == [{"code": "D2", "source": "ai_accepted"}]
     assert store.comment(1)["text"] == "hard to tell"
     store.close()
+
+
+def test_final_codes_never_shown_to_another_reviewer(env):
+    # bug from the class demo: Ben logged in after Alice and saw her final codes
+    at = start_review(env, user="Alice")
+    checkbox(at, "confirm-1").check()
+    press(at, "Lock blind pass")
+    press(at, "Accept flag (this code applies)")
+    press(at, "Finalize review")
+    assert "Review finalized" in at.success[0].value
+    # same browser session, different reviewer, stale page state left behind
+    at.session_state["user"] = {"name": "Ben", "role": "reviewer"}
+    at.run()
+    assert not at.exception
+    assert not at.success and "Review another packet" not in labels(at)
+    assert "No Verified Waiver" not in page_text(at)
+
+
+def test_login_and_logout_clear_page_state(env):
+    at = AppTest.from_file(str(APP / "views" / "login.py"), default_timeout=TIMEOUT)
+    at.session_state["user"] = {"name": "Alice", "role": "reviewer"}
+    at.session_state["just_finalized"] = 1
+    at.run()
+    press(at, "Log out")
+    assert "just_finalized" not in at.session_state
+    at.session_state["just_finalized"] = 1
+    at.text_input[0].set_value("Ben")
+    press(at, "Log in")
+    assert "just_finalized" not in at.session_state
+    assert at.session_state["user"] == {"name": "Ben", "role": "reviewer"}
 
 
 def test_reject_flag_and_post_reveal_change(env):

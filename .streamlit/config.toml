@@ -1,0 +1,49 @@
+# Courtside Assist theme: Indiana blue and gold, accessibility first.
+# Every text/background pair below clears WCAG AA (4.5:1). Gold text fails on white (1.7:1),
+# so in light mode gold only shows up on the navy sidebar (7.5:1).
+# Read from the folder you run `streamlit run` in, so run the app from the repo root.
+
+[theme]
+baseFontSize = 18  # default is 16; reviewers read dense packets for long stretches
+baseRadius = "medium"
+# no web fonts on purpose: a court-hosted tool shouldn't call Google Fonts, and the demo must run offline
+
+# light and dark both defined, so users keep the appearance toggle in Settings
+[theme.light]
+primaryColor = "#0A2F6B"  # navy; white button text 12.9:1
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F2E8"  # warm off-white, a hint of gold
+textColor = "#14213D"
+linkColor = "#0A2F6B"
+borderColor = "#C9C3B1"
+
+[theme.light.sidebar]
+backgroundColor = "#0A2F6B"
+secondaryBackgroundColor = "#163F80"
+textColor = "#FFFFFF"
+linkColor = "#FDBB30"
+primaryColor = "#FDBB30"
+borderColor = "#2B5296"
+codeBackgroundColor = "#163F80"
+codeTextColor = "#FFFFFF"
+
+[theme.dark]
+primaryColor = "#2F5FB8"  # white button text 6.1:1
+backgroundColor = "#0B1424"
+secondaryBackgroundColor = "#16233D"
+textColor = "#EEF1F6"
+linkColor = "#FDBB30"  # 10.8:1 on the dark background
+borderColor = "#2A3A5C"
+
+[theme.dark.sidebar]
+backgroundColor = "#071A3A"
+secondaryBackgroundColor = "#0F2A55"
+textColor = "#EEF1F6"
+linkColor = "#FDBB30"
+primaryColor = "#FDBB30"
+borderColor = "#1E3A6E"
+codeBackgroundColor = "#0F2A55"
+codeTextColor = "#EEF1F6"
+
+[client]
+toolbarMode = "minimal"  # hides Deploy and developer options; a production tool shouldn't show them

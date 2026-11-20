@@ -14,8 +14,9 @@ user = common.require_role("reviewer")
 tax = common.taxonomy()
 by_code = {c.code: c for c in tax.codes}
 
-st.title("Review")
-st.caption(
+common.page_header(
+    "review",
+    "Review",
     "You decide on the AI's flags, never on the filing. A person makes every outcome."
 )
 
@@ -35,7 +36,7 @@ def blind_pass(store, review: dict) -> None:
         doesnt_fit = st.checkbox("A defect here doesn't fit any code", key=f"fit-{rid}")
         comment = st.text_area("Comment (optional)", key=f"comment-{rid}")
         confirmed = st.checkbox("I understand the lock is permanent", key=f"confirm-{rid}")
-        submitted = st.form_submit_button("Lock blind pass")
+        submitted = st.form_submit_button("Lock blind pass", type="primary", icon=":material/lock:")
     if submitted:
         if not confirmed:
             st.error("The lock is permanent. Tick the box to confirm it.")
@@ -55,7 +56,7 @@ def reveal(store, review: dict) -> None:
     # LLM notes are read here, after the lock, and never in the blind pass (ADR 0010)
     notes = {n["flag_id"]: n for n in store.annotations_for_review(rid)}
     if not differing:
-        st.info("No differences from the AI. Nothing to accept or dismiss.")
+        st.info("No differences from the AI. Nothing to accept or dismiss.", icon=common.EMPTY_ICON)
     for flag in differing:
         fid = flag["flag_id"]
         with st.container(border=True):
@@ -108,7 +109,7 @@ def reveal(store, review: dict) -> None:
     undecided = [f for f in differing if f["flag_id"] not in decisions]
     if undecided:
         st.warning(f"{len(undecided)} flag(s) still need an accept or dismiss.")
-    if st.button("Finalize review", disabled=bool(undecided), key=f"fin-{rid}"):
+    if st.button("Finalize review", type="primary", icon=":material/task_alt:", disabled=bool(undecided), key=f"fin-{rid}"):
         ok, _ = common.attempt(store.finalize_review, rid, tax)
         if ok:
             st.session_state["just_finalized"] = rid
@@ -132,6 +133,10 @@ with common.open_store() as store:
     active = next((r for r in mine if r["status"] != "finalized"), None)
     finished = [r for r in mine if r["status"] == "finalized"]
     just = st.session_state.get("just_finalized")
+    # only ever show this user's own final codes; they include accepted AI flags,
+    # so another reviewer seeing them would break blindness (ADR 0007)
+    if just not in {r["review_id"] for r in finished}:
+        just = None
 
     if active and active["status"] == "open":
         blind_pass(store, active)
@@ -152,7 +157,7 @@ with common.open_store() as store:
                 "There is no way to cancel or delete it."
             )
             ready = st.checkbox("I understand this review must be completed and locked", key="start-confirm")
-            if st.button("Start blind review"):
+            if st.button("Start blind review", type="primary", icon=":material/play_arrow:"):
                 if not ready:
                     st.error("Tick the box first: a started review must be completed and locked.")
                 else:
@@ -160,7 +165,7 @@ with common.open_store() as store:
                     if ok:
                         st.rerun()
         else:
-            st.info("No sampled packets are waiting for you.")
+            st.info("No sampled packets are waiting for you.", icon=common.EMPTY_ICON)
 
     if finished and not active:
         with st.expander(f"Finished reviews ({len(finished)})"):

@@ -12,7 +12,9 @@ tax = common.taxonomy()
 # where each code's count and the miss rate restart after taxonomy edits (ADR 0011)
 since = metrics.recount_since(version_history(common.taxonomy_dir()))
 
-st.title("Metrics")
+common.page_header(
+    "metrics", "Metrics", "How often the pre-scan agrees with reviewers, and what it misses."
+)
 phase_b, phase_a, log = st.tabs(["Phase B (reviews)", "Phase A (benchmark)", "Accountability log"])
 
 with common.open_store() as store:
@@ -21,7 +23,7 @@ with common.open_store() as store:
         st.metric("Pending adjudications", len(pending))
         st.caption("Pending cells are left out of recall, miss rate and precision until decided.")
         if not store.review_comment_flags():
-            st.info("No locked reviews yet, so there is nothing to measure.")
+            st.info("No locked reviews yet, so there is nothing to measure.", icon=common.EMPTY_ICON)
         else:
             recall = metrics.per_code_recall(store, tax, since)
             st.subheader("Recall by code")
@@ -103,7 +105,7 @@ with common.open_store() as store:
     with phase_a:
         path = common.newest_phase_a(common.results_dir())
         if path is None:
-            st.info("No Phase A results yet. Run `python -m courtside.eval <benchmark_dir>`.")
+            st.info("No Phase A results yet. Run `python -m courtside.eval <benchmark_dir>`.", icon=common.EMPTY_ICON)
         else:
             try:
                 summary = common.summarize_phase_a(path)
@@ -122,4 +124,4 @@ with common.open_store() as store:
             # the LLM summary is a dict; show it as one line so the table stays flat
             st.dataframe([{**r, "llm": common.fmt_llm(r["llm"])} for r in rows], width="stretch")
         else:
-            st.info("No reviews yet.")
+            st.info("No reviews yet.", icon=common.EMPTY_ICON)
