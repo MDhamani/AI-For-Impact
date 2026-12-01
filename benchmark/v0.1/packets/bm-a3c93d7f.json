@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-a3c93d7f",
+  "metadata": {
+    "petition_filed": "2025-12-16",
+    "packet_filed": "2026-03-26",
+    "support_ordered": false,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Hannah Jenkins",
+        "respondent": "Luis Jenkins",
+        "case_number": "02D08-2512-DC-527058",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Hannah Jenkins",
+        "respondent": "Luis Jenkins",
+        "case_number": "02D08-2512-DC-527058",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. The parties agree that no child support will be ordered at this time. Each party keeps the vehicle titled in their own name. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their child as dependents for tax purposes. Respondent will pay $1,600 toward Petitioner's attorney fees from the earlier provisional hearing, and Petitioner is awarded a judgment for that amount."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Hannah Jenkins",
+        "respondent": "Luis Jenkins",
+        "case_number": "02D08-2512-DC-527058",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

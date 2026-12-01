@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-ccfeb0ef",
+  "metadata": {
+    "petition_filed": "2025-10-13",
+    "packet_filed": "2026-04-05",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Jordan Hayes",
+        "respondent": "Luis Hayes",
+        "case_number": "02C01-2510-DC-415223",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Jordan Hayes",
+        "respondent": "Luis Hayes",
+        "case_number": "02C01-2510-DC-415223",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Jordan Hayes",
+        "respondent": "Luis Hayes",
+        "case_number": "02C01-2510-DC-415223",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Jordan Hayes",
+        "respondent": "Luis Hayes",
+        "case_number": "02C01-2510-DC-415223",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their two children as dependents for tax purposes."
+    }
+  ]
+}

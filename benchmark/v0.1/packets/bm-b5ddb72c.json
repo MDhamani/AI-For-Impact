@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-b5ddb72c",
+  "metadata": {
+    "petition_filed": "2026-01-07",
+    "packet_filed": "2026-03-04",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Thida Thant",
+        "respondent": "Dana Thant",
+        "case_number": "02D08-2601-DC-983998",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Thida Thant",
+        "respondent": "Dana Thant",
+        "case_number": "02D08-2601-DC-983998",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Thida Thant",
+        "respondent": "Dana Thant",
+        "case_number": "02D08-2601-DC-983998",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Thida Thant",
+        "respondent": "Dana Thant",
+        "case_number": "02D08-2601-DC-983998",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Petitioner will pay child support to Respondent each week, starting the first Friday after the decree. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The custodial parent will claim their two children as dependents for tax purposes. Petitioner owes a child support arrearage of $19,850, and judgment is entered against Petitioner for that amount."
+    }
+  ]
+}

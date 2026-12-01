@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-edba81d6",
+  "metadata": {
+    "petition_filed": "2025-11-19",
+    "packet_filed": "2026-05-25",
+    "support_ordered": false,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Daniel Sullivan",
+        "respondent": "Grace Win",
+        "case_number": "02D08-2511-DC-791985",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Daniel Sullivan",
+        "respondent": "Grace Win",
+        "case_number": "02D08-2511-DC-791985",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Daniel Sullivan",
+        "respondent": "Grace Win",
+        "case_number": "02D08-2511-DC-791985",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. The parties agree that no child support will be ordered at this time. Each party keeps the vehicle titled in their own name. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their child as dependents for tax purposes."
+    }
+  ]
+}

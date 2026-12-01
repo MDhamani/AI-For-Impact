@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-ca7a1da5",
+  "metadata": {
+    "petition_filed": "2025-09-07",
+    "packet_filed": "2025-12-13",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Daniel Jenkins",
+        "respondent": "Noah Jenkins",
+        "case_number": "02C01-2509-DC-907188",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Daniel Jenkins",
+        "respondent": "Noah Jenkins",
+        "case_number": "02C01-2509-DC-907188",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Daniel Jenkins",
+        "respondent": "Noah Jenkins",
+        "case_number": "02C01-2509-DC-907188",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Respondent owes a child support arrearage of $3,850, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Daniel Jenkins",
+        "respondent": "Noah Jenkins",
+        "case_number": "02C01-2509-DC-907188",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

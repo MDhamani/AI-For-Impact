@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-c7768754",
+  "metadata": {
+    "petition_filed": "2025-10-07",
+    "packet_filed": "2026-03-08",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Ei Sullivan",
+        "respondent": "Hnin Vaughn",
+        "case_number": "02D08-2510-DC-735290",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Ei Sullivan",
+        "respondent": "Hnin Vaughn",
+        "case_number": "02D08-2510-DC-735290",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Ei Sullivan",
+        "respondent": "Hnin Vaughn",
+        "case_number": "02D08-2510-DC-735290",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the vehicle titled in their own name. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their three children as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $8,350, and this amount is reduced to a judgment against Respondent."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Ei Sullivan",
+        "respondent": "Hnin Vaughn",
+        "case_number": "02D08-2510-DC-735290",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Ei Sullivan",
+        "respondent": "Hnin Vaughn",
+        "case_number": "02D08-2510-DC-735290",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

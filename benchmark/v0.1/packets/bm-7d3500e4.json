@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-7d3500e4",
+  "metadata": {
+    "petition_filed": "2026-02-12",
+    "packet_filed": "2026-06-04",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Jose Vaughn",
+        "respondent": "Jordan Vaughn",
+        "case_number": "02D08-2602-DC-928825",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Jose Vaughn",
+        "respondent": "Jordan Vaughn",
+        "case_number": "02D08-2602-DC-928825",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Jose Vaughn",
+        "respondent": "Jordan Vaughn",
+        "case_number": "02D08-2602-DC-928825",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Jose Vaughn",
+        "respondent": "Jordan Vaughn",
+        "case_number": "02D08-2602-DC-928825",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

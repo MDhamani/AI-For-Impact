@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-598cd855",
+  "metadata": {
+    "petition_filed": "2026-01-14",
+    "packet_filed": "2026-03-14",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Kendall Vaughn",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2601-DC-982899",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Kendall Vaughn",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2601-DC-982899",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Kendall Vaughn",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2601-DC-982899",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their child as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Kendall Vaughn",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2601-DC-982899",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

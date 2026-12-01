@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-597665b9",
+  "metadata": {
+    "petition_filed": "2026-03-13",
+    "packet_filed": "2026-06-07",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Aung Foster",
+        "respondent": "Reese Palmer",
+        "case_number": "02D08-2603-DC-083427",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Aung Foster",
+        "respondent": "Reese Palmer",
+        "case_number": "02D08-2603-DC-083427",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Aung Foster",
+        "respondent": "Reese Palmer",
+        "case_number": "02D08-2603-DC-083427",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Respondent owes a child support arrearage of $13,850, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Aung Foster",
+        "respondent": "Reese Palmer",
+        "case_number": "02D08-2603-DC-083427",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}

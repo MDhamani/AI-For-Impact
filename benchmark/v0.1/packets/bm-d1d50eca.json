@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-d1d50eca",
+  "metadata": {
+    "petition_filed": "2025-11-16",
+    "packet_filed": "2026-03-05",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Rosa Quincy",
+        "respondent": "Carlos Ramirez",
+        "case_number": "02D08-2511-DC-893508",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Rosa Quincy",
+        "respondent": "Carlos Ramirez",
+        "case_number": "02D08-2511-DC-893508",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Rosa Quincy",
+        "respondent": "Carlos Ramirez",
+        "case_number": "02D08-2511-DC-893508",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    }
+  ]
+}

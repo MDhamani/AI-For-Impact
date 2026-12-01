@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-2164fa5a",
+  "metadata": {
+    "petition_filed": "2026-02-07",
+    "packet_filed": "2026-05-14",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Kendall Mason",
+        "respondent": "Parker Mason",
+        "case_number": "02C01-2602-DC-055707",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Kendall Mason",
+        "respondent": "Parker Mtson",
+        "case_number": "02C01-2602-DC-055707",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Kendall Mason",
+        "respondent": "Parker Mason",
+        "case_number": "02C01-2602-DC-055707",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their three children as dependents for tax purposes."
+    }
+  ]
+}

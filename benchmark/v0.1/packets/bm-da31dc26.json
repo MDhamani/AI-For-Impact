@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-da31dc26",
+  "metadata": {
+    "petition_filed": "2026-01-25",
+    "packet_filed": "2026-08-12",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Min Weber",
+        "respondent": "Elena Weber",
+        "case_number": "02C01-2601-DC-937773",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Min Weber",
+        "respondent": "Elena Weber",
+        "case_number": "02C01-2601-DC-937773",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their three children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their three children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Min Weber",
+        "respondent": "Elena Weber",
+        "case_number": "02C01-2601-DC-937773",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Min Weber",
+        "respondent": "Elena Weber",
+        "case_number": "02C01-2601-DC-937773",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

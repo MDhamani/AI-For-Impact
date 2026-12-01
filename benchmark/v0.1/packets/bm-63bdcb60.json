@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-63bdcb60",
+  "metadata": {
+    "petition_filed": "2025-12-13",
+    "packet_filed": "2026-06-14",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Olivia Win",
+        "respondent": "Rosa Graham",
+        "case_number": "02D08-2512-DC-424467",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Olivia Win",
+        "respondent": "Rosa Graham",
+        "case_number": "02D08-2512-DC-424467",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The custodial parent will claim their child as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Olivia Win",
+        "respondent": "Rosa Graham",
+        "case_number": "02D08-2512-DC-424467",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

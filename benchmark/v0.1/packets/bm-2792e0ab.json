@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-2792e0ab",
+  "metadata": {
+    "petition_filed": "2026-02-06",
+    "packet_filed": "2026-07-15",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Elena Vaughn",
+        "respondent": "Parker Vaughn",
+        "case_number": "02C01-2602-DC-228377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Elena Vaughn",
+        "respondent": "Parker Vaughn",
+        "case_number": "02C01-2602-DC-228377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Elena Vaughn",
+        "respondent": "Parker Vaughn",
+        "case_number": "02C01-2602-DC-228377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Petitioner owes a child support arrearage of $11,250, and judgment is entered against Petitioner for that amount."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Elena Vaughn",
+        "respondent": "Parker Vaughn",
+        "case_number": "02C01-2602-DC-228377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}

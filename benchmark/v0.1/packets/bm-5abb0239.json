@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-5abb0239",
+  "metadata": {
+    "petition_filed": "2026-01-08",
+    "packet_filed": "2026-07-18",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Alex Kyaw",
+        "respondent": "Aung Myint",
+        "case_number": "02C01-2601-DC-970655",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Alex Kyaw",
+        "respondent": "Aung Myint",
+        "case_number": "02C01-2601-DC-970655",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their child. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Respondent owes a child support arrearage of $11,550, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Alex Kyaw",
+        "respondent": "Aung Myint",
+        "case_number": "02C01-2601-DC-970655",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Alex Kyaw",
+        "respondent": "Aung Myint",
+        "case_number": "02C01-2601-DC-970655",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}

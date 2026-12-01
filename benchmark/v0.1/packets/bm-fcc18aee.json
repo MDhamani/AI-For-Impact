@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-fcc18aee",
+  "metadata": {
+    "petition_filed": "2025-09-16",
+    "packet_filed": "2026-01-23",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Robin Nguyen",
+        "respondent": "Noah Coleman",
+        "case_number": "02D08-2509-DC-511018",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Robin Nguyen",
+        "respondent": "Noah Coleman",
+        "case_number": "02D08-2509-DC-511018",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Robin Nguyen",
+        "respondent": "Noah Coleman",
+        "case_number": "02D08-2509-DC-511018",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Robin Nguyen",
+        "respondent": "Noah Coleman",
+        "case_number": "02D08-2509-DC-511018",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

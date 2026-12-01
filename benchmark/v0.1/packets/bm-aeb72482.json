@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-aeb72482",
+  "metadata": {
+    "petition_filed": "2026-01-16",
+    "packet_filed": "2026-03-18",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Zaw Lawson",
+        "respondent": "Ethan Yoder",
+        "case_number": "02D08-2601-DC-969462",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Zaw Lawson",
+        "respondent": "Ethan Yoder",
+        "case_number": "02D08-2601-DC-969462",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Zaw Lawson",
+        "respondent": "Ethan Yoder",
+        "case_number": "02D08-2601-DC-969462",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their child. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Zaw Lawson",
+        "respondent": "Ethan Yoder",
+        "case_number": "02D08-2601-DC-969462",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

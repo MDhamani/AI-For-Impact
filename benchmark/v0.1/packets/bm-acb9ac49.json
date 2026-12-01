@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-acb9ac49",
+  "metadata": {
+    "petition_filed": "2025-12-06",
+    "packet_filed": "2026-04-03",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Noah Hayes",
+        "respondent": "Leah Nguyen",
+        "case_number": "02C01-2512-DC-837361",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Noah Hayes",
+        "respondent": "Leah Nguyen",
+        "case_number": "02C01-2512-DC-837361",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Noah Hayes",
+        "respondent": "Leah Nguyen",
+        "case_number": "02C01-2512-DC-837361",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Noah Hayes",
+        "respondent": "Leah Nguyen",
+        "case_number": "02C01-2512-DC-837361",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Respondent will pay $19,100 toward Petitioner's attorney fees from the earlier provisional hearing, and Petitioner is awarded a judgment for that amount."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-6c8c9c34",
+  "metadata": {
+    "petition_filed": "2026-02-19",
+    "packet_filed": "2026-05-25",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Avery Lwin",
+        "respondent": "Casey Vaughn",
+        "case_number": "02D08-2602-DC-258679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Avery Lwin",
+        "respondent": "Casey Vaughn",
+        "case_number": "02D08-2602-DC-258679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Avery Lwin",
+        "respondent": "Casey Vaughn",
+        "case_number": "02D08-2602-DC-258679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The custodial parent will claim their two children as dependents for tax purposes. Petitioner owes a child support arrearage of $13,900, and judgment is entered against Petitioner for that amount."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Avery Lwin",
+        "respondent": "Casey Vaughn",
+        "case_number": "02D08-2602-DC-258679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

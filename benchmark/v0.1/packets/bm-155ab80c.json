@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-155ab80c",
+  "metadata": {
+    "petition_filed": "2025-11-06",
+    "packet_filed": "2026-03-23",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Hnin Bennett",
+        "respondent": "Marcus Bennett",
+        "case_number": "02C01-2511-DC-274217",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Hnin Bennett",
+        "respondent": "Marcus Bennett",
+        "case_number": "02C01-2511-DC-274217",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Hnin Bennett",
+        "respondent": "Marcus Bennett",
+        "case_number": "02C01-2511-DC-274217",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their three children. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their three children as dependents for tax purposes."
+    }
+  ]
+}

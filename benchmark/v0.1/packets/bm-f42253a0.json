@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-f42253a0",
+  "metadata": {
+    "petition_filed": "2025-11-14",
+    "packet_filed": "2026-01-29",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Robin Lopez",
+        "respondent": "Skyler Lopez",
+        "case_number": "02D08-2511-DC-776881",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Robin Lopez",
+        "respondent": "Skyler Lopez",
+        "case_number": "02D08-2511-DC-776881",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Robin Lopez",
+        "respondent": "Skyler Lopez",
+        "case_number": "02D08-2511-DC-776881",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Robin Lopez",
+        "respondent": "Skyler Lopez",
+        "case_number": "02D08-2511-DC-776881",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Petitioner owes a child support arrearage of $2,000, and judgment is entered against Petitioner for that amount."
+    }
+  ]
+}

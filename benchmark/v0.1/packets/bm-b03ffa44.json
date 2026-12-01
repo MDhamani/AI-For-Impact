@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-b03ffa44",
+  "metadata": {
+    "petition_filed": "2026-04-04",
+    "packet_filed": "2026-10-04",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Olivia Hayes",
+        "respondent": "Miguel Hayes",
+        "case_number": "02C01-2604-DC-930182",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Olivia Hayes",
+        "respondent": "Miguel Hayes",
+        "case_number": "02C01-2604-DC-930182",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Olivia Hayes",
+        "respondent": "Miguel Hayes",
+        "case_number": "02C01-2604-DC-930182",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their three children. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their three children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Olivia Hayes",
+        "respondent": "Miguel Hayes",
+        "case_number": "02C01-2604-DC-930182",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

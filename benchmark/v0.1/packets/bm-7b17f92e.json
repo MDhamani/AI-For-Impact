@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-7b17f92e",
+  "metadata": {
+    "petition_filed": "2026-03-24",
+    "packet_filed": "2026-08-20",
+    "support_ordered": false,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Grace Hayes",
+        "respondent": "Riley Oo",
+        "case_number": "02C01-2603-DC-378608",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Grace Hayes",
+        "respondent": "Riley Oo",
+        "case_number": "02C01-2603-DC-378608",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Grace Hayes",
+        "respondent": "Riley Oo",
+        "case_number": "02C01-2603-DC-378608",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. The parties agree that no child support will be ordered at this time. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their two children as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $24,400, and this amount is reduced to a judgment against Respondent."
+    }
+  ]
+}

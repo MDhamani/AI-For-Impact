@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-6422010f",
+  "metadata": {
+    "petition_filed": "2026-01-27",
+    "packet_filed": "2026-05-22",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Parker Graham",
+        "respondent": "Marcus Quincy",
+        "case_number": "02D08-2601-DC-083144",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Parker Graham",
+        "respondent": "Marcus Quincy",
+        "case_number": "02D08-2601-DC-083144",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Parker Graham",
+        "respondent": "Marcus Quincy",
+        "case_number": "02D08-2601-DC-083144",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Parker Graham",
+        "respondent": "Marcus Quincy",
+        "case_number": "02D08-2601-DC-083144",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    }
+  ]
+}

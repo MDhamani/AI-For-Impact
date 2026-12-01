@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-9bb07ee1",
+  "metadata": {
+    "petition_filed": "2025-11-25",
+    "packet_filed": "2026-01-21",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Noah Mason",
+        "respondent": "Ethan Mason",
+        "case_number": "02C01-2511-DC-717637",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Noah Mason",
+        "respondent": "Ethan Mason",
+        "case_number": "02C01-2511-DC-717637",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Noah Mason",
+        "respondent": "Ethan Mason",
+        "case_number": "02C01-2511-DC-717637",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their three children. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their three children as dependents for tax purposes. Respondent owes a child support arrearage of $11,400, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Noah Masln",
+        "respondent": "Ethan Mason",
+        "case_number": "02C01-2511-DC-717637",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Noah Mason",
+        "respondent": "Ethan Mason",
+        "case_number": "02C01-2511-DC-717637",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

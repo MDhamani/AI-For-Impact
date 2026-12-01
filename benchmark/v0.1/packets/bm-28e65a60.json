@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-28e65a60",
+  "metadata": {
+    "petition_filed": "2025-10-09",
+    "packet_filed": "2025-12-06",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Skyler Thant",
+        "respondent": "Kendall Thant",
+        "case_number": "02D08-2510-DC-604247",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Skyler Thant",
+        "respondent": "Kendall Thant",
+        "case_number": "02D08-2510-DC-604247",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Skyler Thant",
+        "respondent": "Kendall Thant",
+        "case_number": "02D08-2510-DC-604247",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Skyler Thant",
+        "respondent": "Kendall Thant",
+        "case_number": "02D08-2510-DC-604247",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

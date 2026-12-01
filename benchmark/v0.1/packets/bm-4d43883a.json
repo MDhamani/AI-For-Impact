@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-4d43883a",
+  "metadata": {
+    "petition_filed": "2026-01-25",
+    "packet_filed": "2026-04-07",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Kendall Ramirez",
+        "respondent": "Leah Ramirez",
+        "case_number": "02C01-2602-DC-863923",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Kendall Ramirez",
+        "respondent": "Leah Ramirez",
+        "case_number": "02C01-2601-DC-863923",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Kendall Ramirez",
+        "respondent": "Leah Ramirez",
+        "case_number": "02C01-2601-DC-863923",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Kendall Ramirez",
+        "respondent": "Leah Ramirez",
+        "case_number": "02C01-2601-DC-863923",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their three children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes."
+    }
+  ]
+}

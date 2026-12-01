@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-4ba8cad1",
+  "metadata": {
+    "petition_filed": "2026-03-30",
+    "packet_filed": "2026-09-10",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Grace Sullivan",
+        "respondent": "Avery Sullivan",
+        "case_number": "02D08-2603-DC-849394",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Grace Sullivan",
+        "respondent": "Avery Sullivan",
+        "case_number": "02D08-2603-DC-849394",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Grace Sullivan",
+        "respondent": "Avery Sullivan",
+        "case_number": "02D08-2603-DC-849394",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Grace Sullivan",
+        "respondent": "Avery Sullivan",
+        "case_number": "02D08-2603-DC-849394",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Petitioner will pay Respondent a property equalization payment of $5,500, and this amount is reduced to a judgment against Petitioner."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Grace Sullivan",
+        "respondent": "Avery Sullivan",
+        "case_number": "02D08-2603-DC-849394",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    }
+  ]
+}

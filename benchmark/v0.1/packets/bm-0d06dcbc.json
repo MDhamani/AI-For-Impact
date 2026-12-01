@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-0d06dcbc",
+  "metadata": {
+    "petition_filed": "2025-11-26",
+    "packet_filed": "2026-02-10",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Min Foster",
+        "respondent": "Olivia Foster",
+        "case_number": "02D08-2511-DC-005931",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Min Foster",
+        "respondent": "Olivia Foster",
+        "case_number": "02D08-2511-DC-005931",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their three children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Min Foster",
+        "respondent": "Olivia Foster",
+        "case_number": "02D08-2511-DC-005931",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

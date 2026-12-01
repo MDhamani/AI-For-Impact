@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-0d79de52",
+  "metadata": {
+    "petition_filed": "2025-12-09",
+    "packet_filed": "2026-01-15",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Avery Ortiz",
+        "respondent": "Jose Ortiz",
+        "case_number": "02C01-2512-DC-709067",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Avery Ortiz",
+        "respondent": "Jose Ortiz",
+        "case_number": "02C01-2512-DC-709067",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Avery Ortiz",
+        "respondent": "Jose Ortiz",
+        "case_number": "02C01-2512-DC-709067",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Avery Ortiz",
+        "respondent": "Jose Ortiz",
+        "case_number": "02C01-2512-DC-709067",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-99a5711f",
+  "metadata": {
+    "petition_filed": "2026-01-02",
+    "packet_filed": "2026-05-24",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Ana Sullivan",
+        "respondent": "Hnin Sullivan",
+        "case_number": "02D08-2601-DC-035281",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Ana Sullivan",
+        "respondent": "Hnin Sullivan",
+        "case_number": "02D08-2601-DC-035281",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Ana Sullivan",
+        "respondent": "Hnin Sullivan",
+        "case_number": "02D08-2601-DC-035281",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-e7c6889c",
+  "metadata": {
+    "petition_filed": "2026-01-10",
+    "packet_filed": "2026-03-08",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Jordan Tun",
+        "respondent": "Hayden Kelley",
+        "case_number": "02D08-2601-DC-532679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Jordan Tun",
+        "respondent": "Hayden Kelley",
+        "case_number": "02D08-2601-DC-532679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Petitioner owes a child support arrearage of $2,750, and judgment is entered against Petitioner for that amount."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Jordan Tun",
+        "respondent": "Hayden Kelley",
+        "case_number": "02D08-2601-DC-532679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Jordan Tun",
+        "respondent": "Hayden Kelley",
+        "case_number": "02D08-2601-DC-532679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Jordan Tun",
+        "respondent": "Hayden Kelley",
+        "case_number": "02D08-2601-DC-532679",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

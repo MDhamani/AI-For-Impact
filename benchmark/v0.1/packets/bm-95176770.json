@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-95176770",
+  "metadata": {
+    "petition_filed": "2025-09-21",
+    "packet_filed": "2025-09-22",
+    "support_ordered": false,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Alex Lopez",
+        "respondent": "Grace Lopez",
+        "case_number": "02D08-2509-DC-544179",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Alex Lopez",
+        "respondent": "Grace Lopez",
+        "case_number": "02D08-2509-DC-544179",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. The parties agree that no child support will be ordered at this time. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their two children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Alex Lopez",
+        "respondent": "Grace Lopez",
+        "case_number": "02D08-2509-DC-544179",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-d5129753",
+  "metadata": {
+    "petition_filed": "2026-01-11",
+    "packet_filed": "2026-03-17",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Skyler Coleman",
+        "respondent": "Aung Coleman",
+        "case_number": "02C01-2601-DC-600439",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Skyler Coleman",
+        "respondent": "Aung Coleman",
+        "case_number": "02C01-2601-DC-600439",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The custodial parent will claim their two children as dependents for tax purposes. Respondent owes a child support arrearage of $22,150, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Skyler Coleman",
+        "respondent": "Aung Coleman",
+        "case_number": "02C01-2601-DC-600439",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Skyler Coleman",
+        "respondent": "Aung Coleman",
+        "case_number": "02C01-2601-DC-600439",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

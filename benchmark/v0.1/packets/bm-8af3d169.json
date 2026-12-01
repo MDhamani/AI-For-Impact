@@ -1,0 +1,84 @@
+{
+  "packet_id": "bm-8af3d169",
+  "metadata": {
+    "petition_filed": "2025-11-29",
+    "packet_filed": "2026-03-26",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Dana Lawson",
+        "respondent": "Hnin Lawson",
+        "case_number": "02D08-2511-DC-798057",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Dana Lawson",
+        "respondent": "Hnin Lawson",
+        "case_number": "02D08-2511-DC-798057",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their child. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Dana Lawson",
+        "respondent": "Hnin Lawson",
+        "case_number": "02D08-2511-DC-798057",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Dana Lawson",
+        "respondent": "Hnin Lawson",
+        "case_number": "02D08-2511-DC-798057",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

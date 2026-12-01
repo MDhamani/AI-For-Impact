@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-87989d7e",
+  "metadata": {
+    "petition_filed": "2025-11-30",
+    "packet_filed": "2026-04-30",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Carlos Lawson",
+        "respondent": "Casey Lawson",
+        "case_number": "02D08-2511-DC-032766",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Carlos Lawson",
+        "respondent": "Casey Lawson",
+        "case_number": "02D08-2511-DC-032766",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The custodial parent will claim their child as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Carlos Lawson",
+        "respondent": "Casey Lawson",
+        "case_number": "02D08-2511-DC-032766",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

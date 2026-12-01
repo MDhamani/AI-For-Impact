@@ -1,0 +1,84 @@
+{
+  "packet_id": "bm-2c14725b",
+  "metadata": {
+    "petition_filed": "2026-03-02",
+    "packet_filed": "2026-07-20",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Leah Ortiz",
+        "respondent": "Sai Carter",
+        "case_number": "02C01-2603-DC-503904",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Leah Ortiz",
+        "respondent": "Sai Carter",
+        "case_number": "02C01-2603-DC-503904",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Leah Ortiz",
+        "respondent": "Sai Carter",
+        "case_number": "02C01-2603-DC-503904",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Leah Ortiz",
+        "respondent": "Sai Carter",
+        "case_number": "02C01-2603-DC-503904",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-9290a211",
+  "metadata": {
+    "petition_filed": "2026-04-03",
+    "packet_filed": "2026-07-22",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Carlos Weber",
+        "respondent": "Taylor Weber",
+        "case_number": "02D08-2604-DC-705371",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Carlos Weber",
+        "respondent": "Taylor Weber",
+        "case_number": "02D08-2604-DC-705371",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their three children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $3,550, and this amount is reduced to a judgment against Respondent."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Carlos Weber",
+        "respondent": "Taylor Weber",
+        "case_number": "02D08-2604-DC-705371",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Carlos Weber",
+        "respondent": "Taylor Weber",
+        "case_number": "02D08-2604-DC-705371",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

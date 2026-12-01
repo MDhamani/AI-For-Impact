@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-18ab8308",
+  "metadata": {
+    "petition_filed": "2025-09-16",
+    "packet_filed": "2026-03-09",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Casey Miller",
+        "respondent": "Elena Oo",
+        "case_number": "02D08-2509-DC-607705",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Casey Miller",
+        "respondent": "Elena Oo",
+        "case_number": "02D08-2509-DC-607705",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Casey Miller",
+        "respondent": "Elena Oo",
+        "case_number": "02D08-2509-DC-607705",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Casey Miller",
+        "respondent": "Elena Oo",
+        "case_number": "02D08-2509-DC-607705",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Respondent owes a child support arrearage of $22,350, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Elena Oo",
+        "respondent": "Casey Miller",
+        "case_number": "02D08-2509-DC-607705",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}

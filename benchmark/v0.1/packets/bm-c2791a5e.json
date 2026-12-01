@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-c2791a5e",
+  "metadata": {
+    "petition_filed": "2025-11-26",
+    "packet_filed": "2026-01-29",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Reese Graham",
+        "respondent": "Alex Graham",
+        "case_number": "02C01-2511-DC-563024",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Reese Graham",
+        "respondent": "Alex Graham",
+        "case_number": "02C01-2511-DC-563024",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes. Petitioner owes a child support arrearage of $17,750, and judgment is entered against Petitioner for that amount."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Reese Graham",
+        "respondent": "Alex Graham",
+        "case_number": "02C01-2511-DC-563024",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Reese Graham",
+        "respondent": "Alex Graham",
+        "case_number": "02C01-2511-DC-563024",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

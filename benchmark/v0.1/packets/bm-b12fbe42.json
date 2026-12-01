@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-b12fbe42",
+  "metadata": {
+    "petition_filed": "2026-01-14",
+    "packet_filed": "2026-04-28",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Aung Bennett",
+        "respondent": "Quinn Win",
+        "case_number": "02C01-2601-DC-694225",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Aung Bennett",
+        "respondent": "Quinn Win",
+        "case_number": "02C01-2601-DC-694225",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay child support to Respondent each week, starting the first Friday after the decree. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Aung Bennett",
+        "respondent": "Quinn Win",
+        "case_number": "02C01-2601-DC-694225",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Aung Bennett",
+        "respondent": "Quinn Win",
+        "case_number": "02C01-2601-DC-694225",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

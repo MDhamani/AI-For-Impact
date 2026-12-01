@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-a330131f",
+  "metadata": {
+    "petition_filed": "2025-11-02",
+    "packet_filed": "2026-02-23",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Olivia Hughes",
+        "respondent": "Taylor Lopez",
+        "case_number": "02C01-2511-DC-886965",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Olivia Hughes",
+        "respondent": "Taylor Lopez",
+        "case_number": "02C01-2511-DC-886965",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Olivia Hughes",
+        "respondent": "Taylor Lopez",
+        "case_number": "02C01-2511-DC-886965",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Petitioner will pay weekly child support through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their child as dependents for tax purposes. Petitioner will pay Respondent a property equalization payment of $2,350, and this amount is reduced to a judgment against Petitioner."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Olivia Hughes",
+        "respondent": "Taylor Lopez",
+        "case_number": "02C01-2511-DC-886965",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

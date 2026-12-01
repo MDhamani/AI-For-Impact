@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-95ca7c17",
+  "metadata": {
+    "petition_filed": "2025-12-20",
+    "packet_filed": "2026-05-05",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Luis Jenkins",
+        "respondent": "Parker Jenkins",
+        "case_number": "02D08-2512-DC-084852",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Luis Jenkins",
+        "respondent": "Parker Jenkins",
+        "case_number": "02D08-2512-DC-084852",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Luis Jenkins",
+        "respondent": "Parker Jenkins",
+        "case_number": "02D08-2512-DC-084852",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $3,350, and this amount is reduced to a judgment against Respondent."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Luis Jenkins",
+        "respondent": "Parker Jenkins",
+        "case_number": "02D08-2512-DC-084852",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Luis Jenkins",
+        "respondent": "Parker Jenkins",
+        "case_number": "02D08-2512-DC-084852",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-a4c31b8f",
+  "metadata": {
+    "petition_filed": "2025-09-25",
+    "packet_filed": "2026-02-03",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Jamie Walsh",
+        "respondent": "Maria Miller",
+        "case_number": "02D08-2509-DC-371191",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Jamie Walsh",
+        "respondent": "Maria Miller",
+        "case_number": "02D08-2509-DC-371191",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay child support to Respondent each week, starting the first Friday after the decree. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The parties will alternate claiming their three children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Jamie Walsh",
+        "respondent": "Maria Miller",
+        "case_number": "02D08-2509-DC-371191",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Jamie Walsh",
+        "respondent": "Maria Miller",
+        "case_number": "02D08-2509-DC-371191",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-1c6beee8",
+  "metadata": {
+    "petition_filed": "2025-11-02",
+    "packet_filed": "2026-02-27",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Taylor Bennett",
+        "respondent": "Sai Bennett",
+        "case_number": "02D08-2511-DC-557078",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Taylor Bennett",
+        "respondent": "Sai Bennett",
+        "case_number": "02D08-2511-DC-557078",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Taylor Bennett",
+        "respondent": "Sai Bennett",
+        "case_number": "02D08-2511-DC-557078",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The parties will alternate claiming their three children as dependents for tax purposes."
+    }
+  ]
+}

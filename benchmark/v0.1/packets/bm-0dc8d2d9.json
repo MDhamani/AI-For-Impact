@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-0dc8d2d9",
+  "metadata": {
+    "petition_filed": "2026-01-27",
+    "packet_filed": "2026-07-07",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Daniel Foster",
+        "respondent": "Sai Hughes",
+        "case_number": "02D08-2601-DC-465210",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Daniel Foster",
+        "respondent": "Sai Hughes",
+        "case_number": "02D08-2601-DC-465210",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Daniel Foster",
+        "respondent": "Sai Hughes",
+        "case_number": "02D08-2601-DC-465210",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Daniel Foster",
+        "respondent": "Sai Hughes",
+        "case_number": "02D08-2601-DC-465210",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Petitioner will pay Respondent a property equalization payment of $6,450, and this amount is reduced to a judgment against Petitioner."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Daniel Foster",
+        "respondent": "Sai Hughes",
+        "case_number": "02D08-2601-DC-465210",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}

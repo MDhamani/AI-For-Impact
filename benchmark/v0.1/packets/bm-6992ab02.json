@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-6992ab02",
+  "metadata": {
+    "petition_filed": "2026-03-26",
+    "packet_filed": "2026-10-10",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Aung Walsh",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2603-DC-783400",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Aung Walsh",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2603-DC-783400",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Aung Walsh",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2603-DC-783400",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Aung Walsh",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2603-DC-783400",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Aung Walsh",
+        "respondent": "Thida Vaughn",
+        "case_number": "02D08-2603-DC-783400",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their three children. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes. Petitioner owes a child support arrearage of $23,400, and judgment is entered against Petitioner for that amount."
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-aa16010f",
+  "metadata": {
+    "petition_filed": "2025-11-11",
+    "packet_filed": "2026-02-21",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Kendall Graham",
+        "respondent": "Reese Graham",
+        "case_number": "02C01-2511-DC-116799",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Kendall Graham",
+        "respondent": "Reese Graham",
+        "case_number": "02C01-2511-DC-116799",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Kendall Graham",
+        "respondent": "Reese Graham",
+        "case_number": "02C01-2511-DC-116799",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Kendall Graham",
+        "respondent": "Reese Graham",
+        "case_number": "02C01-2511-DC-116799",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

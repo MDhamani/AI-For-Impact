@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-4af96566",
+  "metadata": {
+    "petition_filed": "2025-10-29",
+    "packet_filed": "2026-04-11",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Luis Nguyen",
+        "respondent": "Nilar Jenkins",
+        "case_number": "02C01-2510-DC-346377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Luis Nguyen",
+        "respondent": "Nilar Jenkins",
+        "case_number": "02C01-2510-DC-346377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Luis Nguyen",
+        "respondent": "Nilar Jenkins",
+        "case_number": "02C01-2510-DC-346377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Luis Nguyen",
+        "respondent": "Nilar Jenkins",
+        "case_number": "02C01-2510-DC-346377",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

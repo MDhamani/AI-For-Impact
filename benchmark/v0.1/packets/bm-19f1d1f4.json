@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-19f1d1f4",
+  "metadata": {
+    "petition_filed": "2025-10-17",
+    "packet_filed": "2026-01-09",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Zaw Mason",
+        "respondent": "Casey Mason",
+        "case_number": "02C01-2510-DC-367424",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Zaw Mason",
+        "respondent": "Casey Mason",
+        "case_number": "02C01-2510-DC-367424",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Zaw Mason",
+        "respondent": "Casey Mason",
+        "case_number": "02C01-2510-DC-367424",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the vehicle titled in their own name. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Zaw Mason",
+        "respondent": "Casey Mason",
+        "case_number": "02C01-2510-DC-367424",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

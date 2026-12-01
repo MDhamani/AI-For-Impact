@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-00440761",
+  "metadata": {
+    "petition_filed": "2025-10-23",
+    "packet_filed": "2026-01-18",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Noah Walsh",
+        "respondent": "Ethan Walsh",
+        "case_number": "02C01-2510-DC-184464",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Noah Walsh",
+        "respondent": "Ethan Walsh",
+        "case_number": "02C01-2510-DC-184464",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Noah Walsh",
+        "respondent": "Ethan Walsh",
+        "case_number": "02C01-2510-DC-184464",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their two children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Noah Walsh",
+        "respondent": "Ethan Walsh",
+        "case_number": "02C01-2510-DC-184464",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

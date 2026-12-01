@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-8f6c03ab",
+  "metadata": {
+    "petition_filed": "2026-04-01",
+    "packet_filed": "2026-08-11",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Min Win",
+        "respondent": "Casey Win",
+        "case_number": "02D08-2604-DC-694817",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Min Win",
+        "respondent": "Casey Win",
+        "case_number": "02D08-2604-DC-694817",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their three children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Min Win",
+        "respondent": "Casey Win",
+        "case_number": "02D08-2604-DC-694817",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Min Win",
+        "respondent": "Casey Win",
+        "case_number": "02D08-2604-DC-794817",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-6cf92d5f",
+  "metadata": {
+    "petition_filed": "2026-01-15",
+    "packet_filed": "2026-05-19",
+    "support_ordered": false,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Nilar Ortiz",
+        "respondent": "Ethan Reyes",
+        "case_number": "02C01-2601-DC-716785",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Nilar Ortiz",
+        "respondent": "Ethan Reyes",
+        "case_number": "02C01-2601-DC-716785",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Nilar Ortiz",
+        "respondent": "Ethan Reyes",
+        "case_number": "02C01-2601-DC-716785",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Nilar Ortiz",
+        "respondent": "Ethan Reyes",
+        "case_number": "02C01-2601-DC-716785",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their three children. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. The parties agree that no child support will be ordered at this time. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their three children as dependents for tax purposes. Petitioner owes a child support arrearage of $20,150, and judgment is entered against Petitioner for that amount."
+    }
+  ]
+}

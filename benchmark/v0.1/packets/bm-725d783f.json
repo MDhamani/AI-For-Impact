@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-725d783f",
+  "metadata": {
+    "petition_filed": "2026-02-17",
+    "packet_filed": "2026-07-01",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Jose B. Jenkins",
+        "respondent": "Zaw Carter",
+        "case_number": "02C01-2602-DC-725882",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Jose Jenkins",
+        "respondent": "Zaw Carter",
+        "case_number": "02C01-2602-DC-725882",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Jose Jenkins",
+        "respondent": "Zaw Carter",
+        "case_number": "02C01-2602-DC-725882",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the vehicle titled in their own name. Each party pays the debts in their own name. The custodial parent will claim their child as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Jose Jenkins",
+        "respondent": "Zaw Carter",
+        "case_number": "02C01-2602-DC-725882",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    }
+  ]
+}

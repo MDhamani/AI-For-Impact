@@ -1,0 +1,2584 @@
+{
+  "benchmark_version": "0.1.0",
+  "taxonomy_version": "0.1.0",
+  "packets": [
+    {
+      "packet_id": "bm-00440761",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-007c0a44",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "petitioner_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-03f43530",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-05095120",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0593e0dc",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-05b20734",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-06195fd9",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-07889498",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0969d5d5",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0981b839",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_missing_with_notice_of_judgment"
+        },
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-09b06c4c",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-09cb3eba",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        },
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0a182fee",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0bd0dede",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-0d06dcbc",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0d79de52",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0d8698b7",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-0dc8d2d9",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-0f60aec0",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-1204b12f",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-155ab80c",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-16853c78",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-16f56074",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-18ab8308",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "notice_of_judgment",
+          "held_out": true,
+          "variant": "parties_swapped"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-18caaf1c",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-19f1d1f4",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-1a1933cf",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-1b8de63b",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-1c6beee8",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-1ec9b277",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-1f09f7cc",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-2164fa5a",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        },
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-235787bd",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        },
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-243221d4",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-25a02348",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-2792e0ab",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_missing_with_notice_of_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-27eb6cf8",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-28e65a60",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-2ac33b06",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-2c14725b",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-2cd4d8b5",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-2e4015be",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-2e45d109",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-2e762fcf",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        },
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "middle_initial_added"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-313612a2",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-347227f7",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        },
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-35487f0a",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-36e52402",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "middle_initial_added"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-37cbef95",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        },
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-395151d7",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-39a7b858",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-3bb8c82f",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-3cddf0b7",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-3d4e9d7f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        },
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": true,
+          "variant": "parties_swapped"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-3e6bc1bb",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-3efef42f",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-3f47150b",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-3feb9ade",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_missing_with_notice_of_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4065d5f4",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-407f5c6d",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-43084b02",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_missing_with_notice_of_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4313df4f",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-445c3d17",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4640433e",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-46a86d02",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-49f0d9b5",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4a3d4abc",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-4a478280",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4af96566",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4ba8cad1",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4c3bee0e",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4d43883a",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": true,
+          "variant": "case_number_month"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4f238a33",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-4fb17bd8",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "petitioner_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-50d29d2c",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-50d5fa9b",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-52cc1ff4",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-532eb44e",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-53afdad6",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-540ebb51",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-547d6a8f",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-5497090a",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "parties_swapped"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-54a86a6e",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-597144e9",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-597665b9",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-598cd855",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-5a3992fc",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-5a601b72",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-5a72da45",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-5abb0239",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-5df679af",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-612a8fcc",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "notice_of_judgment",
+          "held_out": false,
+          "variant": "court_swap"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-62f52b8f",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-63bdcb60",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-6422010f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-646c2473",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-65d0ae66",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "parties_swapped"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-65fdf523",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-66cb18dc",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-674358bf",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-68862612",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-6992ab02",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-699dd979",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-6b6e1f1f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-6b6e35dd",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-6c295b67",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-6c8c9c34",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-6cf92d5f",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-6eccdd62",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-6f4e553b",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-702fcb93",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-70684d30",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-71ee2d6b",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "notice_of_judgment",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-725d783f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        },
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": true,
+          "variant": "middle_initial_added"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7345bb35",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-748826b2",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-74db97ee",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-75082c5e",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-756f6449",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-77035e8c",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-776d7a37",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "court_swap"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-77977414",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-78f9b6c3",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7a411816",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7b17f92e",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7c0f8da9",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "petitioner_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7cb33d4a",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-7ccc8494",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7d3500e4",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-7ebfa262",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-7face0e7",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-7fffc298",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-818969a1",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-82a94e12",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        },
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-83746de7",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-846648f6",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-84b658e4",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "case_number_month"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-84fb3709",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8540ca15",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        },
+        {
+          "code": "D7",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "case_number_month"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-865bd990",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": true,
+          "variant": "middle_initial_added"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-86d08106",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-87989d7e",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8af3d169",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "petitioner_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8cae2b70",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        },
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8ce9b0fb",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "court_swap"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8d23a1d1",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-8db6fd37",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8f6c03ab",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-8fa5ecf2",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-90b3271c",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        },
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-91d0fc7b",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-9290a211",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-93a8a91c",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-94c91320",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-95176770",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-95274a11",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-95ca7c17",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-962d2f59",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-97a615c0",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-983dda8f",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "case_number_month"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-99a5711f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-9bb07ee1",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        },
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-9cdfb0ed",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-9e8559cb",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-9ed1cab9",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a0ad6a73",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a2406316",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a275f5b2",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a2d446e2",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a330131f",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a3c93d7f",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a425bdff",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a4c31b8f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a516f9b7",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a60f8f3e",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-a7899d37",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-a7941919",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-aa16010f",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-ac60a5fa",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        },
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-acb9ac49",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "neither_signed"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ad8e9560",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-aeb72482",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-b03ffa44",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-b101507c",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "case_number_digit"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-b12fbe42",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-b186ea19",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-b3bd32a6",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "petitioner_line_absent"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-b5ddb72c",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        },
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-b7f8b0d6",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-b97ac5c0",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-ba36b8af",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ba4cae58",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-bb1cc670",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-bbd6c76f",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-bbfbc728",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-bec8b8cb",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-beef2a22",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-c275c78e",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-c2791a5e",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-c4157c9e",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-c486872d",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-c4f9befc",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-c605a306",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-c626722b",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_referenced_but_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-c770ad50",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-c7768754",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-ca7a1da5",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_missing_with_notice_of_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-cb1581db",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-cb91bc9f",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ccfeb0ef",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-cd5ae8b5",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-d002b630",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-d0e79cd9",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d1d50eca",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d2a11cb0",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "respondent_line_absent"
+        },
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d4a2a6c4",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d4d1bdfc",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-d5129753",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d6453538",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "first_week"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d660cab5",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-d71b740c",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-d91e90aa",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "petition",
+          "held_out": false,
+          "variant": "name_typo"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-da31dc26",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-dbb86697",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "court_swap"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-dbfc812f",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "court_swap"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-dc0a367a",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "middle_initial_added"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-dcd64e9a",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "attorney_fee_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-dd61cd2d",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-dd75a6c2",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ddc97caa",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ddde60f0",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-de61c1d0",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": true,
+          "variant": "neither_signed"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-df641a8d",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-dfb8ce82",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e20337cd",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "notice_of_judgment",
+          "held_out": false,
+          "variant": "court_swap"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e302dfe9",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e472882b",
+      "planted": [
+        {
+          "code": "D5",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e5fdb432",
+      "planted": [
+        {
+          "code": "D7",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "parties_swapped"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e66c16b1",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e672c6de",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e7c6889c",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-e90d3a26",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-eac346b3",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-ed39ba16",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "weeks_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ed5e26fb",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": true,
+          "variant": "judgment_mid_text_in_words"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-edba81d6",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "petitioner_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-ef4fb0da",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-ef5444e6",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-f42253a0",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": true,
+          "variant": "csow_missing_with_notice_of_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-f73e9705",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "respondent_unsigned"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-f897fa16",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-f9be5414",
+      "planted": [
+        {
+          "code": "D2",
+          "document": "verified_waiver",
+          "held_out": false,
+          "variant": "waiver_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-f9f24db9",
+      "planted": [
+        {
+          "code": "D4",
+          "document": "child_support_obligation_worksheet",
+          "held_out": false,
+          "variant": "csow_missing"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-fa5cd7eb",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": true,
+          "variant": "day_59"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-fa96f12b",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-fb1bba84",
+      "planted": [
+        {
+          "code": "D1",
+          "document": null,
+          "held_out": false,
+          "variant": "days_early"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-fcc18aee",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-fda4f522",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "equalization_judgment"
+        }
+      ]
+    },
+    {
+      "packet_id": "bm-fddd921a",
+      "planted": []
+    },
+    {
+      "packet_id": "bm-ff06a5ea",
+      "planted": [
+        {
+          "code": "D13",
+          "document": "settlement_agreement_and_decree",
+          "held_out": false,
+          "variant": "arrearage_judgment"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-776d7a37",
+  "metadata": {
+    "petition_filed": "2026-03-20",
+    "packet_filed": "2026-07-09",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Reese Vaughn",
+        "respondent": "Olivia Vaughn",
+        "case_number": "02D08-2603-DC-407307",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Reese Vaughn",
+        "respondent": "Olivia Vaughn",
+        "case_number": "02D08-2603-DC-407307",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Reese Vaughn",
+        "respondent": "Olivia Vaughn",
+        "case_number": "02D08-2603-DC-407307",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Reese Vaughn",
+        "respondent": "Olivia Vaughn",
+        "case_number": "02D08-2603-DC-407307",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their three children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their three children as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $20,550, and this amount is reduced to a judgment against Respondent."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Reese Vaughn",
+        "respondent": "Olivia Vaughn",
+        "case_number": "02D08-2603-DC-407307",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

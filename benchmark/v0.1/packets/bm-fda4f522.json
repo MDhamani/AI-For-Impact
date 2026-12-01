@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-fda4f522",
+  "metadata": {
+    "petition_filed": "2026-01-13",
+    "packet_filed": "2026-05-13",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Morgan Bennett",
+        "respondent": "Quinn Thant",
+        "case_number": "02D08-2601-DC-721912",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Morgan Bennett",
+        "respondent": "Quinn Thant",
+        "case_number": "02D08-2601-DC-721912",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Morgan Bennett",
+        "respondent": "Quinn Thant",
+        "case_number": "02D08-2601-DC-721912",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Respondent will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Petitioner will pay Respondent a property equalization payment of $22,300, and this amount is reduced to a judgment against Petitioner."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Morgan Bennett",
+        "respondent": "Quinn Thant",
+        "case_number": "02D08-2601-DC-721912",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

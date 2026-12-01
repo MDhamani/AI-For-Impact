@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-eac346b3",
+  "metadata": {
+    "petition_filed": "2026-03-03",
+    "packet_filed": "2026-05-03",
+    "support_ordered": false,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Maria Bennett",
+        "respondent": "Olivia Bennett",
+        "case_number": "02C01-2603-DC-323642",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Maria Bennett",
+        "respondent": "Olivia Bennett",
+        "case_number": "02C01-2603-DC-323642",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Maria Bennett",
+        "respondent": "Olivia Bennett",
+        "case_number": "02C01-2603-DC-323642",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their two children. Respondent will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. The parties agree that no child support will be ordered at this time. Each party keeps the vehicle titled in their own name. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    }
+  ]
+}

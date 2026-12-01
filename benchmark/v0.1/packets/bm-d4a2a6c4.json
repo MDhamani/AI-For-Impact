@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-d4a2a6c4",
+  "metadata": {
+    "petition_filed": "2026-04-04",
+    "packet_filed": "2026-10-05",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Jose Graham",
+        "respondent": "Ana Graham",
+        "case_number": "02D08-2604-DC-388392",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Jose Graham",
+        "respondent": "Ana Graham",
+        "case_number": "02D08-2604-DC-388392",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Jose Graham",
+        "respondent": "Ana Graham",
+        "case_number": "02D08-2604-DC-388392",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their three children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. A judgment in the amount of two thousand three hundred dollars is entered in favor of Respondent and against Petitioner to equalize the division of the marital estate. Respondent will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the personal property now in their possession. Each party is responsible for the credit card accounts in their own name. The custodial parent will claim their three children as dependents for tax purposes."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Jose Graham",
+        "respondent": "Ana Graham",
+        "case_number": "02D08-2604-DC-388392",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

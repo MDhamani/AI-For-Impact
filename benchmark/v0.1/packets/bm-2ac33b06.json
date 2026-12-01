@@ -1,0 +1,99 @@
+{
+  "packet_id": "bm-2ac33b06",
+  "metadata": {
+    "petition_filed": "2025-10-03",
+    "packet_filed": "2026-02-04",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Miguel Brooks",
+        "respondent": "Sai Brooks",
+        "case_number": "02C01-2510-DC-736416",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Miguel Brooks",
+        "respondent": "Sai Brooks",
+        "case_number": "02C01-2510-DC-736416",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": false
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Miguel Brooks",
+        "respondent": "Sai Brooks",
+        "case_number": "02C01-2510-DC-736416",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Miguel Brooks",
+        "respondent": "Sai Brooks",
+        "case_number": "02C01-2510-DC-736416",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $10,400, and this amount is reduced to a judgment against Respondent."
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Miguel Brooks",
+        "respondent": "Sai Brooks",
+        "case_number": "02C01-2510-DC-736416",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}

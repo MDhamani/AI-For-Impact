@@ -1,0 +1,68 @@
+{
+  "packet_id": "bm-4313df4f",
+  "metadata": {
+    "petition_filed": "2026-01-27",
+    "packet_filed": "2026-07-15",
+    "support_ordered": false,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Avery Jenkins",
+        "respondent": "Kendall Jenkins",
+        "case_number": "02D08-2601-DC-162207",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Avery Jenkins",
+        "respondent": "Kendall Jenkins",
+        "case_number": "02D08-2601-DC-162207",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. The parties agree that no child support will be ordered at this time. The marital residence will be sold and the net proceeds divided equally. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Avery Jenkins",
+        "respondent": "Kendall Jenkins",
+        "case_number": "02D08-2601-DC-162207",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

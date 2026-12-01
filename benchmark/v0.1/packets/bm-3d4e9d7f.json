@@ -1,0 +1,84 @@
+{
+  "packet_id": "bm-3d4e9d7f",
+  "metadata": {
+    "petition_filed": "2025-12-08",
+    "packet_filed": "2026-05-12",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Aung Carter",
+        "respondent": "Carlos Carter",
+        "case_number": "02C01-2512-DC-196053",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Carlos Carter",
+        "respondent": "Aung Carter",
+        "case_number": "02C01-2512-DC-196053",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their three children. Petitioner will have primary physical custody. The non-custodial parent will have parenting time under the Indiana Parenting Time Guidelines. Petitioner will pay child support as calculated on the attached Child Support Obligation Worksheet. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The custodial parent will claim their three children as dependents for tax purposes. Respondent will pay Petitioner a property equalization payment of $13,800, and this amount is reduced to a judgment against Respondent."
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Carlos Carter",
+        "respondent": "Aung Carter",
+        "case_number": "02C01-2512-DC-196053",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Carlos Carter",
+        "respondent": "Aung Carter",
+        "case_number": "02C01-2512-DC-196053",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

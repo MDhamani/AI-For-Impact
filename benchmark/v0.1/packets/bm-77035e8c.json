@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-77035e8c",
+  "metadata": {
+    "petition_filed": "2026-02-11",
+    "packet_filed": "2026-05-29",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Carlos Htun",
+        "respondent": "Noah Myint",
+        "case_number": "02C01-2602-DC-782837",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Carlos Htun",
+        "respondent": "Noah Myint",
+        "case_number": "02C01-2602-DC-782837",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Carlos Htun",
+        "respondent": "Noah Myint",
+        "case_number": "02C01-2602-DC-782837",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Carlos Htun",
+        "respondent": "Noah Myint",
+        "case_number": "02C01-2602-DC-782837",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their child. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Petitioner will pay child support to Respondent each week, starting the first Friday after the decree. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their child as dependents for tax purposes. Petitioner will pay Respondent a property equalization payment of $15,000, and this amount is reduced to a judgment against Petitioner. The parties' child support is calculated on the attached Child Support Obligation Worksheet."
+    }
+  ]
+}

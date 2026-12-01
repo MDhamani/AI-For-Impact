@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-df641a8d",
+  "metadata": {
+    "petition_filed": "2026-04-01",
+    "packet_filed": "2026-06-13",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Maria Palmer",
+        "respondent": "Min Palmer",
+        "case_number": "02D08-2604-DC-745890",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Maria Palmer",
+        "respondent": "Min Palmer",
+        "case_number": "02D08-2604-DC-745890",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Petitioner will have sole legal custody of their child. Respondent will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their child as dependents for tax purposes."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Maria Palmer",
+        "respondent": "Min Palmer",
+        "case_number": "02D08-2604-DC-745890",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Maria Palmer",
+        "respondent": "Min Palmer",
+        "case_number": "02D08-2604-DC-745890",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": false
+        }
+      ],
+      "text": null
+    }
+  ]
+}

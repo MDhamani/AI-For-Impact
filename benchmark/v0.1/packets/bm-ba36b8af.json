@@ -1,0 +1,88 @@
+{
+  "packet_id": "bm-ba36b8af",
+  "metadata": {
+    "petition_filed": "2026-04-03",
+    "packet_filed": "2026-08-07",
+    "support_ordered": true,
+    "service_method": "sheriff",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Leah Walsh",
+        "respondent": "Carlos Walsh",
+        "case_number": "02D08-2604-DC-403069",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Leah Walsh",
+        "respondent": "Carlos Walsh",
+        "case_number": "02D08-2604-DC-403069",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their two children. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Respondent will pay weekly child support to Petitioner through the Indiana State Central Collection Unit. The marital residence will be sold and the net proceeds divided equally. Each party is responsible for the credit card accounts in their own name. The parties will alternate claiming their two children as dependents for tax purposes. Respondent owes a child support arrearage of $18,750, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Leah Walsh",
+        "respondent": "Carlos Walsh",
+        "case_number": "02D08-2604-DC-403069",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Leah Walsh",
+        "respondent": "Carlos Walsh",
+        "case_number": "02D08-2604-DC-403069",
+        "court": "Allen Superior Court 8"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    }
+  ]
+}

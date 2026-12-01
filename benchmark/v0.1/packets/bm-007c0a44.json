@@ -1,0 +1,84 @@
+{
+  "packet_id": "bm-007c0a44",
+  "metadata": {
+    "petition_filed": "2026-02-19",
+    "packet_filed": "2026-08-05",
+    "support_ordered": true,
+    "service_method": "certified_mail",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Hannah Palmer",
+        "respondent": "Leah Hughes",
+        "case_number": "02C01-2602-DC-894523",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Hannah Palmer",
+        "respondent": "Leah Hughes",
+        "case_number": "02C01-2602-DC-894523",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "child_support_obligation_worksheet",
+      "caption": {
+        "petitioner": "Hannah Palmer",
+        "respondent": "Leah Hughes",
+        "case_number": "02C01-2602-DC-894523",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Hannah Palmer",
+        "respondent": "Leah Hughes",
+        "case_number": "02C01-2602-DC-894523",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "The parties will share joint legal custody of their two children. Petitioner will have primary physical custody. The parties will follow the written parenting time schedule they both signed. Petitioner will pay weekly child support to Respondent through the Indiana State Central Collection Unit. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their two children as dependents for tax purposes."
+    }
+  ]
+}

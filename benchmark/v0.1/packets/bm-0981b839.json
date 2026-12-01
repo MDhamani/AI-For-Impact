@@ -1,0 +1,79 @@
+{
+  "packet_id": "bm-0981b839",
+  "metadata": {
+    "petition_filed": "2026-01-23",
+    "packet_filed": "2026-03-23",
+    "support_ordered": true,
+    "service_method": "process_server",
+    "representation": "both_self"
+  },
+  "documents": [
+    {
+      "type": "petition",
+      "caption": {
+        "petitioner": "Olivia Hernandez",
+        "respondent": "Robin Hernandez",
+        "case_number": "02C01-2601-DC-201512",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "settlement_agreement_and_decree",
+      "caption": {
+        "petitioner": "Olivia Hernandez",
+        "respondent": "Robin Hernandez",
+        "case_number": "02C01-2601-DC-201512",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": "Respondent will have sole legal custody of their three children. Petitioner will have primary physical custody. Respondent will have parenting time on alternating weekends and one evening each week. Respondent will pay child support to Petitioner each week, starting the first Friday after the decree. Each party keeps the personal property now in their possession. Each party pays the debts in their own name. The parties will alternate claiming their three children as dependents for tax purposes. Respondent owes a child support arrearage of $16,800, and judgment is entered against Respondent for that amount."
+    },
+    {
+      "type": "verified_waiver",
+      "caption": {
+        "petitioner": "Olivia Hernandez",
+        "respondent": "Robin Hernandez",
+        "case_number": "02C01-2601-DC-201512",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [
+        {
+          "party": "petitioner",
+          "signed": true
+        },
+        {
+          "party": "respondent",
+          "signed": true
+        }
+      ],
+      "text": null
+    },
+    {
+      "type": "notice_of_judgment",
+      "caption": {
+        "petitioner": "Olivia Hernandez",
+        "respondent": "Robin Hernandez",
+        "case_number": "02C01-2601-DC-201512",
+        "court": "Allen Circuit Court"
+      },
+      "signatures": [],
+      "text": null
+    }
+  ]
+}
