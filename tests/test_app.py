@@ -144,6 +144,59 @@ def test_guide_opens_on_your_own_role(env, role):
     assert at.session_state["guide-role"] == role
 
 
+def just_logged_in(name="Alice", role="reviewer") -> AppTest:
+    """main.py as it runs right after the login button."""
+    at = AppTest.from_file(str(APP / "main.py"), default_timeout=TIMEOUT)
+    at.session_state["user"] = {"name": name, "role": role}
+    at.session_state["just_logged_in"] = True
+    return at.run()
+
+
+def progress_text(at) -> str:
+    return at.get("progress")[0].proto.text if at.get("progress") else ""
+
+
+def test_first_login_opens_the_walkthrough_then_skip_lands_on_work(env):
+    at = just_logged_in()
+    assert not at.exception
+    assert progress_text(at).startswith("Step 1 of")
+    assert "Back" in labels(at) and next(b for b in at.button if b.label == "Back").disabled
+    press(at, "Next")
+    assert progress_text(at).startswith("Step 2 of")
+    press(at, "Back")
+    assert progress_text(at).startswith("Step 1 of")
+    press(at, "Skip guide")
+    assert not at.exception and "walkthrough" not in at.session_state
+    assert at.title[0].value == "Review"
+    store = open_store(env)
+    assert store.has_seen_guide("Alice", "reviewer") and not store.has_seen_guide("Alice", "admin")
+    store.close()
+
+
+def test_walkthrough_finish_marks_seen_and_next_login_skips_it(env):
+    at = just_logged_in(role="admin")
+    while "Finish" not in labels(at):
+        press(at, "Next")
+    press(at, "Finish")
+    assert not at.exception and at.title[0].value == "Intake"
+    again = just_logged_in(role="admin")
+    assert not again.exception and not progress_text(again) and again.title[0].value == "Intake"
+
+
+def test_walkthrough_steps_cover_every_role_heading():
+    text = (APP / "views" / "guide.py").read_text(encoding="utf-8")
+    # each role guide's '#### ' headings become steps, after one welcome step
+    for name in ("REVIEWER", "ADJUDICATOR", "ADMIN"):
+        block = text.split(f'{name} = """', 1)[1].split('"""', 1)[0]
+        assert block.count("\n#### ") >= 3, name
+
+
+def test_replay_walkthrough_from_the_guide_page(env):
+    at = page("guide", "reviewer").run()
+    press(at, "Replay walkthrough")
+    assert not at.exception and progress_text(at).startswith("Step 1 of")
+
+
 def test_guide_needs_login(env):
     at = page("guide").run()
     assert not at.exception and at.error

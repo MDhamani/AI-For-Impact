@@ -43,8 +43,18 @@ if user:
 else:
     pages = [view("login", "Login", default=True)]
 nav = st.navigation(pages)
-# right after login, land on the role's working page instead of staying on Account
+if user:
+    # the guide's Finish/Skip sends people here
+    st.session_state["home"] = names[0]
+# right after login: first time for this name + role opens the walkthrough, otherwise
+# land on the role's working page instead of staying on Account
 if st.session_state.pop("just_logged_in", False):
+    with common.open_store() as store:
+        first_time = not store.has_seen_guide(user["name"], user["role"])
+    if first_time:
+        st.session_state["walkthrough"] = True
+        st.session_state["walkthrough-step"] = 0
+        st.switch_page("views/guide.py")
     st.switch_page(pages[0])
 
 with st.sidebar:

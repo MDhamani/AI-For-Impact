@@ -134,6 +134,13 @@ CREATE TABLE IF NOT EXISTS taxonomy_edits (
     new_value TEXT,
     reason TEXT
 );
+-- who has finished or skipped the first-login walkthrough; UI state, not study data
+CREATE TABLE IF NOT EXISTS guide_seen (
+    name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    seen_at TEXT NOT NULL,
+    PRIMARY KEY (name, role)
+);
 CREATE INDEX IF NOT EXISTS idx_runs_packet ON runs(packet_id);
 CREATE INDEX IF NOT EXISTS idx_flags_run ON flags(run_id);
 CREATE INDEX IF NOT EXISTS idx_annotations_flag ON annotations(flag_id);
@@ -890,3 +897,19 @@ class Store:
             "SELECT * FROM comments WHERE review_id = ?", (review_id,)
         ).fetchone()
         return dict(row) if row else None
+
+    # first-login walkthrough (dashboard only)
+
+    def has_seen_guide(self, name: str, role: str) -> bool:
+        row = self._conn.execute(
+            "SELECT 1 FROM guide_seen WHERE name = ? AND role = ?", (name, role)
+        ).fetchone()
+        return row is not None
+
+    def mark_guide_seen(self, name: str, role: str) -> None:
+        """Record that this name + role finished or skipped the walkthrough. Repeats are no-ops."""
+        with self._tx():
+            self._conn.execute(
+                "INSERT OR IGNORE INTO guide_seen (name, role, seen_at) VALUES (?, ?, ?)",
+                (name, role, self._stamp()),
+            )

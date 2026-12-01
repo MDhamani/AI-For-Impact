@@ -155,16 +155,77 @@ Three tabs:
 
 GUIDES = {"reviewer": REVIEWER, "adjudicator": ADJUDICATOR, "admin": ADMIN}
 
-with st.container(border=True):
-    st.markdown("**Ground rules for everyone**")
-    st.markdown(GROUND_RULES)
 
-# your own role first; the others are readable too, since none of this is secret
-role = st.segmented_control(
-    "Guide for",
-    list(GUIDES),
-    default=user["role"],
-    format_func=common.ROLE_LABELS.get,
-    key="guide-role",
-)
-st.markdown(GUIDES[role or user["role"]])
+def split_steps(text: str) -> tuple[str, list[tuple[str, str]]]:
+    """A role guide as (intro, [(heading, body), ...]), split on its '#### ' headings.
+
+    The walkthrough shows one heading per screen, so the guide stays plain markdown to edit.
+    """
+    intro, *sections = text.split("\n#### ")
+    return intro.strip(), [tuple(s.split("\n", 1)) for s in sections]
+
+
+def walkthrough_steps(role: str) -> list[tuple[str, str]]:
+    intro, steps = split_steps(GUIDES[role])
+    welcome = f"{intro}\n\n**Ground rules for everyone**\n{GROUND_RULES}"
+    return [("Welcome", welcome), *steps]
+
+
+def finish_walkthrough() -> None:
+    """Finish or skip: remember it for this name + role, then go to the role's working page."""
+    with common.open_store() as store:
+        store.mark_guide_seen(user["name"], user["role"])
+    st.session_state.pop("walkthrough", None)
+    st.session_state.pop("walkthrough-step", None)
+    st.switch_page(f"views/{st.session_state.get('home', 'login')}.py")
+
+
+def show_walkthrough() -> None:
+    steps = walkthrough_steps(user["role"])
+    i = min(st.session_state.get("walkthrough-step", 0), len(steps) - 1)
+    title, body = steps[i]
+    st.progress((i + 1) / len(steps), text=f"Step {i + 1} of {len(steps)}")
+    with st.container(border=True):
+        st.subheader(title)
+        st.markdown(body)
+    with st.container(horizontal=True, vertical_alignment="center"):
+        if st.button("Back", icon=":material/arrow_back:", disabled=i == 0):
+            st.session_state["walkthrough-step"] = i - 1
+            st.rerun()
+        if i < len(steps) - 1:
+            if st.button("Next", type="primary", icon=":material/arrow_forward:", icon_position="right"):
+                st.session_state["walkthrough-step"] = i + 1
+                st.rerun()
+        elif st.button("Finish", type="primary", icon=":material/check:"):
+            finish_walkthrough()
+        st.space("stretch")
+        # visible on every step: someone who'd rather explore shouldn't be trapped in a tour
+        if st.button("Skip guide", type="tertiary"):
+            finish_walkthrough()
+
+
+def show_reference() -> None:
+    with st.container(border=True):
+        st.markdown("**Ground rules for everyone**")
+        st.markdown(GROUND_RULES)
+    with st.container(horizontal=True, vertical_alignment="bottom"):
+        # your own role first; the others are readable too, since none of this is secret
+        role = st.segmented_control(
+            "Guide for",
+            list(GUIDES),
+            default=user["role"],
+            format_func=common.ROLE_LABELS.get,
+            key="guide-role",
+        )
+        st.space("stretch")
+        if st.button("Replay walkthrough", icon=":material/replay:"):
+            st.session_state["walkthrough"] = True
+            st.session_state["walkthrough-step"] = 0
+            st.rerun()
+    st.markdown(GUIDES[role or user["role"]])
+
+
+if st.session_state.get("walkthrough"):
+    show_walkthrough()
+else:
+    show_reference()
