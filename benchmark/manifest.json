@@ -1,0 +1,23 @@
+{
+  "benchmark_version": "0.1.0",
+  "taxonomy_version": "0.1.0",
+  "seed": 20261113,
+  "generator_commit": "32380a8ee327e9d1e8786271b621ec87c1f2f591",
+  "created": "2026-12-01",
+  "packet_count": 260,
+  "counts": {
+    "clean": 60,
+    "single_defect": 180,
+    "multi_defect": 20
+  },
+  "per_code": {
+    "D1": 40,
+    "D13": 39,
+    "D2": 39,
+    "D4": 33,
+    "D5": 33,
+    "D7": 39
+  },
+  "packets_sha256": "84c8dedb2139fc1a585465b36d1ed676746bc1a6b6c21b29a6484837d5fc0398",
+  "labels_sha256": "3c5f538026c3629c3b7506a5cc4350083a010b06e9a895a64a7121378457eef9"
+}
