@@ -197,6 +197,39 @@ def test_replay_walkthrough_from_the_guide_page(env):
     assert not at.exception and progress_text(at).startswith("Step 1 of")
 
 
+def test_leaving_the_walkthrough_counts_as_skipping(env):
+    at = just_logged_in()
+    assert progress_text(at).startswith("Step 1 of")
+    at.switch_page("views/review.py").run()
+    assert not at.exception and "walkthrough" not in at.session_state
+    store = open_store(env)
+    assert store.has_seen_guide("Alice", "reviewer")
+    store.close()
+
+
+def test_login_survives_a_store_error_in_the_guide_check(env, monkeypatch):
+    import sqlite3
+
+    def boom(self, name, role):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(Store, "has_seen_guide", boom)
+    at = just_logged_in()
+    assert not at.exception and at.title[0].value == "Review"
+
+
+def test_newest_phase_a_uses_created_not_mtime(tmp_path):
+    import os
+
+    old = tmp_path / "phase-a-0.1.0-bbb.json"
+    new = tmp_path / "phase-a-0.1.0-aaa.json"
+    old.write_text(json.dumps({"created": "2026-11-01T00:00:00+00:00"}), encoding="utf-8")
+    new.write_text(json.dumps({"created": "2026-12-01T00:00:00+00:00"}), encoding="utf-8")
+    # a clone gives every file the same mtime; make the older one look newer on disk
+    os.utime(new, (1, 1))
+    assert common.newest_phase_a(tmp_path) == new
+
+
 def test_guide_needs_login(env):
     at = page("guide").run()
     assert not at.exception and at.error

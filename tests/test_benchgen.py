@@ -172,3 +172,10 @@ def test_write_refuses_a_non_empty_dir(bench, tmp_path):
     write(bench, tmp_path)
     with pytest.raises(SystemExit):
         write(bench, tmp_path)
+
+
+def test_write_refuses_an_existing_manifest_with_no_packets(bench, tmp_path):
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(SystemExit):
+        write(bench, tmp_path)
+    assert (tmp_path / "manifest.json").read_text(encoding="utf-8") == "{}"

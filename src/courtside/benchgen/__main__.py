@@ -89,6 +89,10 @@ def write(bench: Benchmark, out: Path, commit: str = "unknown") -> Manifest:
     if packet_dir.exists() and any(packet_dir.iterdir()):
         # stale files would silently change the hash, so refuse rather than mix sets
         sys.exit(f"{packet_dir} is not empty; pick a fresh --out directory.")
+    for existing in (out / "manifest.json", version_dir / "labels.json"):
+        if existing.exists():
+            # never overwrite a committed manifest or labels file, even with no packets beside it
+            sys.exit(f"{existing} already exists; pick a fresh --out directory.")
     packet_dir.mkdir(parents=True, exist_ok=True)
 
     for packet in bench.packets:

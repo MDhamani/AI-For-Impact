@@ -6,6 +6,8 @@ One app, role-based pages (ADR 0013). Pages a role can't use are not in the menu
 page also checks the role itself in case it is reached directly.
 """
 
+import sqlite3
+
 import streamlit as st
 
 from courtside.app import common
@@ -49,13 +51,27 @@ if user:
 # right after login: first time for this name + role opens the walkthrough, otherwise
 # land on the role's working page instead of staying on Account
 if st.session_state.pop("just_logged_in", False):
-    with common.open_store() as store:
-        first_time = not store.has_seen_guide(user["name"], user["role"])
+    try:
+        with common.open_store() as store:
+            first_time = not store.has_seen_guide(user["name"], user["role"])
+    except sqlite3.Error:
+        # the walkthrough is a nicety; a store problem shouldn't block login
+        first_time = False
     if first_time:
         st.session_state["walkthrough"] = True
         st.session_state["walkthrough-step"] = 0
         st.switch_page("views/guide.py")
     st.switch_page(pages[0])
+# leaving the walkthrough for another page counts as skipping it, so the Guide page
+# shows the reference next time instead of resuming the tour
+if user and st.session_state.get("walkthrough") and nav.url_path != "guide":
+    st.session_state.pop("walkthrough", None)
+    st.session_state.pop("walkthrough-step", None)
+    try:
+        with common.open_store() as store:
+            store.mark_guide_seen(user["name"], user["role"])
+    except sqlite3.Error:
+        pass
 
 with st.sidebar:
     if user:

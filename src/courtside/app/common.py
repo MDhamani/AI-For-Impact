@@ -207,9 +207,20 @@ def fmt_llm(summary: dict | None) -> str | None:
     return "; ".join(x for x in (counts, summary["model"], summary["prompt_version"]) if x)
 
 
+def _phase_a_created(path: Path) -> str:
+    # unreadable files sort first; summarize_phase_a reports them if one is ever picked
+    try:
+        return str(json.loads(path.read_text(encoding="utf-8")).get("created", ""))
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
 def newest_phase_a(directory: Path) -> Path | None:
-    """The most recently written phase-a-*.json, or None."""
-    files = sorted(directory.glob("phase-a-*.json"), key=lambda p: p.stat().st_mtime)
+    """The phase-a-*.json with the latest 'created' time inside it, or None.
+
+    Not file mtime: a git clone (e.g. on Streamlit Cloud) gives every file the same mtime.
+    """
+    files = sorted(directory.glob("phase-a-*.json"), key=lambda p: (_phase_a_created(p), p.name))
     return files[-1] if files else None
 
 
