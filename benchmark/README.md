@@ -6,10 +6,16 @@ share: it hashes packets and never touches labels.
 
 ## Run
 ```
-uv run python -m courtside.benchgen --seed <seed> --out benchmark/output
+uv run python -m courtside.benchgen --seed <seed> --out benchmark
 ```
-Commit first. The manifest records `generator_commit`, and `generator_dirty: true` means
-that commit alone can't reproduce the set.
+Commit first: the run refuses if `src/` has uncommitted changes, because the manifest records
+one `generator_commit` that must reproduce the set. Output follows the handoff contract
+(`docs/architecture/benchmark-contract.md`): `manifest.json`, `v0.1/packets/`, `v0.1/labels.json`.
+
+The writer was moved to the contract format after `rules-v0.1`. Planting (`generate.py`,
+`variants.py`) is unchanged from `24b7d86`, and the packets are the same: their canonical hash
+(`courtside.packetset.packet_set_sha256`) for seed 20261113 is
+`1b5e42d928542bcdf4b29bace4314c0e944868af04a5490f7e0352c4358bb4b9` both before and after.
 
 ## Planting mechanism
 1. `build.build_clean` makes a packet that passes all six MVP checks.

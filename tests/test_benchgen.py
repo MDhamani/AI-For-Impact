@@ -15,6 +15,9 @@ from courtside.benchgen.build import CLEAN_MIN_GAP
 from courtside.benchgen.variants import MVP_CODES
 from courtside.packet import DocType, Packet
 from courtside.packetset import load_packet_dir, packet_set_sha256
+from courtside.benchmark import hash_file, hash_packet_set, load_labels
+from courtside.eval import load_benchmark
+from courtside.taxonomy import load_taxonomy
 
 SEED = 20261113
 
@@ -139,17 +142,30 @@ def test_hash_ignores_file_order(bench):
 
 
 def test_write_round_trips_and_manifest_has_no_labels(bench, tmp_path):
-    data = write(bench, tmp_path)
-    assert data["packet_set_sha256"] == packet_set_sha256(load_packet_dir(tmp_path / "packets"))
-    assert data["packet_count"] == 260
-    assert data["per_code"]["D1"]["single"] == 30
+    manifest = write(bench, tmp_path)
+    packets = tmp_path / "v0.1" / "packets"
+    # same packets as in memory, and the contract hashes match the files
+    assert packet_set_sha256(load_packet_dir(packets)) == packet_set_sha256(bench.packets)
+    assert manifest.packets_sha256 == hash_packet_set(packets)
+    assert manifest.labels_sha256 == hash_file(tmp_path / "v0.1" / "labels.json")
+    assert manifest.packet_count == 260
+    assert manifest.counts.model_dump() == {"clean": 60, "single_defect": 180, "multi_defect": 20}
+    # per_code counts multi-defect instances too, so every code has at least its 30 singles
+    assert set(manifest.per_code) == set(MVP_CODES) and min(manifest.per_code.values()) >= 30
 
     text = (tmp_path / "manifest.json").read_text(encoding="utf-8")
     for leak in ("variant", "held_out", "bm-"):
         assert leak not in text
 
-    labels = json.loads((tmp_path / "labels.json").read_text(encoding="utf-8"))
-    assert len(labels) == 260
+    labels = load_labels(tmp_path / "v0.1" / "labels.json")
+    assert len(labels.packets) == 260
+
+
+def test_written_benchmark_loads_in_the_scorer(bench, tmp_path):
+    # the end-to-end contract check: the scorer's own loader accepts what the generator wrote
+    write(bench, tmp_path)
+    manifest, labels, packets = load_benchmark(tmp_path, load_taxonomy())
+    assert len(packets) == manifest.packet_count == len(labels.packets)
 
 
 def test_write_refuses_a_non_empty_dir(bench, tmp_path):

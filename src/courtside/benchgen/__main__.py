@@ -1,11 +1,14 @@
-"""Write the benchmark to disk.
+"""Write the benchmark to disk in the handoff-contract layout (benchmark contract v0.1 §2–§5).
 
-    uv run python -m courtside.benchgen --seed 20261113 --out benchmark/output
+    uv run python -m courtside.benchgen --seed 20261113 --out benchmark
 
 Writes:
-- packets/<packet_id>.json   the packets the pre-scan sees
-- labels.json                planted codes, variants, held-out flags (private until rules-v0.1)
-- manifest.json              seed, generator commit, packet-set SHA-256, counts (public, no labels)
+- <out>/v0.1/packets/<packet_id>.json   the packets the pre-scan sees
+- <out>/v0.1/labels.json                planted codes, documents, held-out flags (BenchmarkLabels)
+- <out>/manifest.json                   seed, generator commit, counts, both hashes (Manifest, no labels)
+
+Only the writer follows the contract; planting stays in generate.py and variants.py, so the
+packets are the same ones the generator made before the format change.
 """
 
 import argparse
@@ -13,12 +16,21 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
-from courtside.benchgen.build import TODAY
 from courtside.benchgen.generate import Benchmark, generate
-from courtside.benchgen.variants import MVP_CODES
-from courtside.packetset import load_packet_dir, packet_set_sha256
+from courtside.benchmark import (
+    BenchmarkLabels,
+    Counts,
+    Manifest,
+    PacketLabel,
+    PlantedDefect,
+    hash_file,
+    hash_packet_set,
+)
+from courtside.eval import version_dir_name
+from courtside.taxonomy import load_taxonomy
 
 BENCHMARK_VERSION = "0.1.0"
 
@@ -32,29 +44,48 @@ def git(*args: str) -> str:
         return "unknown"
 
 
-def manifest(bench: Benchmark, sha256: str) -> dict:
-    per_code = {code: Counter() for code in MVP_CODES}
-    for label in bench.labels:
-        for defect in label.defects:
-            per_code[defect.code][label.set] += 1
-    return {
-        "benchmark_version": BENCHMARK_VERSION,
-        "seed": bench.seed,
-        "today": TODAY.isoformat(),
-        "generator_commit": git("rev-parse", "HEAD"),
-        # a dirty tree means the commit alone can't reproduce the set
-        "generator_dirty": git("status", "--porcelain", "--", "src") not in ("", "unknown"),
-        "packet_set_sha256": sha256,
-        "packet_count": len(bench.packets),
-        "sets": dict(Counter(label.set for label in bench.labels)),
-        "per_code": {
-            code: {"single": c["single"], "multi": c["multi"]} for code, c in per_code.items()
-        },
-    }
+def contract_labels(bench: Benchmark, taxonomy_version: str) -> BenchmarkLabels:
+    """The generator's labels in the contract's shape. Validation checks every document name."""
+    return BenchmarkLabels(
+        benchmark_version=BENCHMARK_VERSION,
+        taxonomy_version=taxonomy_version,
+        packets=[
+            PacketLabel(
+                packet_id=label.packet_id,
+                planted=[
+                    PlantedDefect(
+                        code=d.code, document=d.document, held_out=d.held_out, variant=d.variant
+                    )
+                    for d in label.defects
+                ],
+            )
+            for label in sorted(bench.labels, key=lambda l: l.packet_id)
+        ],
+    )
 
 
-def write(bench: Benchmark, out: Path) -> dict:
-    packet_dir = out / "packets"
+def contract_manifest(
+    bench: Benchmark, labels: BenchmarkLabels, packets_sha256: str, labels_sha256: str, commit: str
+) -> Manifest:
+    sizes = Counter(min(len(p.planted), 2) for p in labels.packets)
+    per_code = Counter(d.code for p in labels.packets for d in p.planted)
+    return Manifest(
+        benchmark_version=BENCHMARK_VERSION,
+        taxonomy_version=labels.taxonomy_version,
+        seed=bench.seed,
+        generator_commit=commit,
+        created=date.today(),
+        packet_count=len(bench.packets),
+        counts=Counts(clean=sizes[0], single_defect=sizes[1], multi_defect=sizes[2]),
+        per_code=dict(sorted(per_code.items())),
+        packets_sha256=packets_sha256,
+        labels_sha256=labels_sha256,
+    )
+
+
+def write(bench: Benchmark, out: Path, commit: str = "unknown") -> Manifest:
+    version_dir = out / version_dir_name(BENCHMARK_VERSION)
+    packet_dir = version_dir / "packets"
     if packet_dir.exists() and any(packet_dir.iterdir()):
         # stale files would silently change the hash, so refuse rather than mix sets
         sys.exit(f"{packet_dir} is not empty; pick a fresh --out directory.")
@@ -64,24 +95,29 @@ def write(bench: Benchmark, out: Path) -> dict:
         path = packet_dir / f"{packet.packet_id}.json"
         path.write_text(packet.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
-    labels = [label.model_dump() for label in sorted(bench.labels, key=lambda l: l.packet_id)]
-    (out / "labels.json").write_text(json.dumps(labels, indent=2) + "\n", encoding="utf-8")
+    labels = contract_labels(bench, load_taxonomy().taxonomy_version)
+    labels_path = version_dir / "labels.json"
+    labels_path.write_text(labels.model_dump_json(indent=2) + "\n", encoding="utf-8")
 
-    # hash what's on disk, so the manifest proves the files round-trip
-    sha256 = packet_set_sha256(load_packet_dir(packet_dir))
-    data = manifest(bench, sha256)
-    (out / "manifest.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-    return data
+    # hash the files on disk with the contract's functions, the same ones the scorer uses
+    manifest = contract_manifest(
+        bench, labels, hash_packet_set(packet_dir), hash_file(labels_path), commit
+    )
+    (out / "manifest.json").write_text(manifest.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    return manifest
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="courtside.benchgen", description=__doc__.split("\n")[0])
     parser.add_argument("--seed", type=int, required=True)
-    parser.add_argument("--out", type=Path, default=Path("benchmark/output"))
+    parser.add_argument("--out", type=Path, default=Path("benchmark"))
     args = parser.parse_args()
 
-    data = write(generate(args.seed), args.out)
-    print(json.dumps(data, indent=2))
+    # the manifest names one commit, so that commit alone must reproduce the set
+    if git("status", "--porcelain", "--", "src") not in ("",):
+        sys.exit("src/ has uncommitted changes (or git is unavailable); commit first.")
+    manifest = write(generate(args.seed), args.out, commit=git("rev-parse", "HEAD"))
+    print(json.dumps(json.loads(manifest.model_dump_json()), indent=2))
 
 
 if __name__ == "__main__":
