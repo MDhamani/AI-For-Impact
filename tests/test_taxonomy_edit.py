@@ -434,7 +434,7 @@ def verified_source_index(code):
 def test_verified_source_pinpoint_change_refused(tdir, store):
     d4 = next(c for c in CURRENT.codes if c.code == "D4")
     new = change_source(CURRENT, "D4", index=verified_source_index(d4), pinpoint="(Z)")
-    refused(tdir, store, new, "this source is verified; ask a developer to re-verify the citation")
+    refused(tdir, store, new, "only a developer can change it")
 
 
 def test_verified_source_url_change_is_allowed(tdir, store):
@@ -477,7 +477,7 @@ def test_logged_versions_are_not_unlogged(tdir, store):
 def test_apply_edit_refused_while_a_version_has_no_log(tdir, store):
     write_version(tdir, "0.1.1")
     latest = load_taxonomy(te.latest_taxonomy_path(tdir))
-    with pytest.raises(TaxonomyEditError, match="0.1.1 has no edit log; ask a developer"):
+    with pytest.raises(TaxonomyEditError, match="0.1.1 of the reason code list has no change history; ask a developer"):
         apply_edit(latest, change(latest, "D4", title="Q"), "Dana", "r", tdir, store)
     assert store.taxonomy_edits() == []
 

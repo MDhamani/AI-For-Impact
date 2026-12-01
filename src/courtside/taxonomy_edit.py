@@ -195,7 +195,7 @@ def _refuse_locked(old: Taxonomy, new: Taxonomy) -> None:
                 )
             if was.verified and was.pinpoint != now.pinpoint:
                 raise TaxonomyEditError(
-                    f"{c.code}: this source is verified; ask a developer to re-verify the citation."
+                    f"{c.code}: this source has been checked against the official text, so only a developer can change it."
                 )
         # a source the admin adds starts unverified
         if any(src.verified for src in added):
@@ -208,7 +208,7 @@ def _refuse_bad_new_codes(old: Taxonomy, new: Taxonomy) -> None:
     known = {c.code for c in old.codes}
     for c in (c for c in new.codes if c.code not in known):
         if not all(v.strip() for v in (c.code, c.title, c.defect, c.outcome, c.comment_template)):
-            raise TaxonomyEditError("A new code needs an ID, title, defect, outcome and comment wording.")
+            raise TaxonomyEditError("A new code needs a code ID, a title, what the problem is, what happens to the filing, and comment wording.")
         if c.tier not in _ADMIN_TIERS:
             raise TaxonomyEditError(f"{c.code}: a new code must be in tier B, C or D.")
         if c.method.value != "manual":
@@ -244,7 +244,7 @@ def check_not_stale(current: Taxonomy, taxonomy_dir: Path) -> None:
     latest = load_taxonomy(latest_taxonomy_path(taxonomy_dir))
     if latest.taxonomy_version != current.taxonomy_version:
         raise TaxonomyEditError(
-            f"The taxonomy is now version {latest.taxonomy_version} (you edited "
+            f"Someone else saved first: the reason code list is now version {latest.taxonomy_version} (you edited "
             f"{current.taxonomy_version}). Reload the page and try again."
         )
 
@@ -274,7 +274,7 @@ def apply_edit(
         raise TaxonomyEditError("Give a reason for the change.")
     orphans = unlogged_versions(taxonomy_dir, store)
     if orphans:
-        raise TaxonomyEditError(f"Version {orphans[0]} has no edit log; ask a developer.")
+        raise TaxonomyEditError(f"Version {orphans[0]} of the reason code list has no change history; ask a developer.")
     check_not_stale(current, taxonomy_dir)
     # drafts built with model_copy skip validation, so the ADR 0008 validators run again here
     try:
@@ -321,7 +321,7 @@ def apply_edit(
     except sqlite3.Error as exc:
         if wrote:
             path.unlink(missing_ok=True)
-        raise TaxonomyEditError("The edit log refused the change, so nothing was saved.") from exc
+        raise TaxonomyEditError("The change history couldn't record this change, so nothing was saved.") from exc
     except OSError as exc:
         raise TaxonomyEditError("The new version file couldn't be written, so nothing was saved.") from exc
     return version

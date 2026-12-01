@@ -39,9 +39,9 @@ st.logo(
 user = common.current_user()
 if user:
     names = ROLE_PAGES[user["role"]]
-    pages = [view(n, n.title(), default=(i == 0)) for i, n in enumerate(names)]
-    pages.append(view("guide", "Guide"))
-    pages.append(view("login", "Account"))
+    pages = [view(n, common.PAGE_TITLES[n], default=(i == 0)) for i, n in enumerate(names)]
+    pages.append(view("guide", common.PAGE_TITLES["guide"]))
+    pages.append(view("login", common.PAGE_TITLES["login"]))
 else:
     pages = [view("login", "Login", default=True)]
 nav = st.navigation(pages)
@@ -78,7 +78,7 @@ with st.sidebar:
         st.markdown(f":material/account_circle: **{user['name']}**")
         st.badge(common.ROLE_LABELS[user["role"]], color="primary")
     # always say what data this is; a production tool states its environment
-    st.badge("Demo · synthetic data only", icon=":material/science:", color="blue")
+    st.badge("Demo: all packets are made up", icon=":material/science:", color="blue")
     # Streamlit only shows the collapse button on hover, so say where it is
     st.caption(":material/keyboard_double_arrow_left: Hide this menu with « at its top right.")
 nav.run()

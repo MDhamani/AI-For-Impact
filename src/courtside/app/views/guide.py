@@ -13,144 +13,163 @@ if user is None:
     st.error("Please log in first.")
     st.stop()
 
-common.page_header("guide", "Guide", "How to use Courtside Assist, screen by screen.")
+common.page_header(
+    "guide",
+    common.PAGE_TITLES["guide"],
+    "How to use Courtside Assist, screen by screen. Button names are written exactly as they appear.",
+)
 
 GROUND_RULES = """
-- **The AI never rejects a filing.** It raises flags; a person decides every outcome.
-- **Completeness, not substance.** Codes ask whether something is present, missing or consistent
-  across documents. Nobody codes whether the terms are fair.
-- **Every code cites its source.** You'll see the rule, guideline, statute or form under each code.
-- **Everything is logged:** who reviewed, which model version ran, what was flagged and decided.
-- **Demo only.** Every packet is synthetic, and your login is self-declared.
+- **The AI never rejects a filing.** It only flags possible problems; a person decides every outcome.
+- **Paperwork, not fairness.** A reason code asks whether something is there, missing, or
+  consistent across documents. Nobody judges whether the divorce terms are fair.
+- **Every reason code cites its source.** Under each one you'll see the court rule, guideline,
+  law or form it comes from.
+- **Everything is recorded:** who reviewed, which version of the AI ran, what it flagged and what
+  was decided.
+- **This is a demo.** Every packet is made up, and anyone can log in with any name.
 """
 
 REVIEWER = """
-Your job: decide which codes apply to a packet **before** you see what the AI flagged, then
-respond to the flags you didn't expect.
+Your job: check a packet yourself **before** you see what the AI flagged, then decide on any
+problems the AI flagged that you didn't.
 
 #### 1. Pick a packet
-On **Review**, choose a packet from **Sampled packets to review**. A yellow banner warns that a
-started review can't be cancelled. Tick **I understand this review must be completed and
-locked**, then press **:material/play_arrow: Start blind review**.
+On **Review**, choose a packet from **Packets waiting for review**. A yellow banner warns that a
+started review can't be cancelled. Tick **I understand I must finish this review once I start**,
+then press **:material/play_arrow: Start review**.
 
 #### 2. Read the packet
-The page switches to **Blind pass: packet demo-…**. Under a blue note saying the AI's flags are
-hidden, you'll see a summary table (filing dates, support, service, representation), then each
-document as a numbered section (**1. Petition**, **2. …**). Click a section to open it.
+The page now says **Step 1 of 2: your own check**. A blue note reminds you the AI's flags are
+hidden. Below it is a summary table (filing dates, child support, how the respondent was served,
+lawyers), then each document as a numbered section (**1. Petition**, **2. …**). Click a section to
+open it. Each document shows its caption (the heading with the names and case number), who signed
+it, and its text.
 
-#### 3. Tick the codes that apply
-Below the packet is the checklist, grouped by tier. Each code shows its title, what the defect
-looks like, and its sources. Tick every one that applies.
-- Ticks are saved only when you lock. If you leave the page before locking, they're lost.
-- Found a problem that fits no code? Tick **A defect here doesn't fit any code** and describe it
-  in **Comment (optional)**.
+#### 3. Tick the problems you find
+Below the packet is the list of reason codes, in groups (for example, **Group D: the decree packet
+is incomplete**). Each code shows its title, what the problem looks like, and where it comes from.
+Tick every one you find in this packet.
+- Ticks are saved only when you submit. If you leave the page before that, they're lost.
+- Found a problem no code covers? Tick **I found a problem that no reason code covers** and
+  describe it in **Notes (optional)**.
 
-#### 4. Lock
-Tick **I understand the lock is permanent**, then press **:material/lock: Lock blind pass**.
-Your locked answers are what the study measures, so don't try to guess the AI.
+#### 4. Submit
+Tick **I understand I can't change these answers after submitting**, then press
+**:material/lock: Submit my answers**. These first answers are what the study measures, so answer
+honestly rather than guessing what the AI will say.
 
-#### 5. Respond to the reveal
-A green banner confirms the lock. Each card below is one AI flag on a code **you left unticked**.
-A card shows:
-- the code title, and where the AI looked (document / field)
-- the AI's evidence
-- for D7 only, an **AI note** such as *typo*, with a reason. It explains the flag; it never changes it.
+#### 5. Compare with the AI
+The page now says **Step 2 of 2: compare with the AI**. Each card is one problem the AI flagged
+that **you didn't tick**. A card shows:
+- the reason code, and where the AI looked (which document, which part)
+- what the AI found
+- for name and case-number problems (D7) only, an **AI explanation** such as *typo*, with a reason.
+  It helps you decide; it never changes the flag.
 
-Press **Accept flag (this code applies)** or **Dismiss flag (this code doesn't apply)**. The card
-then shows **Your decision: accepted** or **dismissed**, and you can still switch. No cards means
-the AI agreed with you.
+Press **Agree: the problem is there** or **Disagree: the problem isn't there**. The card then
+shows your decision, and you can still switch. No cards means the AI didn't flag anything you
+missed.
 
-#### 6. (Optional) change your own answer
-Open **Change one of your own answers (optional)**, pick the code, choose present or absent,
-and press **Save answer change**. This is allowed, but it is recorded separately from your blind
-answer: it shows how much the AI's flags sway reviewers.
+#### 6. (Optional) change one of your own answers
+Open **Change one of my answers (optional)**, pick the reason code, answer **Is this problem in the
+packet?**, and press **Save change**. This is allowed, but it's recorded separately from your
+first answer, so the study can see how much the AI sways people.
 
-#### 7. Finalize
-**:material/task_alt: Finalize review** stays grey until every card has a decision; a yellow line
-counts the ones left. After finalizing you'll see your final codes, each marked *your answer* or
-*AI flag you accepted*, with a comment template for each. Hover a template and click the copy
-icon to copy it. Press **Review another packet** to continue.
+#### 7. Finish
+**:material/task_alt: Finish review** stays grey until every card has a decision; a yellow line
+counts the ones left. After finishing you'll see your final reason codes, each marked *your own
+answer* or *AI flag you agreed with*, with comment wording you can copy into a note to the filer
+(hover over it and click the copy icon). Press **Review another packet** to continue.
 
-Past work is under **Finished reviews** at the bottom of the page. If you close the tab mid-review,
-the app reopens where you left off (except unlocked ticks).
+Past work is under **My finished reviews** at the bottom of the page. If you close the tab in the
+middle of a review, the app reopens where you left off (except ticks you hadn't submitted).
 """
 
 ADJUDICATOR = """
-Your job: settle disagreements between a reviewer and the AI **without knowing which answer is
-which**.
+Your job, as referee: settle disagreements between a reviewer and the AI, **without knowing which
+answer came from the AI**.
 
 #### 1. See what's waiting
-On **Adjudication**, only packets with a disagreement appear. Packets you reviewed yourself are
-never shown, so nobody grades their own work. *Nothing is waiting for you* means you're done.
+On **Settle disagreements**, only packets with a disagreement appear. Packets you reviewed yourself
+are never shown to you, so nobody judges their own work. *Nothing is waiting for you* means you're
+done for now.
 
-#### 2. Pick the item
-Choose a **Packet**, then a **Code**. Each disputed code on that packet is its own item.
+#### 2. Pick the disagreement
+Choose a **Packet**, then a **Reason code**. Each reason code in dispute on that packet is a separate
+decision.
 
 #### 3. Compare A and B
-The top shows the code's definition and sources, then the question *Does D… apply to this packet?*
-Two boxes, **Answer A** and **Answer B**, each say *present* or *absent*. One is the reviewer's,
-one is the AI's. The order is random, and stays the same if you come back.
+At the top is what the reason code means and where it comes from, then the question *Is this
+problem in the packet?* Two boxes, **Answer A** and **Answer B**, say *Problem is there* or
+*Problem isn't there*. One is the reviewer's answer and one is the AI's. The order is random, and
+stays the same if you come back.
 
 #### 4. Check the packet
-Scroll down for the packet itself, with the same summary table and numbered document sections
-the reviewer saw.
+Scroll down to read the packet, with the same summary table and numbered documents the reviewer saw.
 
 #### 5. Record your choice
 Under **Which answer is right?** choose **A** or **B**, then press
-**:material/how_to_vote: Record my choice**. The item leaves your list.
+**:material/how_to_vote: Record my choice**. That disagreement leaves your list.
 """
 
 ADMIN = """
-Your job: bring packets in, read the numbers, and keep the taxonomy current. You have three
-pages: **Intake**, **Metrics** and **Taxonomy**.
+Your job: load packets, see how well the AI is doing, and keep the reason codes up to date. You
+have three pages: **Load packets**, **Results** and **Reason codes**.
 
-#### Intake: bring packets in
-1. **Check the AI status line at the top.**
-   - A blue *LLM: not configured* box means D7 flags will arrive without an AI note. Nothing else
-     changes.
-   - A grey line naming the model means the note is on.
-2. **Set the Sampling rate.** It's the share of incoming packets sent to audit, drawn at random on
-   arrival, before the AI runs. *0.50* is about half; use *1.00* in a demo so every packet can be
+#### Load packets
+1. **Check the AI explanations line at the top.**
+   - A blue *AI explanations are off* box means name and case-number flags (D7) arrive without the
+     AI's short explanation. Everything else works the same.
+   - A grey *AI explanations are on* line means they're running.
+   - **Technical details** (click to open) shows the setup behind this, for developers.
+2. **Set Share of packets to review (%).** Each packet that arrives has this chance of being picked
+   for people to review. At *50*, about half are picked. Use *100* in a demo, so every packet can be
    reviewed.
-3. **Repeating a demo exactly?** Open **Advanced (reproducible demo)** and tick **Use a fixed
-   seed**. Leave it off for real runs.
-4. **Load packets.** Drag JSON files into **Packet JSON files** and press
-   **:material/upload_file: Load uploaded files**, or press **:material/folder_open: Load demo
-   samples**.
+3. **Repeating a demo exactly?** Open **Repeat an earlier demo exactly**, tick **Use the same random
+   picks every time**, and enter the **Random seed number** shown when that batch was loaded. Leave
+   it off otherwise.
+4. **Load packets.** Drag files into **Packet files (.json)** and press
+   **:material/upload_file: Load my files**, or press **:material/folder_open: Load the 10 demo
+   packets**.
 5. **Read the result.**
-   - A green box lists which packets were sampled for audit and which weren't.
-   - Yellow lists packets already stored, which were skipped.
-   - Red names any file that isn't a valid packet.
-   - **Stored packets** shows everything loaded, with a tick for sampled.
+   - A green box lists which packets were picked for review and which weren't.
+   - Yellow lists packets that were already loaded, which were skipped.
+   - Red names any file the app can't read.
+   - **Packets loaded so far** shows everything, with a tick for the ones picked for review.
 
-#### Metrics: read the numbers
+#### Results
 Three tabs:
-- **Phase B (reviews):** live results from the reviews. Starts empty until a review is locked.
-  - **Pending adjudications:** disagreements nobody has settled yet. They're left out of every
-    number until settled.
-  - **Recall by code:** how much of what reviewers found the AI also flagged (*caught* vs
-    *missed*). Shown as *0.83 (0.52 to 0.98)*, a rate with its 95% confidence interval.
-  - **Precision by code:** how often an AI flag was right.
-  - **Field miss rate, Not checked by AI, Automation bias, AI note labels (D7), Comment box:**
-    where the AI missed, where it couldn't check, how often reviewers changed answers after the
-    reveal, and what reviewers wrote.
-- **Phase A (benchmark):** recall on the synthetic benchmark. Empty until the benchmark is run.
-- **Accountability log:** one row per review, covering who reviewed, which model version, what
-  was flagged and what was decided.
+- **Live reviews:** numbers from the reviews people submit here. Empty until a reviewer submits.
+  - **Disagreements waiting for a referee:** left out of every number until a referee settles them.
+  - **How much the AI caught, by reason code:** of the problems reviewers found, how many the AI
+    also flagged. Shown like *83% (likely 52–98%)*: the best estimate and the range the true value
+    probably falls in. The range narrows as more reviews come in.
+  - **How often AI flags were right, by reason code:** of the AI's flags, how many were real problems.
+  - Further down: problems the AI missed overall, problems it doesn't look for, whether the AI
+    swayed reviewers, how reviewers reacted to the AI explanations, and problems no reason code covers.
+- **Test set results:** how the AI did on a made-up set of packets with problems planted on
+  purpose, so the right answers are known. The table counts what it caught, missed, flagged by
+  mistake (false alarms) and correctly left alone.
+- **Review log:** one row per review: who reviewed which packet and when, what the AI flagged and
+  what was decided. **Technical details** under it shows the exact versions that ran.
 
-#### Taxonomy: keep the codes current
-1. **Edit a code.** Pick it from **Code**, then edit the title, defect, outcome, comment template,
-   status or sources. A box underneath tells you the impact **before** you save:
-   - **Blue, patch:** wording only. The study continues.
-   - **Yellow, minor:** a definition changed. That code's count, and the overall miss rate, restart.
-   - **Red, major:** not allowed here. Ask a developer.
-2. **Save.** Fill **Reason for the change (required)** and press **:material/save: Save changes**.
-   A green line confirms the new version number.
-3. **Add a code.** Use the form under **Add a code**. New codes are reviewer-only (the AI never
-   raises them) and need a source and a reason. Press **Add code**.
-4. **Watch the bottom of the page.** **Edit log** lists every change. **Reviews that say a
-   defect doesn't fit a code** shows where reviewers hit a gap, so it's the place to look for
-   new codes.
+#### Reason codes
+1. **Edit a reason code.** Pick it from **Reason code**, then edit its title, what the problem is,
+   what happens to the filing, its comment wording, status or sources. A box underneath tells you
+   the effect **before** you save:
+   - **Blue, "Small wording fix":** all results keep counting.
+   - **Yellow, "Meaning change":** counting restarts for that code, and for the overall share of
+     problems the AI missed.
+   - **Red, "too big to make here":** ask a developer.
+2. **Save.** Fill in **Reason for the change (required)** and press **:material/save: Save changes**.
+   A green line confirms the new version of the list.
+3. **Add a reason code.** Use the form under **Add a reason code**. A new code is checked by
+   reviewers only (the AI can't flag it yet) and needs a source and a reason. Press
+   **Add reason code**.
+4. **Check the bottom of the page.** **Change history** lists every saved change. **Problems
+   reviewers found that no reason code covers** lists reviewers' notes, which are the place to look
+   for new codes.
 """
 
 GUIDES = {"reviewer": REVIEWER, "adjudicator": ADJUDICATOR, "admin": ADMIN}
@@ -167,7 +186,9 @@ def split_steps(text: str) -> tuple[str, list[tuple[str, str]]]:
 
 def walkthrough_steps(role: str) -> list[tuple[str, str]]:
     intro, steps = split_steps(GUIDES[role])
-    welcome = f"{intro}\n\n**Ground rules for everyone**\n{GROUND_RULES}"
+    welcome = (
+        f"{intro}\n\n**Key terms**\n{common.KEY_TERMS}\n\n**Ground rules for everyone**\n{GROUND_RULES}"
+    )
     return [("Welcome", welcome), *steps]
 
 
@@ -205,20 +226,22 @@ def show_walkthrough() -> None:
 
 
 def show_reference() -> None:
+    with st.expander("Key terms", icon=":material/help:"):
+        st.markdown(common.KEY_TERMS)
     with st.container(border=True):
         st.markdown("**Ground rules for everyone**")
         st.markdown(GROUND_RULES)
     with st.container(horizontal=True, vertical_alignment="bottom"):
         # your own role first; the others are readable too, since none of this is secret
         role = st.segmented_control(
-            "Guide for",
+            "Show the guide for",
             list(GUIDES),
             default=user["role"],
             format_func=common.ROLE_LABELS.get,
             key="guide-role",
         )
         st.space("stretch")
-        if st.button("Replay walkthrough", icon=":material/replay:"):
+        if st.button("Replay the tour", icon=":material/replay:"):
             st.session_state["walkthrough"] = True
             st.session_state["walkthrough-step"] = 0
             st.rerun()

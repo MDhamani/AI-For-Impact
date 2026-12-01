@@ -5,6 +5,7 @@ import os
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from pathlib import Path
 
 import streamlit as st
@@ -64,7 +65,39 @@ PAGE_ICONS = {
     "guide": ":material/menu_book:",
     "login": ":material/person:",
 }
-ROLE_LABELS = {"reviewer": "Reviewer", "adjudicator": "Adjudicator", "admin": "Admin"}
+# menu and page names; plain words, so the menu alone says what each page is for
+PAGE_TITLES = {
+    "intake": "Load packets",
+    "review": "Review",
+    "adjudication": "Settle disagreements",
+    "metrics": "Results",
+    "taxonomy": "Reason codes",
+    "guide": "Guide",
+    "login": "Account",
+}
+# "referee": the person who settles a reviewer-vs-AI disagreement without knowing which is which
+ROLE_LABELS = {"reviewer": "Reviewer", "adjudicator": "Referee", "admin": "Admin"}
+TIER_LABELS = {
+    Tier.A: "Group A: the clerk would reject the filing",
+    Tier.B: "Group B: the clerk can't process the filing",
+    Tier.C: "Group C: filing details the clerk fixes or returns",
+    Tier.D: "Group D: the decree packet is incomplete",
+    Tier.ADVISORY: "Advisory: worth noting, not a defect",
+}
+# shown on the login page and the Guide, so every term is explained before it's used
+KEY_TERMS = """
+- **Decree packet**: the set of documents a couple files to finish an agreed divorce with
+  children (petition, waiver, settlement agreement, child support worksheet).
+- **AI check**: software that reads each packet and flags possible problems. It never rejects
+  anything; a person decides every outcome.
+- **Reason code**: a short ID for one kind of problem, like **D7** (names or case number don't
+  match across documents). Each one cites the court rule or form it comes from.
+- **Flag**: the AI saying "this problem may be in this packet".
+- **Picked for review**: a random share of incoming packets that people check, so the AI can be
+  measured fairly.
+- **Referee**: settles a disagreement between a reviewer and the AI, without knowing which answer
+  came from the AI.
+"""
 # the one playful touch on empty states; the wording stays plain
 EMPTY_ICON = ":material/sports_basketball:"
 
@@ -96,7 +129,10 @@ def require_role(role: str) -> dict:
         st.error("Please log in first.")
         st.stop()
     if user["role"] != role:
-        st.error(f"This page is for the {role} role. You are logged in as {user['role']}.")
+        st.error(
+            f"This page is for the {ROLE_LABELS[role]} role. You are logged in as "
+            f"{ROLE_LABELS[user['role']]}. Use the menu on the left to find your pages."
+        )
         st.stop()
     return user
 
@@ -110,9 +146,9 @@ def attempt(fn: Callable, *args, **kwargs) -> tuple[bool, object]:
     try:
         return True, fn(*args, **kwargs)
     except (ValueError, BlindPassNotLocked, MissingRun) as exc:
-        st.error(f"{exc}. If this page looks out of date, reload it.")
+        st.error(f"That didn't go through: {exc}. Reload the page and try again.")
     except sqlite3.Error:
-        st.error("The database refused that change. Reload the page and try again.")
+        st.error("That didn't save. Reload the page and try again.")
     return False, None
 
 
@@ -133,7 +169,7 @@ def parse_packet(name: str, raw: bytes) -> tuple[Packet | None, str | None]:
         problems = [
             f"{'.'.join(str(p) for p in e['loc']) or 'file'}: {e['msg']}" for e in exc.errors()[:3]
         ]
-        return None, f"{name} is not a valid packet ({'; '.join(problems)})."
+        return None, f"{name} isn't a packet file this app can read ({'; '.join(problems)})."
 
 
 def code_title(tax: Taxonomy, code: str) -> str:
@@ -152,11 +188,58 @@ def codes_by_tier(tax: Taxonomy, wanted: list[str]) -> list[tuple[Tier, list[Rea
     return groups
 
 
+def tier_label(tier: Tier) -> str:
+    return TIER_LABELS.get(tier, f"Group {tier.value}")
+
+
 def sources_line(code: ReasonCode) -> str:
     parts = []
     for s in code.sources:
         parts.append(f"{s.instrument} {s.pinpoint}" if s.pinpoint else s.instrument)
     return "; ".join(parts)
+
+
+SERVICE_LABELS = {
+    "certified_mail": "certified mail",
+    "sheriff": "by the sheriff",
+    "process_server": "by a process server",
+}
+REPRESENTATION_LABELS = {
+    "both_self": "both spouses represent themselves",
+    "one_attorney": "one spouse has a lawyer",
+    "both_attorney": "both spouses have lawyers",
+}
+
+
+def doc_label(value: str | None) -> str:
+    """'child_support_obligation_worksheet' -> 'Child support obligation worksheet'."""
+    return value.replace("_", " ").capitalize() if value else ""
+
+
+def field_label(field: str | None) -> str:
+    """Where a flag points, in words: 'caption.petitioner' -> 'petitioner's name in the caption'."""
+    words = {
+        "caption.petitioner": "petitioner's name in the caption",
+        "caption.respondent": "respondent's name in the caption",
+        "caption.case_number": "case number in the caption",
+        "caption.court": "court name in the caption",
+        "signatures": "signatures",
+        "packet_filed": "date the packet was filed",
+    }
+    return words.get(field or "", (field or "").replace("_", " ").replace(".", " "))
+
+
+def fmt_date(value) -> str:
+    """'2026-12-01T19:02:55.58+00:00' -> 'Dec 1, 2026, 19:02 UTC'; dates stay dates; None -> ''."""
+    if not value:
+        return ""
+    try:
+        moment = datetime.fromisoformat(str(value))
+    except ValueError:
+        return str(value)
+    if len(str(value)) <= 10:
+        return f"{moment:%b} {moment.day}, {moment.year}"
+    return f"{moment:%b} {moment.day}, {moment.year}, {moment:%H:%M} UTC"
 
 
 def render_packet(packet: Packet) -> None:
@@ -165,38 +248,54 @@ def render_packet(packet: Packet) -> None:
     st.markdown(f"**Packet {packet.packet_id}**")
     st.table(
         {
-            "Petition filed": [str(m.petition_filed)],
-            "Packet filed": [str(m.packet_filed)],
-            "Support ordered": ["yes" if m.support_ordered else "no"],
-            "Service": [m.service_method.value.replace("_", " ")],
-            "Representation": [m.representation.value.replace("_", " ")],
+            "Petition filed": [fmt_date(m.petition_filed)],
+            "Decree packet filed": [fmt_date(m.packet_filed)],
+            "Child support ordered": ["yes" if m.support_ordered else "no"],
+            "Respondent served": [SERVICE_LABELS.get(m.service_method.value, m.service_method.value)],
+            "Lawyers": [
+                REPRESENTATION_LABELS.get(m.representation.value, m.representation.value)
+            ],
         }
     )
+    st.caption("Open each document below to read it.")
     for i, doc in enumerate(packet.documents, 1):
-        with st.expander(f"{i}. {doc.type.value.replace('_', ' ').title()}", expanded=False):
+        with st.expander(f"{i}. {doc_label(doc.type.value)}", expanded=False):
             c = doc.caption
+            # the caption is the heading block at the top of a court form
             st.write(
-                f"Caption: {c.petitioner} v. {c.respondent}, case {c.case_number}, {c.court}"
+                f"Caption (the heading at the top): {c.petitioner} v. {c.respondent}, "
+                f"case {c.case_number}, {c.court}"
             )
             if doc.signatures:
                 st.write(
                     "Signatures: "
                     + ", ".join(
-                        f"{s.party.value} {'signed' if s.signed else 'NOT signed'}"
+                        f"{s.party.value} {'signed' if s.signed else 'did NOT sign'}"
                         for s in doc.signatures
                     )
                 )
             else:
-                st.write("Signatures: none on this document")
+                st.write("Signatures: this document has no signature lines")
             if doc.text:
                 st.write(doc.text)
 
 
 def fmt_prop(rate: float | None, ci) -> str:
-    """'0.83 (0.52 to 0.98)'; 'n/a' when there are no cells to measure."""
+    """'83% (likely 52–98%)'; 'not enough data yet' when there's nothing to measure.
+
+    The range is the 95% confidence interval, worded for people who don't use the term.
+    """
     if rate is None or ci is None:
-        return "n/a"
-    return f"{rate:.2f} ({ci[0]:.2f} to {ci[1]:.2f})"
+        return "not enough data yet"
+    return f"{rate:.0%} (likely {ci[0]:.0%}–{ci[1]:.0%})"
+
+
+def tech_details(rows: dict, note: str | None = None) -> None:
+    """Traceability details (versions, commits, settings) kept one click away, not on the page."""
+    with st.expander("Technical details", icon=":material/info:"):
+        if note:
+            st.caption(note)
+        st.table({"detail": list(rows), "value": [str(v) for v in rows.values()]})
 
 
 def fmt_llm(summary: dict | None) -> str | None:
@@ -228,13 +327,22 @@ PHASE_A_KEYS = (
     "rules_version", "commit_sha", "taxonomy_version", "benchmark_version",
     "created", "warnings", "per_code", "pooled",
 )
+# plain column names for the per-code tables, shared by both results tabs
+CAUGHT, MISSED, FALSE_ALARMS, CLEAR = "caught", "missed", "false alarms", "correctly clear"
 
 
 def summarize_phase_a(path: Path) -> dict:
     """Read a Phase A results file into what the page shows. Raises ValueError if it is unusable."""
     try:
         result = json.loads(path.read_text(encoding="utf-8"))
-        header = ", ".join(f"{k.replace('_', ' ')} {result[k]}" for k in PHASE_A_KEYS[:5])
+        details = {
+            "results file": path.name,
+            "rules version": result["rules_version"],
+            "code version (commit)": result["commit_sha"],
+            "reason code list version": result["taxonomy_version"],
+            "test set version": result["benchmark_version"],
+            "run at": fmt_date(result["created"]),
+        }
         pooled = result["pooled"]
 
         def prop(d: dict) -> str:
@@ -242,23 +350,24 @@ def summarize_phase_a(path: Path) -> dict:
 
         rows = [
             {
-                "code": c,
-                "tp": v["tp"], "fn": v["fn"], "fp": v["fp"], "tn": v["tn"],
-                "recall (95% CI)": prop(v["recall"]),
-                "precision (95% CI)": prop(v["precision"]),
-                "held-out recall": prop(v["held_out_recall"]),
-                "not checked": v["not_checked"],
+                "reason code": c,
+                CAUGHT: v["tp"], MISSED: v["fn"], FALSE_ALARMS: v["fp"], CLEAR: v["tn"],
+                "share caught": prop(v["recall"]),
+                "flags that were right": prop(v["precision"]),
+                "caught, new variations": prop(v["held_out_recall"]),
+                "couldn't check": v["not_checked"],
             }
             for c, v in result["per_code"].items()
         ]
         return {
-            "header": header,
+            "details": details,
             "warnings": list(result["warnings"]),
             "pooled": (
-                f"Pooled recall {prop(pooled['recall'])}; precision {prop(pooled['precision'])}; "
-                f"{pooled['not_checked']} cell(s) not checked."
+                f"Across all reason codes, the AI caught **{prop(pooled['recall'])}** of the planted "
+                f"problems, and **{prop(pooled['precision'])}** of its flags were right. "
+                f"Packets it couldn't check: {pooled['not_checked']}."
             ),
             "rows": rows,
         }
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-        raise ValueError(f"{path.name} can't be read as Phase A results ({type(exc).__name__}).") from exc
+        raise ValueError(f"The test set results file {path.name} can't be read ({type(exc).__name__}).") from exc

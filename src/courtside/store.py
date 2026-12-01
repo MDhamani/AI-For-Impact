@@ -892,6 +892,15 @@ class Store:
         ).fetchall()
         return [bool(r["doesnt_fit"]) for r in rows]
 
+    def doesnt_fit_notes(self) -> list[dict]:
+        """Locked reviews that said a defect fits no code, with their notes. Admin view only."""
+        rows = self._conn.execute(
+            "SELECT r.packet_id, r.reviewer, c.text, c.created_at FROM reviews r "
+            "JOIN comments c USING (review_id) "
+            "WHERE r.locked_at IS NOT NULL AND c.doesnt_fit = 1 ORDER BY c.created_at"
+        ).fetchall()
+        return [dict(r) for r in rows]
+
     def comment(self, review_id: int) -> dict | None:
         row = self._conn.execute(
             "SELECT * FROM comments WHERE review_id = ?", (review_id,)
