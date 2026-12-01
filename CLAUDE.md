@@ -34,10 +34,10 @@ A reusable kit an Indiana court could use to name decree-packet defects consiste
 - Next, in order:
   1. ~~Taxonomy as a data file~~ done 2026-11-10: `taxonomy/reason-codes-v0.1.json` + generated schema, validated by `courtside.taxonomy` (ADR 0008). Comment templates not yet reviewed.
   2. ~~Evaluation protocol write-up~~ done 2026-11-10: `docs/architecture/protocol.md` v0.1
-  3. Benchmark generator (planted defects, labeled by code): co-dev, on `benchmark-gen` (ADR 0009). Shared packet models done: `courtside.packet`
-  4. Pre-scan: extractor → rule engine → LLM checks. Rule engine + MVP rules done 2026-11-12 (`courtside.prescan`, `courtside.rules`: D1, D2, D4, D5, D7 caption, D13; ADR 0012). Pending: `rules-v0.1` freeze tag, D7 LLM (ADR 0010), PDF extractor (last)
+  3. ~~Benchmark generator~~ done: co-dev's generator (`courtside.benchgen`, `24b7d86`) merged 2026-11-24 after the freeze; writer moved to the contract format (planting unchanged, same packets). `benchmark/` v0.1: 260 packets, seed 20261113, manifest committed before packets and labels
+  4. Pre-scan: extractor → rule engine → LLM checks. Rule engine + MVP rules done 2026-11-12 (`courtside.prescan`, `courtside.rules`: D1, D2, D4, D5, D7 caption, D13; ADR 0012). `rules-v0.1` tagged 2026-11-16; D7 LLM done (ADR 0010). Pending: PDF extractor (last)
   5. Dashboard (Streamlit, ADR 0006)
-  6. Eval run and report
+  6. Eval run and report: Phase A run 2026-12-01 on `rules-v0.1` rules (`results/`, git-ignored; rerun with `uv run python -m courtside.eval benchmark`). Recall and precision 1.0 on every code. Report pending
 
 ## Open questions that change the build
 See PRD §9. Most urgent: who reviews decree packets between clerk and judge (Q1), whether Allen clerks reject proposed orders for local-rule violations (Q14), and whether the course accepts the protocol + taxonomy + benchmark as the build (Q10).
