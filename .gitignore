@@ -28,6 +28,7 @@ models/
 data/generated/
 benchmark/output/
 
-# Local app data and Phase A results
+# Local app data; Phase A results are tracked so the hosted Metrics page can show them
 data/
-results/
+results/*
+!results/phase-a-*.json
