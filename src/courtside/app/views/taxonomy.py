@@ -4,6 +4,8 @@ The page only builds a draft and shows the version bump it would cause. Every ru
 fields, admin-added code limits, validators, atomic save) lives in courtside.taxonomy_edit.
 """
 
+import json
+
 import streamlit as st
 
 from courtside import metrics, taxonomy_edit
@@ -41,6 +43,17 @@ common.page_header(
 flash = st.session_state.pop("taxonomy-flash", None)
 if flash:
     st.success(flash)
+
+
+def shown(stored: str | None) -> str | None:
+    """A logged value as people read it: JSON text values lose their quotes; lists stay JSON."""
+    if stored is None:
+        return None
+    try:
+        value = json.loads(stored)
+    except ValueError:
+        return stored
+    return value if isinstance(value, str) else stored
 
 
 def saved(new_version: str) -> None:
@@ -206,14 +219,18 @@ with common.open_store() as store:
             saved(new_version)
 
     st.subheader("Change history")
-    log = store.taxonomy_edits()
+    # changes saved in this app, plus any a developer committed with the code
+    log = sorted(
+        [*taxonomy_edit.committed_edits(common.taxonomy_dir()), *store.taxonomy_edits()],
+        key=lambda r: r["edited_at"],
+    )
     if log:
         st.dataframe(
             [
                 {
                     "when": common.fmt_date(r["edited_at"]), "who": r["editor"], "reason code": r["code"],
-                    "what changed": FIELD_LABELS.get(r["field"], r["field"].replace("_", " ")), "before": r["old_value"],
-                    "after": r["new_value"],
+                    "what changed": FIELD_LABELS.get(r["field"], r["field"].replace("_", " ")), "before": shown(r["old_value"]),
+                    "after": shown(r["new_value"]),
                     "list version": f"{r['old_version']} to {r['new_version']}", "reason": r["reason"],
                 }
                 for r in log

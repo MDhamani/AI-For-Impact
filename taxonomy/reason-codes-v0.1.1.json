@@ -1,0 +1,747 @@
+{
+  "taxonomy_version": "0.1.1",
+  "codes": [
+    {
+      "code": "A1",
+      "tier": "A",
+      "outcome": "Rejected",
+      "title": "Fee not paid",
+      "defect": "Filing fee not paid and no fee waiver selected.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(1)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        }
+      ],
+      "method": "manual",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": false,
+      "open_question": null,
+      "comment_template": "Fee not paid or fee waiver not selected.",
+      "precedence": null
+    },
+    {
+      "code": "A2",
+      "tier": "A",
+      "outcome": "Rejected",
+      "title": "Sent to the wrong court case system",
+      "defect": "Filing sent to the wrong case management system.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(1)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        }
+      ],
+      "method": "manual",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": false,
+      "open_question": null,
+      "comment_template": "This filing was sent to the wrong case management system.",
+      "precedence": null
+    },
+    {
+      "code": "A3",
+      "tier": "A",
+      "outcome": "Rejected",
+      "title": "Filer requested rejection",
+      "defect": "The filer asked for the filing to be rejected.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(1)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        }
+      ],
+      "method": "manual",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": false,
+      "open_question": null,
+      "comment_template": "You asked for this filing to be rejected.",
+      "precedence": null
+    },
+    {
+      "code": "B1",
+      "tier": "B",
+      "outcome": "Returned, 3 business days to cure",
+      "title": "Corrupt or not viewable",
+      "defect": "The document is corrupt or cannot be opened or viewed.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(2)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A document is corrupt or cannot be opened.",
+      "precedence": null
+    },
+    {
+      "code": "B2",
+      "tier": "B",
+      "outcome": "Returned, 3 business days to cure",
+      "title": "Fillable PDF not printed to PDF",
+      "defect": "A fillable PDF was saved, not printed to PDF, so entries are missing or still editable.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(2)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A fillable PDF must be printed to PDF so every entry shows and cannot be edited.",
+      "precedence": null
+    },
+    {
+      "code": "B3",
+      "tier": "B",
+      "outcome": "Returned, 3 business days to cure",
+      "title": "Encrypted or embedded files",
+      "defect": "The document is encrypted, password protected or has embedded files.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(2)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A document is password protected, encrypted or has embedded files.",
+      "precedence": null
+    },
+    {
+      "code": "B4",
+      "tier": "B",
+      "outcome": "Returned, 3 business days to cure",
+      "title": "Illegible or below scan standard",
+      "defect": "The document is illegible or below the scan standard (300 DPI, OCR).",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(2)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A scanned document is hard to read or below the 300 DPI, text-searchable standard.",
+      "precedence": null
+    },
+    {
+      "code": "B5",
+      "tier": "B",
+      "outcome": "Returned, 3 business days to cure",
+      "title": "Unsupported special characters",
+      "defect": "The document has special characters the e-filing system does not support.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(2)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A document contains special characters that are not supported.",
+      "precedence": null
+    },
+    {
+      "code": "B6",
+      "tier": "B",
+      "outcome": "Returned, 3 business days to cure",
+      "title": "Wrong page size or orientation",
+      "defect": "The document has the wrong page size or orientation.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(2)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A document has the wrong page size or orientation.",
+      "precedence": null
+    },
+    {
+      "code": "C1",
+      "tier": "C",
+      "outcome": "Returned by the clerk for correction",
+      "title": "Wrong filing code or description",
+      "defect": "The filing code or description does not match the document.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(3)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The filing code or description does not match the document.",
+      "precedence": null
+    },
+    {
+      "code": "C2",
+      "tier": "C",
+      "outcome": "Returned by the clerk for correction",
+      "title": "Proposed order not filed on its own",
+      "defect": "A proposed order is attached to another document instead of filed under its own 'Proposed Order' code.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(3)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The proposed order must be filed under its own 'Proposed Order' code, not attached to another document.",
+      "precedence": null
+    },
+    {
+      "code": "C3",
+      "tier": "C",
+      "outcome": "Returned by the clerk for correction",
+      "title": "Confidential document not filed separately",
+      "defect": "A confidential document was not filed separately.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(3)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "manual",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": false,
+      "open_question": null,
+      "comment_template": "A confidential document must be filed separately.",
+      "precedence": null
+    },
+    {
+      "code": "C4",
+      "tier": "C",
+      "outcome": "Returned by the clerk for correction",
+      "title": "Party information incomplete",
+      "defect": "Party information is incomplete.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(3)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "Some party information is missing.",
+      "precedence": null
+    },
+    {
+      "code": "C5",
+      "tier": "C",
+      "outcome": "Returned by the clerk for correction",
+      "title": "Missing signature (other documents)",
+      "defect": "A required signature is missing on a document not covered by D2, D3 or D5.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(3)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A required signature is missing on a document.",
+      "precedence": 2
+    },
+    {
+      "code": "C6",
+      "tier": "C",
+      "outcome": "Returned by the clerk for correction",
+      "title": "Case number or court missing",
+      "defect": "The case number or the court is missing.",
+      "sources": [
+        {
+          "instrument": "TR 88",
+          "pinpoint": "(A)(3)",
+          "url": "https://rules.incourts.gov/Content/trial/rule88/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "Indiana E-Filing User Guide (Sep 2026)",
+          "pinpoint": null,
+          "url": "https://www.in.gov/courts/files/efiling-user-guide.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The case number or the court is missing.",
+      "precedence": null
+    },
+    {
+      "code": "D1",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Filed before the 60-day waiting period ended",
+      "defect": "The waiver and decree were filed before 60 days had passed since the petition.",
+      "sources": [
+        {
+          "instrument": "ILH Divorce with Children packet",
+          "pinpoint": "p.3, p.26",
+          "url": "https://indianalegalhelp.org/wp-content/uploads/2025/02/Divorce-With-Children-When-Spouses-Agree-202509.pdf",
+          "verified": true
+        },
+        {
+          "instrument": "TR 6",
+          "pinpoint": "(H)",
+          "url": "https://rules.incourts.gov/Content/trial/rule6/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "IC 31-15-2-13",
+          "pinpoint": "At least sixty (60) days after a petition is filed",
+          "url": "https://iga.in.gov/ic/2026/Title_31.html",
+          "verified": true
+        },
+        {
+          "instrument": "Allen County: Divorce page",
+          "pinpoint": "can only be filed sixty (60) days after the petition for dissolution has been filed",
+          "url": "https://www.allencounty.in.gov/1082/Divorce",
+          "verified": true
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": true,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The waiver and decree can only be filed 60 days after the petition was filed.",
+      "precedence": null
+    },
+    {
+      "code": "D2",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Waiver missing or not signed by both",
+      "defect": "The waiver of final hearing is missing or not signed by both parties.",
+      "sources": [
+        {
+          "instrument": "IC 31-15-2-13",
+          "pinpoint": "(1) written waiver of final hearing",
+          "url": "https://iga.in.gov/ic/2026/Title_31.html",
+          "verified": true
+        },
+        {
+          "instrument": "ILH Divorce with Children packet",
+          "pinpoint": "p.26",
+          "url": "https://indianalegalhelp.org/wp-content/uploads/2025/02/Divorce-With-Children-When-Spouses-Agree-202509.pdf",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": true,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The waiver of final hearing must be included and signed by both parties.",
+      "precedence": 1
+    },
+    {
+      "code": "D3",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Agreement or decree not signed or notarized",
+      "defect": "The agreement or decree is not signed by both parties, or by the State or guardian ad litem where required, or is not notarized.",
+      "sources": [
+        {
+          "instrument": "ILH Divorce with Children packet",
+          "pinpoint": null,
+          "url": "https://indianalegalhelp.org/wp-content/uploads/2025/02/Divorce-With-Children-When-Spouses-Agree-202509.pdf",
+          "verified": false
+        },
+        {
+          "instrument": "LR02-TR58-20",
+          "pinpoint": "(A)",
+          "url": "https://www.allencounty.in.gov/DocumentCenter/View/11863",
+          "verified": true
+        }
+      ],
+      "method": "hybrid",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The agreement or decree must be signed by both parties (and by the State or guardian ad litem where required) and notarized.",
+      "precedence": 1
+    },
+    {
+      "code": "D4",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Child support worksheet missing",
+      "defect": "The Child Support Obligation Worksheet is missing although support is ordered.",
+      "sources": [
+        {
+          "instrument": "Child Support Guideline 3B",
+          "pinpoint": "when the court is asked to order support",
+          "url": "https://rules.incourts.gov/Content/child-support/guideline3b/current.htm",
+          "verified": true
+        },
+        {
+          "instrument": "Allen County: Divorce page",
+          "pinpoint": "child support obligation worksheet must be completed and signed by all parties",
+          "url": "https://www.allencounty.in.gov/1082/Divorce",
+          "verified": true
+        },
+        {
+          "instrument": "Allen County: Child Support page",
+          "pinpoint": "the court may not approve your Agreed Entry, and your case will be delayed",
+          "url": "https://www.allencounty.in.gov/1079/Child-Support",
+          "verified": true
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": true,
+      "prescan_may_raise": true,
+      "open_question": "Q11, Q15",
+      "comment_template": "A Child Support Obligation Worksheet is needed when support is ordered, and none is in the packet.",
+      "precedence": null
+    },
+    {
+      "code": "D5",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Child support worksheet not signed by both",
+      "defect": "The Child Support Obligation Worksheet is not signed by both parties.",
+      "sources": [
+        {
+          "instrument": "Child Support Guideline 3B",
+          "pinpoint": null,
+          "url": "https://rules.incourts.gov/Content/child-support/guideline3b/current.htm",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The Child Support Obligation Worksheet must be signed by both parties.",
+      "precedence": 1
+    },
+    {
+      "code": "D6",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Support differs from worksheet",
+      "defect": "The support amount differs from the worksheet, or the order deviates with no reason given.",
+      "sources": [
+        {
+          "instrument": "Child Support Guideline 3B",
+          "pinpoint": null,
+          "url": "https://rules.incourts.gov/Content/child-support/guideline3b/current.htm",
+          "verified": false
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The support amount must match the worksheet, or a reason for the difference must be given.",
+      "precedence": null
+    },
+    {
+      "code": "D7",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Names, case number or court don't match across documents",
+      "defect": "Caption fields (party names, case number, court) do not match across documents. Children and dates not matching across documents is provisional.",
+      "sources": [
+        {
+          "instrument": "TR 10",
+          "pinpoint": "(G), (I)",
+          "url": "https://rules.incourts.gov/Content/trial/rule10/current.htm",
+          "verified": false
+        },
+        {
+          "instrument": "ILH Divorce with Children packet",
+          "pinpoint": "Instruction: 'Fill out this top section to match the other court forms filed in this case'",
+          "url": "https://indianalegalhelp.org/wp-content/uploads/2025/02/Divorce-With-Children-When-Spouses-Agree-202509.pdf",
+          "verified": true
+        }
+      ],
+      "method": "hybrid",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": "Children and dates mismatch is provisional: no rule states it",
+      "comment_template": "The party names, case number or court do not match across the documents.",
+      "precedence": null
+    },
+    {
+      "code": "D8",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Custody, parenting time or insurance blank",
+      "defect": "The custody, parenting time or insurance section is blank.",
+      "sources": [
+        {
+          "instrument": "ILH Divorce with Children packet",
+          "pinpoint": null,
+          "url": "https://indianalegalhelp.org/wp-content/uploads/2025/02/Divorce-With-Children-When-Spouses-Agree-202509.pdf",
+          "verified": false
+        }
+      ],
+      "method": "hybrid",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "The custody, parenting time or insurance section is blank.",
+      "precedence": null
+    },
+    {
+      "code": "D10",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Proof the respondent was served is missing",
+      "defect": "The return of service is missing (not required for sheriff service).",
+      "sources": [
+        {
+          "instrument": "LR02-TR4-4",
+          "pinpoint": "(C), (A)(2)",
+          "url": "https://www.allencounty.in.gov/DocumentCenter/View/11863",
+          "verified": true
+        }
+      ],
+      "method": "rule",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": null,
+      "comment_template": "A return of service is missing. This is not needed if the Allen County Sheriff served the papers.",
+      "precedence": null
+    },
+    {
+      "code": "D11",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "No separate proposed order for the judge to sign",
+      "defect": "No separate proposed order in imperative form is filed.",
+      "sources": [
+        {
+          "instrument": "LR02-TR58-20",
+          "pinpoint": "(A)",
+          "url": "https://www.allencounty.in.gov/DocumentCenter/View/11863",
+          "verified": true
+        },
+        {
+          "instrument": "TR 82",
+          "pinpoint": "sufficient under the rules and must be accepted for filing subject to Rule 88",
+          "url": "https://rules.incourts.gov/Content/trial/rule82/current.htm",
+          "verified": true
+        }
+      ],
+      "method": "rule",
+      "status": "provisional",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": "Q3, Q14",
+      "comment_template": "Allen's local rule LR02-TR58-20(A) asks for a separate proposed order in imperative form. Court staff will confirm whether it applies to this packet.",
+      "precedence": null
+    },
+    {
+      "code": "D12",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Notice of Trial Calendar Status form missing",
+      "defect": "The Notice of Trial Calendar Status is missing.",
+      "sources": [
+        {
+          "instrument": "LR02-TR58-20",
+          "pinpoint": "(B)",
+          "url": "https://www.allencounty.in.gov/DocumentCenter/View/11863",
+          "verified": true
+        }
+      ],
+      "method": "rule",
+      "status": "provisional",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": "Q13, Q14",
+      "comment_template": "Allen's local rule LR02-TR58-20(B) asks for a Notice of Trial Calendar Status. Court staff will confirm whether it applies to this packet.",
+      "precedence": null
+    },
+    {
+      "code": "D13",
+      "tier": "D",
+      "outcome": "Court cure order or refusal",
+      "title": "Money judgment but no Notice of Judgment filed",
+      "defect": "The agreement creates a money judgment but no Notice of Judgment is filed.",
+      "sources": [
+        {
+          "instrument": "LR02-TR58-20",
+          "pinpoint": "(C)",
+          "url": "https://www.allencounty.in.gov/DocumentCenter/View/11863",
+          "verified": true
+        }
+      ],
+      "method": "hybrid",
+      "status": "active",
+      "critical": false,
+      "prescan_may_raise": true,
+      "open_question": "LR02-TR58-20(C) lists its examples after 'such as', so the list isn't complete. The MVP rule matches only child support arrearage, property equalization payment and attorney fees.",
+      "comment_template": "The agreement creates a money judgment, so a Notice of Judgment is needed.",
+      "precedence": null
+    },
+    {
+      "code": "ADV1",
+      "tier": "advisory",
+      "outcome": "Advisory only; never blocks",
+      "title": "Parenting class may be required",
+      "defect": "Parenting-class attendance is ordered in dissolution cases (advisory only).",
+      "sources": [
+        {
+          "instrument": "LR02-FL00-36",
+          "pinpoint": "shall be ordered to attend",
+          "url": "https://www.allencounty.in.gov/DocumentCenter/View/11863",
+          "verified": true
+        }
+      ],
+      "method": "manual",
+      "status": "advisory",
+      "critical": false,
+      "prescan_may_raise": false,
+      "open_question": null,
+      "comment_template": "Attendance at a parenting class is ordered in dissolution cases.",
+      "precedence": null
+    }
+  ]
+}

@@ -114,6 +114,15 @@ def score(labels: BenchmarkLabels, runs: dict[str, Run], codes: list[str]) -> di
     }
 
 
+def same_definitions(manifest_version: str, loaded_version: str) -> bool:
+    """True when two taxonomy versions differ at most by a patch, i.e. in wording only.
+
+    ADR 0011 bumps the minor version for any change in meaning (a definition, a source, a new
+    code), so a patch-only difference can't change what a label means.
+    """
+    return manifest_version.split(".")[:2] == loaded_version.split(".")[:2]
+
+
 def version_dir_name(benchmark_version: str) -> str:
     """'0.1.0' -> 'v0.1' (patch releases share a folder)."""
     major, minor, _ = benchmark_version.split(".")
@@ -168,10 +177,10 @@ def _load_benchmark(
         raise BenchmarkError("labels_sha256 differs from the manifest; refusing to score")
 
     labels = load_labels(labels_path)
-    if manifest.taxonomy_version != taxonomy.taxonomy_version:
+    if not same_definitions(manifest.taxonomy_version, taxonomy.taxonomy_version):
         raise BenchmarkError(
-            f"manifest taxonomy {manifest.taxonomy_version} != loaded taxonomy "
-            f"{taxonomy.taxonomy_version}"
+            f"manifest taxonomy {manifest.taxonomy_version} and loaded taxonomy "
+            f"{taxonomy.taxonomy_version} differ in more than wording"
         )
     if (labels.benchmark_version, labels.taxonomy_version) != (
         manifest.benchmark_version, manifest.taxonomy_version

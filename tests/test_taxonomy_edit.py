@@ -500,3 +500,25 @@ def test_stale_check_runs_again_inside_the_write_lock(tdir, store, monkeypatch):
         apply_edit(CURRENT, change(CURRENT, "D4", title="Q"), "Dana", "r", tdir, store)
     assert store.taxonomy_edits() == []
     assert not (tdir / "reason-codes-v0.1.2.json").exists()
+
+
+def test_committed_edits_count_as_logged_on_a_fresh_store(tdir, store):
+    # a developer-made version ships with its record, so a new deploy's empty store doesn't block saves
+    apply_edit(CURRENT, change(CURRENT, "D4", title="Plainer"), "Dev", "wording", tdir, store)
+    record = store.taxonomy_edits()
+    fresh = Store(tdir / "fresh.db")
+    fresh.create_schema()
+    assert te.unlogged_versions(tdir, fresh) == ["0.1.1"]
+    (tdir / te.COMMITTED_LOG_NAME).write_text(json.dumps(record), encoding="utf-8")
+    assert te.unlogged_versions(tdir, fresh) == []
+    assert [r["new_version"] for r in te.committed_edits(tdir)] == ["0.1.1"]
+    fresh.close()
+
+
+def test_repo_taxonomy_versions_are_all_recorded(tmp_path):
+    # the versions committed in taxonomy/ must each have a committed record
+    repo = Path(__file__).resolve().parents[1] / "taxonomy"
+    fresh = Store(tmp_path / "fresh.db")
+    fresh.create_schema()
+    assert te.unlogged_versions(repo, fresh) == []
+    fresh.close()

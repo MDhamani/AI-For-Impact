@@ -157,9 +157,22 @@ def version_history(taxonomy_dir: Path) -> list[Taxonomy]:
     return [t for _, t in _all_versions(taxonomy_dir)]
 
 
+# edits a developer commits with the repo (not made in the app) are recorded here, so a fresh
+# database, like a new deploy's, still knows where each version file came from
+COMMITTED_LOG_NAME = "edit-log.json"
+
+
+def committed_edits(taxonomy_dir: Path) -> list[dict]:
+    """Edit rows committed next to the version files, oldest first; [] if there's no record."""
+    path = Path(taxonomy_dir) / COMMITTED_LOG_NAME
+    if not path.exists():
+        return []
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def unlogged_versions(taxonomy_dir: Path, store: Store) -> list[str]:
     """Versions after the base file that have no edit-log rows (a crash or a hand-dropped file)."""
-    logged = {r["new_version"] for r in store.taxonomy_edits()}
+    logged = {r["new_version"] for r in [*committed_edits(taxonomy_dir), *store.taxonomy_edits()]}
     versions = [t.taxonomy_version for _, t in _all_versions(taxonomy_dir)]
     return [v for v in versions[1:] if v not in logged]
 

@@ -73,6 +73,10 @@ benchmark/
 - At scoring, `courtside.eval` re-derives `packet_count`, `counts` and `per_code` from the labels
   and refuses on any mismatch. Every `per_code` key must be an active code the pre-scan may raise.
 - Validated by `courtside.benchmark.Manifest`.
+- `taxonomy_version` must match the loaded taxonomy in MAJOR.MINOR. A patch difference
+  (e.g. 0.1.0 vs 0.1.1) is accepted, because under ADR 0011 a patch changes wording only (titles,
+  comment templates); any change in meaning bumps the minor version. Added 2026-12-01, when
+  plain-language titles moved the list to 0.1.1. Results record the loaded version.
 
 ## 5. Hashes
 Both sides use the same function, `courtside.benchmark.hash_packet_set(dir)` and

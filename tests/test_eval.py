@@ -296,6 +296,22 @@ def test_taxonomy_version_mismatch_refused(tmp_path):
         ev.run_benchmark(root, load_taxonomy(), registry=REGISTRY)
 
 
+def test_wording_only_taxonomy_version_still_scores(tmp_path):
+    # the list moved 0.1.0 -> 0.1.1 (titles only, ADR 0011); the test set built on 0.1.0 still scores
+    root = build_bench(tmp_path, standard_entries(), PER_CODE, taxonomy_version="0.1.0")
+    reworded = load_taxonomy().model_copy(update={"taxonomy_version": "0.1.1"})
+    result = ev.run_benchmark(root, reworded, registry=REGISTRY)
+    assert result["taxonomy_version"] == "0.1.1"
+
+
+@pytest.mark.parametrize(
+    "manifest, loaded, same",
+    [("0.1.0", "0.1.0", True), ("0.1.0", "0.1.7", True), ("0.1.0", "0.2.0", False), ("0.1.0", "1.1.0", False)],
+)
+def test_same_definitions_allows_patch_only(manifest, loaded, same):
+    assert ev.same_definitions(manifest, loaded) is same
+
+
 def test_label_with_ineligible_code_refused(tmp_path):
     entries = [("bm-0001", clean(), [planted("A1")])]
     root = build_bench(tmp_path, entries, {"A1": 1})
