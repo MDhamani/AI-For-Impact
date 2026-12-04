@@ -187,7 +187,8 @@ def split_steps(text: str) -> tuple[str, list[tuple[str, str]]]:
 def walkthrough_steps(role: str) -> list[tuple[str, str]]:
     intro, steps = split_steps(GUIDES[role])
     welcome = (
-        f"{intro}\n\n**Key terms**\n{common.KEY_TERMS}\n\n**Ground rules for everyone**\n{GROUND_RULES}"
+        f"**Why Courtside Assist: {common.TAGLINE}**\n{common.VALUE_POINTS}\n\n**Your role**\n\n{intro}"
+        f"\n\n**Key terms**\n{common.KEY_TERMS}\n\n**Ground rules for everyone**\n{GROUND_RULES}"
     )
     return [("Welcome", welcome), *steps]
 
@@ -226,6 +227,9 @@ def show_walkthrough() -> None:
 
 
 def show_reference() -> None:
+    with st.container(border=True):
+        st.markdown(f"**Why Courtside Assist: {common.TAGLINE}**")
+        st.markdown(common.VALUE_POINTS)
     with st.expander("Key terms", icon=":material/help:"):
         st.markdown(common.KEY_TERMS)
     with st.container(border=True):

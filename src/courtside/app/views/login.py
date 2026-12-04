@@ -15,11 +15,9 @@ ROLE_HELP = {
 _, center, _ = st.columns([1, 1.4, 1])
 with center:
     st.image(common.themed_asset("logo"), width=320)
-    st.markdown(
-        "**Courtside Assist checks an AI that screens divorce paperwork.** People review each "
-        "packet on their own first, then compare their answers with the AI's. That shows what the "
-        "AI catches and what it misses. The AI never rejects a filing; a person decides."
-    )
+    st.subheader(common.TAGLINE)
+    st.markdown(common.VALUE_POINTS)
+    st.caption("Built for Indiana courts handling agreed divorces with children.")
 
     user = common.current_user()
     with st.container(border=True):

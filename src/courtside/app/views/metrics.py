@@ -23,8 +23,9 @@ def codes_text(codes: list[str] | None) -> str | None:
 common.page_header(
     "metrics",
     common.PAGE_TITLES["metrics"],
-    "How well the AI is doing: on reviews people submit here, and on a made-up test set where "
-    "the right answers are known.",
+    "What a court needs to know before relying on the AI: how much it catches and misses, for "
+    "each kind of problem. Measured on reviews people submit here, and on a made-up test set "
+    "where the right answers are known.",
 )
 live, test_set, log = st.tabs(["Live reviews", "Test set results", "Review log"])
 

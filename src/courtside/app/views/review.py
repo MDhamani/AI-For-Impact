@@ -159,8 +159,9 @@ with common.open_store() as store:
         reveal(store, active)
     elif just is not None:
         st.success(
-            "Review finished. Below are your final reason codes. Each one comes with comment wording "
-            "you can copy into a note to the filer: hover over it and click the copy icon."
+            "Review finished. Below are your final reason codes, each with comment wording that's "
+            "ready to send to the filer: hover over it and click the copy icon. Your first answers "
+            "also count toward measuring what the AI misses."
         )
         show_final(store, just)
         if st.button("Review another packet"):

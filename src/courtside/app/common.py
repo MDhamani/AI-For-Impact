@@ -84,6 +84,16 @@ TIER_LABELS = {
     Tier.D: "Group D: the decree packet is incomplete",
     Tier.ADVISORY: "Advisory: worth noting, not a defect",
 }
+# the value proposition, in one place: login, the Guide and the README say the same thing
+TAGLINE = "AI filing triage a court can check."
+VALUE_POINTS = """
+- **Catches incomplete paperwork early.** The AI flags missing or mismatched documents in divorce
+  decree packets, says where it looked, and gives comment wording staff can send to the filer.
+- **Shows what the AI misses.** People review a random share of packets before seeing the AI's
+  flags, so the court knows how much the AI really catches, for each kind of problem.
+- **A person decides every outcome.** The AI never rejects a filing or judges whether terms are
+  fair, and every check cites the court rule or form it comes from.
+"""
 # shown on the login page and the Guide, so every term is explained before it's used
 KEY_TERMS = """
 - **Decree packet**: the set of documents a couple files to finish an agreed divorce with
