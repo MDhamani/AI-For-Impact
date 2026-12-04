@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Benchmark Packet Viewer</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1b1f24; --muted: #5b6470; --line: #dde1e6;
+  --accent: #2f5fd0; --accent-soft: #e6edfb; --bad: #b42318; --bad-soft: #fde8e6;
+  --ok: #1a7f37; --held: #8a5a00; --held-soft: #fff3d6;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111418; --panel: #1a1e24; --ink: #e6e9ed; --muted: #9aa4af; --line: #2c323a;
+    --accent: #7aa2ff; --accent-soft: #1e2a44; --bad: #ff7b6e; --bad-soft: #3a1d1a;
+    --ok: #4ac26b; --held: #e0b050; --held-soft: #3a2f14;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111418; --panel: #1a1e24; --ink: #e6e9ed; --muted: #9aa4af; --line: #2c323a;
+  --accent: #7aa2ff; --accent-soft: #1e2a44; --bad: #ff7b6e; --bad-soft: #3a1d1a;
+  --ok: #4ac26b; --held: #e0b050; --held-soft: #3a2f14;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--panel);
+  display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+header h1 { font-size: 16px; margin: 0; }
+header .meta { color: var(--muted); font-size: 12px; }
+code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+.layout { display: grid; grid-template-columns: 300px 1fr; height: calc(100vh - 50px); }
+aside { border-right: 1px solid var(--line); background: var(--panel); display: flex;
+  flex-direction: column; min-height: 0; }
+.controls { padding: 10px 12px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
+.controls .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+select, input[type=search] { font: inherit; padding: 4px 6px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); color: var(--ink); }
+input[type=search] { width: 100%; }
+label.chk { display: inline-flex; gap: 4px; align-items: center; color: var(--muted); }
+.count { color: var(--muted); font-size: 12px; }
+ul#list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+ul#list li { padding: 7px 12px; border-bottom: 1px solid var(--line); cursor: pointer;
+  display: flex; justify-content: space-between; gap: 6px; align-items: center; }
+ul#list li:hover { background: var(--bg); }
+ul#list li.sel { background: var(--accent-soft); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.chip { font-size: 11px; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--muted); white-space: nowrap; }
+.chip.code { color: var(--bad); border-color: var(--bad); }
+.chip.held { color: var(--held); border-color: var(--held); background: var(--held-soft); }
+.chip.clean { color: var(--ok); border-color: var(--ok); }
+main { overflow-y: auto; padding: 16px; min-width: 0; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  padding: 12px 14px; margin-bottom: 12px; }
+.card h2 { font-size: 15px; margin: 0 0 8px; }
+.card h3 { font-size: 13px; margin: 0 0 6px; text-transform: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 16px; }
+.kv .k { color: var(--muted); font-size: 12px; }
+.docs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 3px 6px; border-top: 1px solid var(--line); vertical-align: top; }
+td:first-child { color: var(--muted); width: 95px; font-size: 12px; }
+.diff { background: var(--bad-soft); color: var(--bad); font-weight: 600; border-radius: 3px; padding: 0 3px; }
+.flagged { border-color: var(--bad); }
+.sig { display: inline-block; margin-right: 10px; }
+.yes { color: var(--ok); } .no { color: var(--bad); font-weight: 600; } .none { color: var(--muted); }
+.text { margin-top: 8px; padding: 8px; background: var(--bg); border-radius: 6px; font-size: 13px; }
+.labels li { margin: 3px 0; }
+.absent { color: var(--bad); }
+.banner { padding: 8px 12px; border-radius: 6px; background: var(--accent-soft); margin-bottom: 12px; }
+button { font: inherit; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--accent);
+  background: var(--accent); color: #fff; cursor: pointer; }
+button.ghost { background: transparent; color: var(--accent); }
+.empty { color: var(--muted); padding: 30px; text-align: center; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; height: auto; }
+  aside { max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  .docs { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Benchmark Packet Viewer</h1>
+  <span class="meta" id="manifest"></span>
+  <span class="meta">Co-dev only: shows labels and held-out variants. j / k to move.</span>
+</header>
+<div class="layout">
+  <aside>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search packet ID or variant">
+      <div class="row">
+        <select id="set"><option value="">All sets</option><option>clean</option><option>single</option><option>multi</option></select>
+        <select id="code"><option value="">All codes</option></select>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="held"> Held-out only</label>
+        <label class="chk"><input type="checkbox" id="blind"> Blind mode</label>
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+    <ul id="list"></ul>
+  </aside>
+  <main id="detail"><div class="empty">Pick a packet.</div></main>
+</div>
+
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const LABELS = Object.fromEntries(DATA.labels.map(l => [l.packet_id, l]));
+const ROWS = DATA.packets.map(p => ({ packet: p, label: LABELS[p.packet_id] }));
+const DOC_NAMES = {
+  petition: "Petition",
+  verified_waiver: "Verified Waiver of Final Hearing",
+  settlement_agreement_and_decree: "Settlement Agreement and Decree",
+  child_support_obligation_worksheet: "Child Support Obligation Worksheet",
+  notice_of_judgment: "Notice of Judgment",
+};
+const CAPTION_FIELDS = ["petitioner", "respondent", "case_number", "court"];
+const state = { selected: null, revealed: new Set() };
+const $ = id => document.getElementById(id);
+
+function el(tag, attrs = {}, ...kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v; else if (k === "on") node.onclick = v; else node.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) node.append(kid.nodeType ? kid : String(kid));
+  return node;
+}
+
+function days(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
+
+// ---- manifest + filters ----
+const m = DATA.manifest;
+$("manifest").textContent =
+  `${m.packet_count} packets · seed ${m.seed} · sha256 ${m.packet_set_sha256.slice(0, 12)}… · commit ${String(m.generator_commit).slice(0, 7)}${m.generator_dirty ? " (dirty)" : ""}`;
+for (const code of Object.keys(m.per_code)) $("code").append(el("option", {}, code));
+
+function visible() {
+  const q = $("q").value.trim().toLowerCase();
+  const set = $("set").value, code = $("code").value, held = $("held").checked;
+  return ROWS.filter(({ packet, label }) => {
+    if (set && label.set !== set) return false;
+    if (code && !label.defects.some(d => d.code === code)) return false;
+    if (held && !label.defects.some(d => d.held_out)) return false;
+    if (q) {
+      const hay = [packet.packet_id, ...label.defects.map(d => d.variant)].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function showLabels(id) { return !$("blind").checked || state.revealed.has(id); }
+
+function renderList() {
+  const rows = visible();
+  $("count").textContent = `${rows.length} of ${ROWS.length} packets`;
+  const list = $("list");
+  list.replaceChildren(...rows.map(({ packet, label }) => {
+    const chips = showLabels(packet.packet_id)
+      ? (label.defects.length
+          ? label.defects.map(d => el("span", { class: "chip " + (d.held_out ? "held" : "code") }, d.code))
+          : [el("span", { class: "chip clean" }, "clean")])
+      : [el("span", { class: "chip" }, "?")];
+    return el("li", { class: packet.packet_id === state.selected ? "sel" : "", on: () => select(packet.packet_id) },
+      el("span", { class: "mono" }, packet.packet_id), el("span", { class: "chips" }, chips));
+  }));
+}
+
+// ---- detail ----
+function majority(docs, field) {
+  const counts = {};
+  for (const d of docs) counts[d.caption[field]] = (counts[d.caption[field]] || 0) + 1;
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
+}
+
+function renderDetail() {
+  const row = ROWS.find(r => r.packet.packet_id === state.selected);
+  if (!row) { $("detail").replaceChildren(el("div", { class: "empty" }, "Pick a packet.")); return; }
+  const { packet, label } = row;
+  const reveal = showLabels(packet.packet_id);
+  const md = packet.metadata;
+  const gap = days(md.petition_filed, md.packet_filed);
+  const touched = new Set(label.defects.map(d => d.document).filter(Boolean));
+  const norm = Object.fromEntries(CAPTION_FIELDS.map(f => [f, majority(packet.documents, f)]));
+
+  const parts = [];
+  if ($("blind").checked && !reveal) {
+    parts.push(el("div", { class: "banner" }, "Blind mode: find the defects yourself, then ",
+      el("button", { on: () => { state.revealed.add(packet.packet_id); render(); } }, "Reveal labels")));
+  }
+
+  parts.push(el("div", { class: "card" },
+    el("h2", {}, packet.packet_id, " ", el("span", { class: "chip" }, label.set)),
+    el("div", { class: "grid" },
+      kv("Petition filed", md.petition_filed),
+      kv("Packet filed", md.packet_filed),
+      kv("Days between", reveal && gap < 60 ? el("span", { class: "diff" }, gap) : gap),
+      kv("Support ordered", md.support_ordered ? "Yes" : "No"),
+      kv("Service", md.service_method.replaceAll("_", " ")),
+      kv("Representation", md.representation.replaceAll("_", " ")))));
+
+  if (reveal) {
+    const present = new Set(packet.documents.map(d => d.type));
+    const absent = Object.keys(DOC_NAMES).filter(t => !present.has(t));
+    parts.push(el("div", { class: "card" },
+      el("h2", {}, "Planted defects"),
+      label.defects.length
+        ? el("ul", { class: "labels" }, label.defects.map(d => el("li", {},
+            el("span", { class: "chip " + (d.held_out ? "held" : "code") }, d.code), " ",
+            el("span", { class: "mono" }, d.variant),
+            d.held_out ? " (held-out)" : "",
+            d.document ? ` on ${DOC_NAMES[d.document]}` : " (metadata)")))
+        : el("div", {}, "None: this is a clean packet."),
+      absent.length ? el("div", { class: "absent" }, "Not in packet: ", absent.map(t => DOC_NAMES[t]).join(", ")) : null));
+  }
+
+  parts.push(el("div", { class: "docs" }, packet.documents.map(doc => {
+    const cells = CAPTION_FIELDS.map(f => {
+      const value = doc.caption[f];
+      const odd = reveal && value !== norm[f];
+      return el("tr", {}, el("td", {}, f.replace("_", " ")), el("td", {}, odd ? el("span", { class: "diff" }, value) : value));
+    });
+    const sigs = ["petitioner", "respondent"].map(party => {
+      const s = doc.signatures.find(x => x.party === party);
+      const [cls, mark] = !s ? ["none", "no line"] : s.signed ? ["yes", "✓ signed"] : ["no", "✗ unsigned"];
+      return el("span", { class: "sig" }, party, ": ", el("span", { class: cls }, mark));
+    });
+    return el("div", { class: "card" + (reveal && touched.has(doc.type) ? " flagged" : "") },
+      el("h3", {}, DOC_NAMES[doc.type] || doc.type),
+      el("table", {}, cells),
+      el("div", { style: "margin-top:8px" }, doc.signatures.length ? sigs : el("span", { class: "none" }, "No signature lines")),
+      doc.text ? el("div", { class: "text" }, doc.text) : null);
+  })));
+
+  $("detail").replaceChildren(...parts);
+}
+
+function kv(k, v) { return el("div", { class: "kv" }, el("div", { class: "k" }, k), el("div", {}, v)); }
+
+function select(id) { state.selected = id; render(); }
+function render() { renderList(); renderDetail(); }
+
+for (const id of ["q", "set", "code", "held", "blind"]) $(id).addEventListener("input", render);
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "INPUT" && e.target.type === "search") return;
+  if (e.key !== "j" && e.key !== "k") return;
+  const rows = visible();
+  const i = rows.findIndex(r => r.packet.packet_id === state.selected);
+  const next = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "j" ? 1 : -1)))];
+  if (next) select(next.packet.packet_id);
+});
+state.selected = visible()[0]?.packet.packet_id ?? null;
+render();
+</script>
+</body>
+</html>
