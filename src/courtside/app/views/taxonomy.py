@@ -34,10 +34,7 @@ FIELD_LABELS = {
 common.page_header(
     "taxonomy",
     common.PAGE_TITLES["taxonomy"],
-    f"The list of problems reviewers can tick and the AI can flag, each tied to the court rule or "
-    f"form it comes from. This is version {version} of the list. Small wording fixes keep the "
-    "results counting; changing what a code means, or adding a code, restarts that code's count. "
-    "Removing a code or moving it to another group is a developer job.",
+    f"Every problem reviewers tick and the AI flags, tied to its court rule. List version {version}.",
 )
 
 flash = st.session_state.pop("taxonomy-flash", None)
@@ -142,19 +139,18 @@ with common.open_store() as store:
     )
     level, next_version = taxonomy_edit.bump_for(tax, draft)
     if level is None:
-        st.caption("No changes yet. Edit a field above to see what saving would do.")
+        st.caption("Edit a field to see what saving would do.")
     elif level == "patch":
         st.info(
-            f"Small wording fix: the list goes from version {version} to {next_version}, and all "
-            "results keep counting."
+            f"Small wording fix: version {version} → {next_version}. All counts continue."
         )
     elif level == "minor":
         st.warning(
-            f"Meaning change: the list goes from version {version} to {next_version}. Counting "
-            f"restarts for {code.code} and for the overall share of problems the AI missed."
+            f"Meaning change: version {version} → {next_version}. Counts restart for {code.code} "
+            "and the overall miss rate."
         )
     else:
-        st.error("This change is too big to make here (for example, removing a code). Ask a developer.")
+        st.error("This change is too big to make here, e.g. removing a code. Ask a developer.")
     reason = st.text_input("Reason for the change (required)", key="edit-reason")
     if st.button("Save changes", type="primary", icon=":material/save:"):
         try:
@@ -168,10 +164,8 @@ with common.open_store() as store:
 
     st.subheader("Add a reason code")
     st.caption(
-        "Found a kind of problem the list doesn't cover? Add it here. A new code is checked by "
-        "reviewers only: the AI can't flag it until developers write a check for it, so it isn't "
-        "counted in the AI's results. It needs a source (the rule or form it comes from). Adding "
-        f"one moves the list from version {version} to {taxonomy_edit.bumped(version, 'minor')}."
+        "Reviewers check new codes; the AI can't flag them yet. A source is required. "
+        f"Version {version} → {taxonomy_edit.bumped(version, 'minor')}."
     )
     with st.form("add-code"):
         new_id = st.text_input("Code ID", placeholder="e.g. B7", key="add-code-id")
@@ -238,13 +232,12 @@ with common.open_store() as store:
             width="stretch",
         )
     else:
-        st.info("No changes yet. Every saved change is listed here.", icon=common.EMPTY_ICON)
+        st.info("No changes yet.", icon=common.EMPTY_ICON)
 
     st.subheader("Problems reviewers found that no reason code covers")
     cc = metrics.comment_count(store)
     st.write(
-        f"{cc['doesnt_fit']} of {cc['total_reviews']} submitted review(s) found a problem that no "
-        "reason code covers. Their notes are below; they're the place to look for new codes."
+        f"{cc['doesnt_fit']} of {cc['total_reviews']} review(s). Look here for new codes."
     )
     notes = store.doesnt_fit_notes()
     if notes:

@@ -2,12 +2,9 @@
 
 **AI filing triage a court can check.**
 
-- **Catches incomplete paperwork early.** The AI flags missing or mismatched documents in divorce
-  decree packets, says where it looked, and gives comment wording staff can send to the filer.
-- **Shows what the AI misses.** People review a random share of packets before seeing the AI's
-  flags, so the court knows how much the AI really catches, for each kind of problem.
-- **A person decides every outcome.** The AI never rejects a filing or judges whether terms are
-  fair, and every check cites the court rule or form it comes from.
+- **Flags incomplete packets.** Missing or mismatched documents, with a note for the filer.
+- **Measures what it misses.** People check first, then see the AI's flags.
+- **People decide.** The AI never rejects a filing. Every check cites a court rule.
 
 Built for Indiana agreed-divorce-with-children **decree packets** (the petition, waiver, settlement
 agreement and child support worksheet a couple files to finish their divorce), with Allen County as

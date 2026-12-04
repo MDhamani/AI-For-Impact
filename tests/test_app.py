@@ -237,23 +237,19 @@ def test_guide_needs_login(env):
 
 # labels the guide quotes; each must still exist in a page, or the guide is lying
 GUIDE_QUOTES = [
-    "Packets waiting for review", "I understand I must finish this review once I start",
+    "Packets waiting for review", "I'll finish this review once I start",
     "Start review", "Step 1 of 2: your own check", "I found a problem that no reason code covers",
-    "Notes (optional)", "I understand I can't change these answers after submitting",
+    "Notes (optional)", "My answers are final once submitted",
     "Submit my answers", "Step 2 of 2: compare with the AI", "AI explanation",
     "Agree: the problem is there", "Disagree: the problem isn't there",
-    "Change one of my answers (optional)", "Is this problem in the packet?", "Save change",
-    "Finish review", "your own answer", "AI flag you agreed with", "Review another packet",
+    "Change my answers (optional)", "Finish review", "Review another packet",
     "My finished reviews", "Nothing is waiting for you", "Problem is there", "Problem isn't there",
     "Which answer is right?", "Record my choice", "Answer A", "AI explanations are off",
-    "AI explanations are on", "Technical details", "Share of packets to review (%)",
-    "Repeat an earlier demo exactly", "Use the same random picks every time", "Random seed number",
-    "Packet files (.json)", "Load my files", "Load the 10 demo packets", "Packets loaded so far",
-    "Live reviews", "Test set results", "Review log", "Disagreements waiting for a referee",
-    "How much the AI caught, by reason code", "How often AI flags were right, by reason code",
+    "Technical details", "Share of packets to review (%)", "Repeat an earlier demo exactly",
+    "Packet files (.json)", "Load my files", "Load the 10 demo packets",
+    "Live reviews", "Test set results", "Review log",
     "Small wording fix", "Meaning change", "Reason for the change (required)", "Save changes",
-    "Add a reason code", "Add reason code", "Change history",
-    "Problems reviewers found that no reason code covers", "Group D: the decree packet is incomplete",
+    "Add a reason code",
 ]
 
 
@@ -400,7 +396,7 @@ def test_start_review_needs_confirmation(env):
     load_samples(env, {"demo-04"})
     at = page("review", "reviewer").run()
     press(at, "Start review")
-    assert at.error and "has to be finished" in at.error[0].value
+    assert at.error and "can't be cancelled" in at.error[0].value
     store = open_store(env)
     assert store.reviews() == []
     store.close()
@@ -484,7 +480,7 @@ def test_open_review_and_intake_refused_show_errors(env, monkeypatch):
 def test_lock_needs_confirmation_then_is_permanent(env):
     at = start_review(env)
     press(at, "Submit my answers")
-    assert at.error and "can't change these answers" in at.error[0].value
+    assert at.error and "final once submitted" in at.error[0].value
     store = open_store(env)
     assert store.reviews()[0]["status"] == "open"
     store.close()
@@ -512,11 +508,11 @@ def test_reveal_shows_only_differing_flags_and_finalize_needs_decisions(env):
     checkbox(at, f"blind-{rid}-D2").check()
     checkbox(at, f"confirm-{rid}").check()
     press(at, "Submit my answers")
-    assert at.info and "didn't flag anything you missed" in " ".join(i.value for i in at.info)
+    assert at.success and "flagged nothing you missed" in at.success[0].value
     assert not any("Agree: the problem" in l for l in labels(at))
     press(at, "Finish review")
     assert not at.exception
-    assert "final reason codes" in at.success[0].value
+    assert "Copy each comment" in at.success[0].value
 
 
 def test_full_review_walkthrough_accept_and_finalize(env):
@@ -787,7 +783,7 @@ def test_taxonomy_page_definition_edit_shows_minor_bump(env):
     pick_code(at, "D4")
     at.get_by_key("edit-D4-defect").set_value("A narrower definition.").run()
     text = page_text(at)
-    assert "Meaning change" in text and "0.2.0" in text and "Counting restarts" in text
+    assert "Meaning change" in text and "0.2.0" in text and "Counts restart" in text
 
 
 def test_taxonomy_page_needs_a_reason(env):
@@ -927,8 +923,8 @@ def test_metrics_page_shows_counting_since(env):
     assert row["counted since list version"] == "0.1.0" and row["caught"] == 1
     # the miss rate restarted at 0.2.0, so the 0.1.0 review is out of it
     text = page_text(at)
-    assert "Counted since reason code list version 0.2.0" in text
-    assert "0 missed out of 0 problems found" in text
+    assert "since list version 0.2.0" in text
+    assert "0 missed of 0 found" in text
 
 
 def test_taxonomy_page_lists_notes_for_problems_no_code_covers(env):
@@ -954,13 +950,13 @@ def test_taxonomy_page_warns_about_unlogged_version(env):
 
 def test_taxonomy_page_add_code_preview_shows_next_minor(env):
     at = page("taxonomy", "admin").run()
-    assert "from version 0.1.0 to 0.2.0" in page_text(at)
+    assert "Version 0.1.0 → 0.2.0" in page_text(at)
 
 
 def test_metrics_page_notes_pooled_numbers_span_versions(env):
     disagreement(env)
     at = page("metrics", "admin").run()
-    assert "count every version of the reason code list" in page_text(at)
+    assert "count every list version" in page_text(at)
 
 
 # D7 LLM notes (ADR 0010): written at intake, shown only in the reveal

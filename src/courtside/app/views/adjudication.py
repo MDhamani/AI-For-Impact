@@ -13,9 +13,7 @@ by_code = {c.code: c for c in tax.codes}
 common.page_header(
     "adjudication",
     common.PAGE_TITLES["adjudication"],
-    "A reviewer and the AI disagree about whether a problem is in a packet. Their answers appear "
-    "as A and B in random order, so you can't tell which came from the AI. Read the packet and "
-    "pick the right answer.",
+    "Pick the right answer. You won't know which one is the AI's.",
 )
 
 ANSWER_WORDS = {"present": "Problem is there", "absent": "Problem isn't there"}
@@ -24,8 +22,7 @@ with common.open_store() as store:
     waiting = store.awaiting_adjudication(user["name"])
     if not waiting:
         st.info(
-            "Nothing is waiting for you. Disagreements show up here after a reviewer submits. "
-            "Packets you reviewed yourself are never shown to you.",
+            "Nothing is waiting for you. Packets you reviewed never appear here.",
             icon=common.EMPTY_ICON,
         )
     else:

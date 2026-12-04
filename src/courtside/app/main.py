@@ -80,5 +80,5 @@ with st.sidebar:
     # always say what data this is; a production tool states its environment
     st.badge("Demo: all packets are made up", icon=":material/science:", color="blue")
     # Streamlit only shows the collapse button on hover, so say where it is
-    st.caption(":material/keyboard_double_arrow_left: Hide this menu with « at its top right.")
+    st.caption(":material/keyboard_double_arrow_left: Hide menu: « at top right")
 nav.run()

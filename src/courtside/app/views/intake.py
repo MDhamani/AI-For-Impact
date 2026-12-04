@@ -13,8 +13,7 @@ common.require_role("admin")
 common.page_header(
     "intake",
     common.PAGE_TITLES["intake"],
-    "Bring decree packets into the app. As each one arrives, the AI checks it, and a random share "
-    "is picked for people to review. Use made-up packets only.",
+    "The AI checks each packet as it arrives; a random share goes to reviewers.",
 )
 
 tax = common.taxonomy()
@@ -27,15 +26,9 @@ except ValueError as exc:
 if llm_problem:
     st.error(f"AI explanations are off because their setup has a problem: {llm_problem}.")
 elif llm_settings is None:
-    st.info(
-        "AI explanations are off. Flags about mismatched names or case numbers (D7) still appear, "
-        "just without the AI's short explanation."
-    )
+    st.info("AI explanations are off. D7 flags still appear, without the explanation.")
 else:
-    st.caption(
-        "AI explanations are on. For flags about mismatched names or case numbers (D7), a local AI "
-        "adds a short explanation, for picked packets only. It never changes a flag."
-    )
+    st.caption("AI explanations are on for D7 flags. They never change a flag.")
     if not llm_settings.runtime_note:
         st.warning(
             "The AI explanations can't be traced to an exact model version yet. See Technical details."
@@ -59,22 +52,18 @@ percent = st.number_input(
     max_value=100,
     value=50,
     step=5,
-    help="Each packet is picked at random as it arrives. At 50%, about half are picked. "
-    "Use 100% in a demo so every packet can be reviewed.",
+    help="Each packet's chance of going to reviewers. Use 100% for a demo.",
 )
 rate = percent / 100
 with st.expander("Repeat an earlier demo exactly"):
-    st.caption(
-        "Normally each batch is picked at random. To repeat the exact same picks, tick this and "
-        "enter the random seed number shown when that batch was loaded."
-    )
+    st.caption("Enter the seed shown when that batch was loaded.")
     use_fixed = st.checkbox("Use the same random picks every time", key="fixed-seed")
     fixed_seed = st.number_input("Random seed number", min_value=0, value=1, step=1)
 uploads = st.file_uploader(
     "Packet files (.json)",
     type="json",
     accept_multiple_files=True,
-    help="One decree packet per file, in this app's packet format. The demo packets are examples.",
+    help="One packet per file, in this app's format (see the demo packets).",
 )
 with st.container(horizontal=True):
     run_upload = st.button(
@@ -113,12 +102,12 @@ if candidates:
         st.warning(f"Already loaded, so skipped: {', '.join(skipped)}.")
     if picked or passed:
         st.success(
-            f"Loaded {len(picked) + len(passed)} packets and checked each with the AI. "
+            f"Loaded {len(picked) + len(passed)} packets. "
             f"Picked for review ({percent}% chance each): {', '.join(picked) or 'none'}. "
             f"Not picked: {', '.join(passed) or 'none'}.",
             icon=":material/check_circle:",
         )
-        st.caption(f"Random seed for this batch: {seed}. You only need it to repeat this exact demo.")
+        st.caption(f"Random seed for this batch: {seed}.")
 
 with common.open_store() as store:
     stored = store.list_packets()
@@ -136,6 +125,6 @@ if stored:
         ],
         width="stretch",
     )
-    st.caption("Picked packets appear on reviewers' Review page.")
+    st.caption("Picked packets appear on the Review page.")
 else:
-    st.info("No packets yet. Load the demo packets above to get started.", icon=common.EMPTY_ICON)
+    st.info("No packets yet. Load the demo packets to start.", icon=common.EMPTY_ICON)

@@ -17,18 +17,14 @@ by_code = {c.code: c for c in tax.codes}
 common.page_header(
     "review",
     common.PAGE_TITLES["review"],
-    "Check a packet yourself first, then compare your answers with the AI's. You're judging the "
-    "AI's flags, never the divorce itself; a person makes every decision.",
+    "Check first, then compare with the AI. You judge the flags, never the divorce.",
 )
 
 
 def blind_pass(store, review: dict) -> None:
     rid = review["review_id"]
     st.subheader(f"Step 1 of 2: your own check, packet {review['packet_id']}")
-    st.info(
-        "Read the packet below and tick every problem you find. The AI's flags stay hidden until "
-        "you submit, so your answers are your own."
-    )
+    st.info("The AI's flags stay hidden until you submit.", icon=":material/visibility_off:")
     common.render_packet(store.packet(review["packet_id"]))
     wanted = blind_codes_for(tax)
     with st.form(f"blind-{rid}"):
@@ -39,11 +35,11 @@ def blind_pass(store, review: dict) -> None:
                 st.caption(f"{c.defect} Comes from: {common.sources_line(c)}")
         doesnt_fit = st.checkbox("I found a problem that no reason code covers", key=f"fit-{rid}")
         comment = st.text_area("Notes (optional)", key=f"comment-{rid}")
-        confirmed = st.checkbox("I understand I can't change these answers after submitting", key=f"confirm-{rid}")
+        confirmed = st.checkbox("My answers are final once submitted", key=f"confirm-{rid}")
         submitted = st.form_submit_button("Submit my answers", type="primary", icon=":material/lock:")
     if submitted:
         if not confirmed:
-            st.error("Tick the box to confirm: you can't change these answers after submitting.")
+            st.error("Tick the box first: answers are final once submitted.")
             return
         answers = {c: bool(st.session_state.get(f"blind-{rid}-{c}")) for c in wanted}
         ok, _ = common.attempt(store.lock_blind_pass, rid, answers, doesnt_fit, comment)
@@ -54,16 +50,14 @@ def blind_pass(store, review: dict) -> None:
 def reveal(store, review: dict) -> None:
     rid = review["review_id"]
     st.subheader(f"Step 2 of 2: compare with the AI, packet {review['packet_id']}")
-    st.success(
-        "Answers submitted. Below are the problems the AI flagged that you didn't tick. "
-        "Decide on each one."
-    )
     differing = store.differing_flags(rid)
     decisions = store.reveal_decisions(rid)
     # LLM notes are read here, after the lock, and never in the blind pass (ADR 0010)
     notes = {n["flag_id"]: n for n in store.annotations_for_review(rid)}
-    if not differing:
-        st.info("The AI didn't flag anything you missed. Nothing to decide here.", icon=common.EMPTY_ICON)
+    if differing:
+        st.success("Submitted. Decide on each problem the AI flagged that you didn't tick.")
+    else:
+        st.success("Submitted. The AI flagged nothing you missed.")
     for flag in differing:
         fid = flag["flag_id"]
         with st.container(border=True):
@@ -98,11 +92,8 @@ def reveal(store, review: dict) -> None:
                     st.rerun()
 
     current = store.current_answers(rid)
-    with st.expander("Change one of my answers (optional)"):
-        st.caption(
-            "Changed your mind about one of your own answers? You can, but the change is recorded "
-            "separately from your first answer, so the study can see how much the AI sways people."
-        )
+    with st.expander("Change my answers (optional)"):
+        st.caption("Recorded apart from your first answers, to measure how much the AI sways people.")
         code = st.selectbox(
             "Reason code", list(current), format_func=lambda c: common.code_title(tax, c), key=f"chg-{rid}"
         )
@@ -119,11 +110,11 @@ def reveal(store, review: dict) -> None:
             if ok:
                 st.rerun()
     marked = [common.code_title(tax, c) for c, p in current.items() if p]
-    st.caption("Problems you've marked so far: " + (", ".join(marked) if marked else "none"))
+    st.caption("You've marked: " + (", ".join(marked) if marked else "none"))
 
     undecided = [f for f in differing if f["flag_id"] not in decisions]
     if undecided:
-        st.warning(f"{len(undecided)} flag(s) still need a decision: agree or disagree.")
+        st.warning(f"{len(undecided)} left to decide.")
     if st.button("Finish review", type="primary", icon=":material/task_alt:", disabled=bool(undecided), key=f"fin-{rid}"):
         ok, _ = common.attempt(store.finalize_review, rid, tax)
         if ok:
@@ -134,7 +125,7 @@ def reveal(store, review: dict) -> None:
 def show_final(store, review_id: int) -> None:
     codes = store.final_codes(review_id)
     if not codes:
-        st.write("Final reason codes: none. You and the AI found no problems in this packet.")
+        st.write("No problems found by you or the AI.")
     for item in codes:
         code = by_code.get(item["code"])
         source = "your own answer" if item["source"] == "reviewer" else "AI flag you agreed with"
@@ -158,11 +149,7 @@ with common.open_store() as store:
     elif active:
         reveal(store, active)
     elif just is not None:
-        st.success(
-            "Review finished. Below are your final reason codes, each with comment wording that's "
-            "ready to send to the filer: hover over it and click the copy icon. Your first answers "
-            "also count toward measuring what the AI misses."
-        )
+        st.success("Review finished. Copy each comment to send to the filer.")
         show_final(store, just)
         if st.button("Review another packet"):
             del st.session_state["just_finalized"]
@@ -171,23 +158,17 @@ with common.open_store() as store:
         options = store.reviewable_packets(user["name"])
         if options:
             choice = st.selectbox("Packets waiting for review", options)
-            st.warning(
-                "Once you start, you have to finish: a started review can't be cancelled or deleted."
-            )
-            ready = st.checkbox("I understand I must finish this review once I start", key="start-confirm")
+            ready = st.checkbox("I'll finish this review once I start", key="start-confirm",
+                                help="A started review can't be cancelled.")
             if st.button("Start review", type="primary", icon=":material/play_arrow:"):
                 if not ready:
-                    st.error("Tick the box first: a started review has to be finished.")
+                    st.error("Tick the box first: a started review can't be cancelled.")
                 else:
                     ok, _ = common.attempt(store.open_review, choice, user["name"], tax)
                     if ok:
                         st.rerun()
         else:
-            st.info(
-                "No packets are waiting for you. An admin picks packets for review on the Load "
-                "packets page.",
-                icon=common.EMPTY_ICON,
-            )
+            st.info("No packets waiting. An admin loads them on Load packets.", icon=common.EMPTY_ICON)
 
     if finished and not active:
         with st.expander(f"My finished reviews ({len(finished)})"):

@@ -23,35 +23,23 @@ def codes_text(codes: list[str] | None) -> str | None:
 common.page_header(
     "metrics",
     common.PAGE_TITLES["metrics"],
-    "What a court needs to know before relying on the AI: how much it catches and misses, for "
-    "each kind of problem. Measured on reviews people submit here, and on a made-up test set "
-    "where the right answers are known.",
+    "How much the AI catches and misses, per kind of problem.",
 )
 live, test_set, log = st.tabs(["Live reviews", "Test set results", "Review log"])
 
 with common.open_store() as store:
     with live:
-        st.caption(
-            "Built from the reviews submitted on the Review page. Where a reviewer and the AI "
-            "disagree, a referee decides which is right."
-        )
+        st.caption("From reviews submitted here. A referee settles disagreements.")
         pending = store.pending_adjudications()
         st.metric("Disagreements waiting for a referee", len(pending))
-        st.caption("These aren't counted in the numbers below until a referee settles them.")
+        st.caption("Not counted below until settled.")
         if not store.review_comment_flags():
-            st.info(
-                "Nothing to measure yet. Results appear once a reviewer submits answers on the "
-                "Review page.",
-                icon=common.EMPTY_ICON,
-            )
+            st.info("Nothing to measure yet. Results appear once a reviewer submits.", icon=common.EMPTY_ICON)
         else:
-            st.caption(
-                "Percentages come with a likely range: with only a few reviews the true value could "
-                "be anywhere in it, and the range narrows as reviews add up."
-            )
+            st.caption("Each share comes with a likely range, which narrows as reviews add up.")
             recall = metrics.per_code_recall(store, tax, since)
             st.subheader("How much the AI caught, by reason code")
-            st.caption("Of the problems reviewers found, how many the AI had also flagged.")
+            st.caption("Of problems reviewers found, how many the AI also flagged.")
             st.dataframe(
                 [
                     {"reason code": common.code_title(tax, c), "caught": v["tp"], "missed": v["fn"],
@@ -66,7 +54,7 @@ with common.open_store() as store:
                 width="stretch",
             )
             st.subheader("How often AI flags were right, by reason code")
-            st.caption("Of the AI's flags, how many the reviewer (or a referee) agreed were real problems.")
+            st.caption("Of the AI's flags, how many were real problems.")
             st.dataframe(
                 [
                     {"reason code": common.code_title(tax, c), "right": v["confirmed"],
@@ -80,44 +68,33 @@ with common.open_store() as store:
                      "counted since list version": ""}],
                 width="stretch",
             )
-            st.caption(
-                "Counts restart for a reason code when its meaning changes on the Reason codes page; "
-                "'counted since' shows the version of the reason code list where counting began."
-            )
+            st.caption("A code's count restarts when its meaning changes ('counted since').")
             miss = metrics.field_miss_rate(store, tax, since)
             st.subheader("Problems the AI missed, overall")
             st.metric("Share of problems the AI missed", common.fmt_prop(miss["rate"], miss["ci"]))
             st.caption(
-                f"Counted since reason code list version {since.miss_rate}, the last time a meaning "
-                f"changed or a code was added. {miss['missed']} missed out of {miss['defective']} "
-                f"problems found; {miss['packets_with_miss']} packet(s) had at least one miss; "
-                f"{miss['pending']} waiting for a referee."
+                f"{miss['missed']} missed of {miss['defective']} found, in {miss['packets_with_miss']} "
+                f"packet(s), since list version {since.miss_rate}. {miss['pending']} waiting for a referee."
             )
-            st.caption(
-                "The next three sections count every version of the reason code list, not just the "
-                "latest."
-            )
+            st.caption("The sections below count every list version.")
             nc = metrics.not_checked_by_ai(store, tax)
             st.subheader("Problems the AI doesn't look for")
-            st.caption(
-                "Some reason codes are checked only by people. Problems reviewers found under those codes:"
-            )
+            st.caption("Codes only people check, and how often reviewers found them:")
             st.write(
                 ", ".join(f"{common.code_title(tax, c)}: {n}" for c, n in nc["by_code"].items())
                 or "None so far."
             )
             if nc["errored"]:
                 st.warning(
-                    f"{nc['errored']} time(s) the AI's check broke on a packet, so that reason code "
-                    "wasn't checked there."
+                    f"The AI's check broke {nc['errored']} time(s); those codes weren't checked there."
                 )
             bias = metrics.automation_bias(store)
             st.subheader("Did the AI sway reviewers?")
             if bias["changes"]:
                 share = bias["wrong"] / bias["changes"]
                 st.write(
-                    f"After seeing the AI's flags, reviewers changed {bias['changes']} of their own "
-                    f"answers to match the AI. A referee judged {bias['wrong']} of those changes wrong "
+                    f"Reviewers changed {bias['changes']} answer(s) to match the AI; a referee judged "
+                    f"{bias['wrong']} of those wrong "
                     f"({common.fmt_prop(share, clopper_pearson(bias['wrong'], bias['changes']))})."
                 )
             else:
@@ -134,34 +111,26 @@ with common.open_store() as store:
                 width="stretch",
             )
             st.caption(
-                "For each type of explanation, how often reviewers agreed with the D7 flags that "
-                "carried it. 'Mixed' means a reviewer agreed with some of those flags and not others; "
-                "mixed reviews are left out of the share. This shows how reviewers reacted, not whether "
-                "the explanation was correct: they read it before deciding, so it may have swayed them. "
-                "Only flags the reviewer hadn't found themselves are counted. The explanation never "
-                "changes a flag and isn't part of the test set score. "
-                f"Shown but not yet decided: {llm_stats['undecided']}; failed: {llm_stats['errored']}; "
-                f"not run because AI explanations were off: {llm_stats['not_run']}."
+                "How often reviewers agreed with D7 flags, by explanation type. This shows reactions, "
+                "not correctness: the explanation may sway them. It never changes a flag and isn't "
+                "part of the test set score. 'Mixed' reviews are left out. "
+                f"Undecided: {llm_stats['undecided']}; failed: {llm_stats['errored']}; "
+                f"off: {llm_stats['not_run']}."
             )
             cc = metrics.comment_count(store)
             st.subheader("Problems no reason code covers")
             st.write(
-                f"{cc['doesnt_fit']} of {cc['total_reviews']} submitted review(s) found a problem that no "
-                "reason code covers. Reviewers' notes are listed on the Reason codes page."
+                f"{cc['doesnt_fit']} of {cc['total_reviews']} review(s). Notes are on the Reason codes page."
             )
 
     with test_set:
         st.caption(
-            "A set of made-up packets with problems planted on purpose, so the right answers are known. "
-            "The AI's rules were finished and frozen before anyone on the rules side saw these packets, "
-            "so this is a fair test."
+            "Made-up packets with planted problems, so the right answers are known. The rules were "
+            "frozen before their author saw these packets."
         )
         path = common.newest_phase_a(common.results_dir())
         if path is None:
-            st.info(
-                "No test set results yet. A developer runs the test set; see Technical details.",
-                icon=common.EMPTY_ICON,
-            )
+            st.info("No test set results yet. See Technical details.", icon=common.EMPTY_ICON)
             common.tech_details(
                 {"command": "uv run python -m courtside.eval benchmark",
                  "results folder": str(common.results_dir())},
@@ -173,24 +142,24 @@ with common.open_store() as store:
                 st.error(str(exc))
             else:
                 st.markdown(summary["pooled"])
+                # the honest read of a perfect score on clean data; keep it next to the number
+                st.caption(
+                    "These packets are clean, structured data. A high score shows the rules match "
+                    "their definitions, not how the AI would do on real filings."
+                )
                 for warning in summary["warnings"]:
                     st.warning(warning)
                 for row in summary["rows"]:
                     row["reason code"] = common.code_title(tax, row["reason code"])
                 st.dataframe(summary["rows"], width="stretch")
                 st.caption(
-                    "Caught: planted problems the AI flagged. Missed: planted problems it didn't flag. "
-                    "False alarms: flags where nothing was planted. Correctly clear: no problem and no "
-                    "flag. New variations: kinds of problems the rules' author never saw while writing "
-                    "the rules. Couldn't check: packets where the AI's check broke."
+                    "False alarms: flags where nothing was planted. New variations: kinds of problem "
+                    "the rules' author never saw. Couldn't check: the AI's check broke."
                 )
                 common.tech_details(summary["details"])
 
     with log:
-        st.caption(
-            "Every review, for accountability: who reviewed which packet and when, what the AI "
-            "flagged, and what they decided. Times are in UTC."
-        )
+        st.caption("Every review: who, when, what the AI flagged, what was decided. Times in UTC.")
         rows = store.accountability_log()
         if rows:
             st.dataframe(
@@ -211,13 +180,9 @@ with common.open_store() as store:
                 ],
                 width="stretch",
             )
-            st.caption("Blank cells fill in as the review moves on: AI flags show only after the reviewer submits.")
+            st.caption("Blank cells fill in as a review moves on.")
             with st.expander("Technical details", icon=":material/info:"):
-                st.caption(
-                    "What ran for each review, so any result can be traced to exact versions: the AI "
-                    "check's rules version and code commit, the reason code list version, the chance "
-                    "of being picked and the random seed, and the AI explanation summary."
-                )
+                st.caption("Exact versions behind each review, so any result can be traced.")
                 st.dataframe(
                     [
                         {

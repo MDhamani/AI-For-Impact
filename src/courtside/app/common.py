@@ -86,27 +86,22 @@ TIER_LABELS = {
 }
 # the value proposition, in one place: login, the Guide and the README say the same thing
 TAGLINE = "AI filing triage a court can check."
-VALUE_POINTS = """
-- **Catches incomplete paperwork early.** The AI flags missing or mismatched documents in divorce
-  decree packets, says where it looked, and gives comment wording staff can send to the filer.
-- **Shows what the AI misses.** People review a random share of packets before seeing the AI's
-  flags, so the court knows how much the AI really catches, for each kind of problem.
-- **A person decides every outcome.** The AI never rejects a filing or judges whether terms are
-  fair, and every check cites the court rule or form it comes from.
-"""
+AUDIENCE = "For Indiana courts handling agreed divorces with children."
+# (icon, title, one line): short enough to read at a glance
+VALUE = [
+    ("fact_check", "Flags incomplete packets", "Missing or mismatched documents, with a note for the filer."),
+    ("visibility_off", "Measures what it misses", "People check first, then see the AI's flags."),
+    ("gavel", "People decide", "The AI never rejects a filing. Every check cites a court rule."),
+]
+VALUE_POINTS = "\n".join(f"- **{title}.** {line}" for _, title, line in VALUE)
 # shown on the login page and the Guide, so every term is explained before it's used
 KEY_TERMS = """
-- **Decree packet**: the set of documents a couple files to finish an agreed divorce with
-  children (petition, waiver, settlement agreement, child support worksheet).
-- **AI check**: software that reads each packet and flags possible problems. It never rejects
-  anything; a person decides every outcome.
-- **Reason code**: a short ID for one kind of problem, like **D7** (names or case number don't
-  match across documents). Each one cites the court rule or form it comes from.
-- **Flag**: the AI saying "this problem may be in this packet".
-- **Picked for review**: a random share of incoming packets that people check, so the AI can be
-  measured fairly.
-- **Referee**: settles a disagreement between a reviewer and the AI, without knowing which answer
-  came from the AI.
+- **Decree packet**: the documents filed to finish an agreed divorce with children.
+- **Reason code**: an ID for one kind of problem, like **D7** (names or case number don't match).
+  Each cites its court rule or form.
+- **Flag**: the AI saying a problem may be there. It never rejects anything.
+- **Picked for review**: the random share of packets people check, so the AI is measured fairly.
+- **Referee**: settles a reviewer–AI disagreement without knowing which answer is the AI's.
 """
 # the one playful touch on empty states; the wording stays plain
 EMPTY_ICON = ":material/sports_basketball:"
@@ -116,6 +111,14 @@ def themed_asset(stem: str) -> str:
     """Path to the light or dark variant of an SVG in assets/, matching the active theme."""
     mode = "dark" if st.context.theme.type == "dark" else "light"
     return str(ASSETS_DIR / f"{stem}-{mode}.svg")
+
+
+def show_value(columns: bool = False) -> None:
+    """The three value points with icons: stacked on login, side by side on the Guide."""
+    slots = st.columns(len(VALUE)) if columns else [st.container() for _ in VALUE]
+    for slot, (icon, title, line) in zip(slots, VALUE):
+        with slot:
+            st.markdown(f"**:primary[:material/{icon}:] {title}**  \n{line}")
 
 
 def page_header(name: str, title: str, caption: str | None = None) -> None:

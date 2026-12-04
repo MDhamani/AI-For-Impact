@@ -6,19 +6,20 @@ from courtside.app import common
 
 # what each role does, shown under the role picker so a newcomer can choose
 ROLE_HELP = {
-    "reviewer": "Check packets yourself first, then compare your answers with the AI's.",
-    "adjudicator": "Settle disagreements between a reviewer and the AI, without knowing which is which.",
-    "admin": "Load packets, see how well the AI is doing, and manage the reason codes.",
+    "reviewer": "Check packets yourself, then compare with the AI.",
+    "adjudicator": "Settle reviewer–AI disagreements, blind.",
+    "admin": "Load packets, see results, manage reason codes.",
 }
 
-# a narrow centered column, so the form doesn't stretch across a wide screen
-_, center, _ = st.columns([1, 1.4, 1])
-with center:
-    st.image(common.themed_asset("logo"), width=320)
-    st.subheader(common.TAGLINE)
-    st.markdown(common.VALUE_POINTS)
-    st.caption("Built for Indiana courts handling agreed divorces with children.")
+# hero on the left, sign-in on the right; Streamlit stacks them on a phone
+pitch, form = st.columns([1.25, 1], gap="large", vertical_alignment="center")
+with pitch:
+    st.image(common.themed_asset("logo"), width=260)
+    st.title(common.TAGLINE)
+    st.caption(common.AUDIENCE)
+    common.show_value()
 
+with form:
     user = common.current_user()
     with st.container(border=True):
         if user:
@@ -42,9 +43,6 @@ with center:
                     st.session_state["user"] = {"name": cleaned, "role": role}
                     st.session_state["just_logged_in"] = True
                     st.rerun()
-    st.caption(
-        "This is a demo: there are no passwords, and you can pick any name and role. Every packet "
-        "is made up; no real court cases are used."
-    )
+    st.caption("Demo: no passwords, and every packet is made up.")
     with st.expander("Key terms", icon=":material/help:"):
         st.markdown(common.KEY_TERMS)
