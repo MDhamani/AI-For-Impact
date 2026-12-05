@@ -1177,3 +1177,10 @@ def test_log_shows_llm_summary_after_lock_only(env, llm_on):
     admin = page("metrics", "admin").run()
     tech = next(df.value for df in admin.dataframe if "AI explanations" in df.value.columns)
     assert "fake-gemma" in tech["AI explanations"].iloc[0] and "d7-explain-v2" in tech["AI explanations"].iloc[0]
+
+
+def test_short_source_keeps_section_marks_and_drops_phrases():
+    by_code = {c.code: c for c in TAXONOMY.codes}
+    assert common.short_source(by_code["D7"]) == "TR 10 (G), (I)"
+    # D2's pinpoint is a phrase, so the checklist line shows the statute only
+    assert common.short_source(by_code["D2"]) == "IC 31-15-2-13"

@@ -29,13 +29,14 @@ def blind_pass(store, review: dict) -> None:
     wanted = blind_codes_for(tax)
     with st.form(f"blind-{rid}"):
         # one visible pointer, so nobody assumes the problems have no source
-        st.markdown("Tick every problem you find. Point at **?** to see what it means and its court rule.")
+        st.markdown("Tick every problem you find. Each line ends with its court rule; point at **?** for details.")
         for tier, members in common.codes_by_tier(tax, wanted):
             st.markdown(f"**{common.tier_label(tier)}**")
             for c in members:
                 # definition and source on hover: the list stays scannable, the detail stays one step away
+                # the rule stays visible on the line; the full definition sits behind the ?
                 st.checkbox(
-                    f"{c.code}: {c.title}", key=f"blind-{rid}-{c.code}",
+                    f"{c.code}: {c.title} — {common.short_source(c)}", key=f"blind-{rid}-{c.code}",
                     help=f"{c.defect}\n\nComes from: {common.sources_line(c)}",
                 )
         doesnt_fit = st.checkbox("I found a problem that no reason code covers", key=f"fit-{rid}")
@@ -138,7 +139,8 @@ def reveal(store, review: dict) -> None:
             st.rerun()
 
 
-def show_final(store, review_id: int) -> None:
+def show_final(store, review_id: int, where: str) -> None:
+    """Final codes with comment wording; `where` keeps widget keys unique when shown twice."""
     codes = store.final_codes(review_id)
     if not codes:
         st.write("No problems found by you or the AI.")
@@ -147,8 +149,10 @@ def show_final(store, review_id: int) -> None:
         source = "your own answer" if item["source"] == "reviewer" else "AI flag you agreed with"
         st.markdown(f"**{common.code_title(tax, item['code'])}** ({source})")
         if code and code.comment_template:
-            # dark, selectable text in a box: reads as the message itself, not a faded example
-            st.container(border=True).markdown(code.comment_template)
+            # dark, selectable text in a box with a visible Copy button beside it
+            with st.container(border=True, horizontal=True, vertical_alignment="center"):
+                st.markdown(code.comment_template, width="stretch")
+                common.copy_button(code.comment_template, key=f"copy-{where}-{review_id}-{item['code']}")
 
 
 with common.open_store() as store:
@@ -167,7 +171,7 @@ with common.open_store() as store:
         reveal(store, active)
     elif just is not None:
         st.success("Review finished. Here's what to send the filer.")
-        show_final(store, just)
+        show_final(store, just, "just")
         if st.button("Review another packet"):
             del st.session_state["just_finalized"]
             st.rerun()
@@ -189,4 +193,4 @@ with common.open_store() as store:
         with st.expander(f"My finished reviews ({len(finished)})"):
             for r in finished:
                 st.markdown(f"Packet {r['packet_id']}, finished {common.fmt_date(r['finalized_at'])}")
-                show_final(store, r["review_id"])
+                show_final(store, r["review_id"], "past")

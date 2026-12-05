@@ -104,14 +104,53 @@ KEY_TERMS = """
 - **Picked for review**: the random share of packets people check, so the AI is measured fairly.
 - **Referee**: settles a reviewer–AI disagreement without knowing which answer is the AI's.
 """
-# the one playful touch on empty states; the wording stays plain
-EMPTY_ICON = ":material/sports_basketball:"
+# neutral icon for empty states; the brand stays in the logo and colours
+EMPTY_ICON = ":material/inbox:"
 
 
 def themed_asset(stem: str) -> str:
     """Path to the light or dark variant of an SVG in assets/, matching the active theme."""
     mode = "dark" if st.context.theme.type == "dark" else "light"
     return str(ASSETS_DIR / f"{stem}-{mode}.svg")
+
+
+# a visible Copy button: Streamlit's only built-in copy icon appears on hover, which users missed.
+# The text comes from admin-edited reason codes, so it only ever reaches the clipboard, never the DOM as HTML.
+_COPY_BUTTON = st.components.v2.component(
+    "courtside_copy_button",
+    html='<button type="button" class="copy"><span class="label">Copy</span></button>',
+    css="""
+.copy {
+  font: inherit; font-size: 1rem; cursor: pointer;
+  padding: 0.45rem 1.1rem; min-height: 2.5rem;
+  color: var(--st-primary-color); background: var(--st-background-color);
+  border: 1px solid var(--st-primary-color); border-radius: var(--st-button-radius);
+}
+.copy:hover { background: var(--st-secondary-background-color); }
+.copy:focus-visible { outline: 2px solid var(--st-primary-color); outline-offset: 2px; }
+""",
+    js="""
+export default function (component) {
+  const { data, parentElement } = component
+  const button = parentElement.querySelector(".copy")
+  const label = parentElement.querySelector(".label")
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(data?.text ?? "")
+      label.textContent = "Copied"
+    } catch {
+      label.textContent = "Copy failed: select the text instead"
+    }
+    setTimeout(() => { label.textContent = "Copy" }, 2000)
+  }
+}
+""",
+)
+
+
+def copy_button(text: str, key: str) -> None:
+    """A plain 'Copy' button that puts this text on the clipboard."""
+    _COPY_BUTTON(data={"text": text}, key=key)
 
 
 def plural(n: int, word: str) -> str:
@@ -209,6 +248,20 @@ def codes_by_tier(tax: Taxonomy, wanted: list[str]) -> list[tuple[Tier, list[Rea
 
 def tier_label(tier: Tier) -> str:
     return TIER_LABELS.get(tier, f"Group {tier.value}")
+
+
+def short_source(code: ReasonCode) -> str:
+    """The first source, short enough for a checklist line: 'TR 88 (A)(1)', 'Child Support Guideline 3B'.
+
+    Pinpoints that are phrases rather than section marks stay in the full source line.
+    """
+    if not code.sources:
+        return ""
+    s = code.sources[0]
+    # section marks like '(A)(1)' or 'p.3, p.26'; anything longer is a phrase
+    if s.pinpoint and s.pinpoint.startswith(("(", "p.")) and len(s.pinpoint) <= 12:
+        return f"{s.instrument} {s.pinpoint}"
+    return s.instrument
 
 
 def sources_line(code: ReasonCode) -> str:
