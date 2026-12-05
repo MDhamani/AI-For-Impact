@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pathlib import Path
 
 import streamlit as st
@@ -85,7 +86,7 @@ TIER_LABELS = {
     Tier.ADVISORY: "Advisory: worth noting, not a defect",
 }
 # the value proposition, in one place: login, the Guide and the README say the same thing
-TAGLINE = "AI filing triage a court can check."
+TAGLINE = "Catch incomplete filings. Know what the AI misses."
 AUDIENCE = "For Indiana courts handling agreed divorces with children."
 # (icon, title, one line): short enough to read at a glance
 VALUE = [
@@ -111,6 +112,11 @@ def themed_asset(stem: str) -> str:
     """Path to the light or dark variant of an SVG in assets/, matching the active theme."""
     mode = "dark" if st.context.theme.type == "dark" else "light"
     return str(ASSETS_DIR / f"{stem}-{mode}.svg")
+
+
+def plural(n: int, word: str) -> str:
+    """'1 packet', '3 packets'."""
+    return f"{n} {word}{'' if n == 1 else 's'}"
 
 
 def show_value(columns: bool = False) -> None:
@@ -243,7 +249,10 @@ def field_label(field: str | None) -> str:
 
 
 def fmt_date(value) -> str:
-    """'2026-12-01T19:02:55.58+00:00' -> 'Dec 1, 2026, 19:02 UTC'; dates stay dates; None -> ''."""
+    """'2026-12-01T19:02:55.58+00:00' -> 'Dec 1, 2026, 2:02 PM EST' in the viewer's time zone.
+
+    Dates stay dates; None -> ''. Falls back to UTC when the browser's zone is unknown.
+    """
     if not value:
         return ""
     try:
@@ -252,7 +261,12 @@ def fmt_date(value) -> str:
         return str(value)
     if len(str(value)) <= 10:
         return f"{moment:%b} {moment.day}, {moment.year}"
-    return f"{moment:%b} {moment.day}, {moment.year}, {moment:%H:%M} UTC"
+    try:
+        zone = ZoneInfo(st.context.timezone or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    local = moment.astimezone(zone)
+    return f"{local:%b} {local.day}, {local.year}, {local.hour % 12 or 12}:{local:%M %p %Z}"
 
 
 def render_packet(packet: Packet) -> None:
@@ -293,13 +307,16 @@ def render_packet(packet: Packet) -> None:
                 st.write(doc.text)
 
 
-def fmt_prop(rate: float | None, ci) -> str:
+def fmt_prop(rate: float | None, ci, short: bool = False) -> str:
     """'83% (likely 52–98%)'; 'not enough data yet' when there's nothing to measure.
 
     The range is the 95% confidence interval, worded for people who don't use the term.
+    short drops 'likely' for table cells whose column header already says it.
     """
     if rate is None or ci is None:
         return "not enough data yet"
+    if short:
+        return f"{rate:.0%} ({ci[0] * 100:.0f}–{ci[1]:.0%})"
     return f"{rate:.0%} (likely {ci[0]:.0%}–{ci[1]:.0%})"
 
 
@@ -341,7 +358,7 @@ PHASE_A_KEYS = (
     "created", "warnings", "per_code", "pooled",
 )
 # plain column names for the per-code tables, shared by both results tabs
-CAUGHT, MISSED, FALSE_ALARMS, CLEAR = "caught", "missed", "false alarms", "correctly clear"
+CAUGHT, MISSED, FALSE_ALARMS, CLEAR = "caught", "missed", "false alarms", "clean, not flagged"
 
 
 def summarize_phase_a(path: Path) -> dict:
@@ -358,17 +375,16 @@ def summarize_phase_a(path: Path) -> dict:
         }
         pooled = result["pooled"]
 
-        def prop(d: dict) -> str:
-            return fmt_prop(d["rate"], d["ci"])
+        def prop(d: dict, short: bool = True) -> str:
+            return fmt_prop(d["rate"], d["ci"], short)
 
         rows = [
             {
                 "reason code": c,
-                CAUGHT: v["tp"], MISSED: v["fn"], FALSE_ALARMS: v["fp"], CLEAR: v["tn"],
-                "share caught": prop(v["recall"]),
-                "flags that were right": prop(v["precision"]),
-                "caught, new variations": prop(v["held_out_recall"]),
-                "couldn't check": v["not_checked"],
+                CAUGHT: v["tp"], MISSED: v["fn"], FALSE_ALARMS: v["fp"],
+                "% caught (likely)": prop(v["recall"]),
+                "% flags right": prop(v["precision"]),
+                "new kinds caught": prop(v["held_out_recall"]),
             }
             for c, v in result["per_code"].items()
         ]
@@ -376,9 +392,8 @@ def summarize_phase_a(path: Path) -> dict:
             "details": details,
             "warnings": list(result["warnings"]),
             "pooled": (
-                f"Across all reason codes, the AI caught **{prop(pooled['recall'])}** of the planted "
-                f"problems, and **{prop(pooled['precision'])}** of its flags were right. "
-                f"Packets it couldn't check: {pooled['not_checked']}."
+                f"The AI caught **{prop(pooled['recall'], False)}** of the problems put in on purpose, "
+                f"and **{prop(pooled['precision'], False)}** of its flags were right."
             ),
             "rows": rows,
         }

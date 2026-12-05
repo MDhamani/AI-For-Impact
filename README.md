@@ -1,6 +1,6 @@
 # Courtside Assist
 
-**AI filing triage a court can check.**
+**Catch incomplete filings. Know what the AI misses.**
 
 - **Flags incomplete packets.** Missing or mismatched documents, with a note for the filer.
 - **Measures what it misses.** People check first, then see the AI's flags.

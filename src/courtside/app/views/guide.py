@@ -26,63 +26,52 @@ REVIEWER = """
 Check packets yourself first, then decide on what the AI flagged that you didn't.
 
 #### 1. Start a review
-On **Review**, pick from **Packets waiting for review**, tick **I'll finish this review once I
-start** and press **:material/play_arrow: Start review**.
+On **Review**, pick from **Packets waiting for review** and press
+**:material/play_arrow: Start review**. Once started, a review has to be finished.
 
 #### 2. Your own check
-**Step 1 of 2: your own check.** The AI's flags are hidden. Open each document, then tick every
-problem you find. Something no code covers? Tick **I found a problem that no reason code covers**
-and add **Notes (optional)**.
+**Step 1 of 2: your own check.** The AI's flags are hidden. Open each document and tick every
+problem you find. Hover over a problem to see what it means and which rule it comes from.
 
 #### 3. Submit
 Tick **My answers are final once submitted** and press **:material/lock: Submit my answers**.
-Ticks are saved only on submit.
 
 #### 4. Compare with the AI
-**Step 2 of 2: compare with the AI** shows each problem the AI flagged that you didn't tick, and
-where it looked. Name and case-number flags (D7) can carry an **AI explanation**. Press **Agree:
-the problem is there** or **Disagree: the problem isn't there**. To revise your own answers, use
-**Change my answers (optional)**; changes are recorded separately.
+**Step 2 of 2: compare with the AI** shows what the AI flagged that you didn't tick. Press
+**Agree: the problem is there** or **Disagree: the problem isn't there**.
 
 #### 5. Finish
-**:material/task_alt: Finish review** unlocks once every flag is decided. Copy each comment for the
-filer, then press **Review another packet**. Past work is under **My finished reviews**.
+Press **:material/task_alt: Finish review**, then copy the comments for the filer.
 """
 
 ADJUDICATOR = """
-Settle reviewer–AI disagreements without knowing which answer is the AI's.
+Settle disagreements between a reviewer and the AI, without knowing which answer is the AI's.
 
 #### 1. Pick a disagreement
-On **Settle disagreements**, pick a **Packet** and a **Reason code**. Packets you reviewed never
-appear. *Nothing is waiting for you* means you're done.
+On **Settle disagreements**, pick a **Packet** and a **Reason code**. You never see packets you
+reviewed. *Nothing is waiting for you* means you're done.
 
-#### 2. Compare A and B
-**Answer A** and **Answer B** say *Problem is there* or *Problem isn't there*, in random order.
-The packet is below them.
+#### 2. Compare
+**Answer A** and **Answer B** say *Problem is there* or *Problem isn't there*. The packet is below.
 
 #### 3. Decide
-Under **Which answer is right?** pick A or B and press **:material/how_to_vote: Record my choice**.
+Under **Which answer is right?** pick one and press **:material/how_to_vote: Record my choice**.
 """
 
 ADMIN = """
-Load packets, track how the AI is doing, and maintain the reason codes.
+Load packets, see how the AI is doing, and keep the list of problems up to date.
 
 #### Load packets
-Set **Share of packets to review (%)** (100 for a demo), then press **Load the 10 demo packets**,
-or add files to **Packet files (.json)** and press **Load my files**. *AI explanations are off* only
-means D7 flags arrive without an explanation. To repeat a demo's picks, use **Repeat an earlier
-demo exactly** with the seed shown after loading.
+Set **Share of packets to review (%)**. Use 100 for a demo. Then press
+**Load the 10 demo packets**.
 
 #### Results
-**Live reviews:** how much the AI caught and how often its flags were right, per reason code.
-**Test set results:** its score on made-up packets with known answers. **Review log:** every
-review, who and what. Version details sit under **Technical details**.
+**Live reviews** shows how much the AI caught, from what reviewers found. **Test set results**
+shows its score on practice packets with known answers. **Review log** lists every review.
 
 #### Reason codes
-Edit a code and a box shows the effect before you save: a **Small wording fix** keeps the counts; a
-**Meaning change** restarts that code's count. Fill in **Reason for the change (required)** and
-press **Save changes**. New codes go under **Add a reason code**; problems no code covers are
-listed at the bottom.
+Pick a problem to edit it. Before you save, a coloured box says whether its results start over.
+Fill in **Reason for the change (required)** and press **Save changes**.
 """
 
 GUIDES = {"reviewer": REVIEWER, "adjudicator": ADJUDICATOR, "admin": ADMIN}
@@ -99,8 +88,8 @@ def split_steps(text: str) -> tuple[str, list[tuple[str, str]]]:
 
 def walkthrough_steps(role: str) -> list[tuple[str, str]]:
     intro, steps = split_steps(GUIDES[role])
-    welcome = f"{common.VALUE_POINTS}\n\n**Your job:** {intro}\n\n**Ground rules**\n{GROUND_RULES}"
-    return [(common.TAGLINE, welcome), *steps]
+    # the login page already sold the product; the tour starts with the job
+    return [("Your job", f"{intro}\n\n**Ground rules**\n{GROUND_RULES}"), *steps]
 
 
 def finish_walkthrough() -> None:

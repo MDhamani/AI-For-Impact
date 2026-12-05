@@ -78,7 +78,5 @@ with st.sidebar:
         st.markdown(f":material/account_circle: **{user['name']}**")
         st.badge(common.ROLE_LABELS[user["role"]], color="primary")
     # always say what data this is; a production tool states its environment
-    st.badge("Demo: all packets are made up", icon=":material/science:", color="blue")
-    # Streamlit only shows the collapse button on hover, so say where it is
-    st.caption(":material/keyboard_double_arrow_left: Hide menu: « at top right")
+    st.badge("Demo data", icon=":material/science:", color="blue", help="Every packet is made up.")
 nav.run()

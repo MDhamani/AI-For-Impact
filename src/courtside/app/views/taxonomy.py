@@ -34,7 +34,7 @@ FIELD_LABELS = {
 common.page_header(
     "taxonomy",
     common.PAGE_TITLES["taxonomy"],
-    f"Every problem reviewers tick and the AI flags, tied to its court rule. List version {version}.",
+    "Every problem reviewers tick and the AI flags, each tied to its court rule.",
 )
 
 flash = st.session_state.pop("taxonomy-flash", None)
@@ -99,8 +99,8 @@ with common.open_store() as store:
     code = by_code[chosen]
     k = f"edit-{code.code}"
     st.caption(
-        f"{common.tier_label(code.tier)}. Checked by: "
-        f"{'the AI and reviewers' if code.prescan_may_raise else 'reviewers only'}."
+        f"{common.tier_label(code.tier)}. "
+        f"{'The AI and reviewers check this one.' if code.prescan_may_raise else 'The AI doesn’t check this one.'}"
     )
     title = st.text_input("Title", code.title, key=f"{k}-title", help="The short name reviewers see.")
     defect = st.text_area(
@@ -125,7 +125,8 @@ with common.open_store() as store:
     else:
         status = code.status
         st.caption(f"Status: {STATUS_LABELS.get(code.status.value, code.status.value)} (can't be changed here)")
-    sources = source_inputs(code, k)
+    with st.expander(f"Sources ({len(code.sources)})"):
+        sources = source_inputs(code, k)
 
     # an unvalidated draft is fine for showing the bump; apply_edit validates before it saves
     draft_code = code.model_copy(
@@ -139,15 +140,14 @@ with common.open_store() as store:
     )
     level, next_version = taxonomy_edit.bump_for(tax, draft)
     if level is None:
-        st.caption("Edit a field to see what saving would do.")
+        pass  # nothing edited yet; Save explains if pressed
     elif level == "patch":
         st.info(
-            f"Small wording fix: version {version} → {next_version}. All counts continue."
+            "Small wording fix: results keep counting."
         )
     elif level == "minor":
         st.warning(
-            f"Meaning change: version {version} → {next_version}. Counts restart for {code.code} "
-            "and the overall miss rate."
+            f"Meaning change: counting restarts for {code.code}."
         )
     else:
         st.error("This change is too big to make here, e.g. removing a code. Ask a developer.")
@@ -162,12 +162,8 @@ with common.open_store() as store:
         else:
             saved(new_version)
 
-    st.subheader("Add a reason code")
-    st.caption(
-        "Reviewers check new codes; the AI can't flag them yet. A source is required. "
-        f"Version {version} → {taxonomy_edit.bumped(version, 'minor')}."
-    )
-    with st.form("add-code"):
+    with st.expander("Add a reason code", icon=":material/add:"), st.form("add-code"):
+        st.caption("Reviewers check new codes; the AI can't flag them yet. A source is required.")
         new_id = st.text_input("Code ID", placeholder="e.g. B7", key="add-code-id")
         new_tier = st.selectbox(
             "Group", [t.value for t in (Tier.B, Tier.C, Tier.D)], key="add-tier",
@@ -212,14 +208,14 @@ with common.open_store() as store:
         else:
             saved(new_version)
 
-    st.subheader("Change history")
+    history = st.expander("Change history", icon=":material/history:")
     # changes saved in this app, plus any a developer committed with the code
     log = sorted(
         [*taxonomy_edit.committed_edits(common.taxonomy_dir()), *store.taxonomy_edits()],
         key=lambda r: r["edited_at"],
     )
     if log:
-        st.dataframe(
+        history.dataframe(
             [
                 {
                     "when": common.fmt_date(r["edited_at"]), "who": r["editor"], "reason code": r["code"],
@@ -232,12 +228,12 @@ with common.open_store() as store:
             width="stretch",
         )
     else:
-        st.info("No changes yet.", icon=common.EMPTY_ICON)
+        history.info("No changes yet.", icon=common.EMPTY_ICON)
 
     st.subheader("Problems reviewers found that no reason code covers")
     cc = metrics.comment_count(store)
     st.write(
-        f"{cc['doesnt_fit']} of {cc['total_reviews']} review(s). Look here for new codes."
+        f"{cc['doesnt_fit']} of {common.plural(cc['total_reviews'], 'review')}. Look here for new codes."
     )
     notes = store.doesnt_fit_notes()
     if notes:

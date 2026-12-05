@@ -25,10 +25,8 @@ except ValueError as exc:
     llm_settings, llm_problem = None, str(exc)
 if llm_problem:
     st.error(f"AI explanations are off because their setup has a problem: {llm_problem}.")
-elif llm_settings is None:
-    st.info("AI explanations are off. D7 flags still appear, without the explanation.")
-else:
-    st.caption("AI explanations are on for D7 flags. They never change a flag.")
+elif llm_settings is not None:
+    st.caption("AI explanations are on. They never change a flag.")
     if not llm_settings.runtime_note:
         st.warning(
             "The AI explanations can't be traced to an exact model version yet. See Technical details."
@@ -40,6 +38,8 @@ common.tech_details(
         "runtime note (COURTSIDE_RUNTIME_NOTE)": (llm_settings.runtime_note or "not set")
         if llm_settings else "",
         "setup problem": llm_problem or "none",
+        # off is normal: name and case-number flags (D7) still appear, without the AI's explanation
+        "AI explanations": "on" if llm_settings else "off (D7 flags still appear, without an explanation)",
     },
     note="Set these before starting the app. The runtime note should record the vLLM-Metal "
     "version and model revision, so each AI explanation can be traced.",
@@ -55,21 +55,20 @@ percent = st.number_input(
     help="Each packet's chance of going to reviewers. Use 100% for a demo.",
 )
 rate = percent / 100
-with st.expander("Repeat an earlier demo exactly"):
+with st.expander("Advanced: repeat an earlier batch"):
     st.caption("Enter the seed shown when that batch was loaded.")
     use_fixed = st.checkbox("Use the same random picks every time", key="fixed-seed")
     fixed_seed = st.number_input("Random seed number", min_value=0, value=1, step=1)
-uploads = st.file_uploader(
-    "Packet files (.json)",
-    type="json",
-    accept_multiple_files=True,
-    help="One packet per file, in this app's format (see the demo packets).",
-)
-with st.container(horizontal=True):
-    run_upload = st.button(
-        "Load my files", type="primary", icon=":material/upload_file:", disabled=not uploads
+load_demo = st.button("Load the 10 demo packets", type="primary", icon=":material/folder_open:")
+# uploading is the rare path in a demo; tucked away so a greyed-out button doesn't look broken
+with st.expander("Upload your own packets"):
+    uploads = st.file_uploader(
+        "Your packet files",
+        type="json",
+        accept_multiple_files=True,
+        help="One packet per file, in this app's format (see the demo packets).",
     )
-    load_demo = st.button("Load the 10 demo packets", icon=":material/folder_open:")
+    run_upload = st.button("Load my files", icon=":material/upload_file:", disabled=not uploads)
 
 candidates: list[tuple[str, bytes]] = []
 if load_demo:
@@ -102,12 +101,9 @@ if candidates:
         st.warning(f"Already loaded, so skipped: {', '.join(skipped)}.")
     if picked or passed:
         st.success(
-            f"Loaded {len(picked) + len(passed)} packets. "
-            f"Picked for review ({percent}% chance each): {', '.join(picked) or 'none'}. "
-            f"Not picked: {', '.join(passed) or 'none'}.",
+            f"Loaded {common.plural(len(picked) + len(passed), 'packet')}. {len(picked)} picked for review.",
             icon=":material/check_circle:",
         )
-        st.caption(f"Random seed for this batch: {seed}.")
 
 with common.open_store() as store:
     stored = store.list_packets()
@@ -119,7 +115,6 @@ if stored:
                 "packet": p["packet_id"],
                 "picked for review": p["sampled"],
                 "loaded": common.fmt_date(p["received_at"]),
-                "chance of being picked": f"{p['sample_rate']:.0%}",
             }
             for p in stored
         ],

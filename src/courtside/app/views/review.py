@@ -31,8 +31,11 @@ def blind_pass(store, review: dict) -> None:
         for tier, members in common.codes_by_tier(tax, wanted):
             st.markdown(f"**{common.tier_label(tier)}**")
             for c in members:
-                st.checkbox(f"{c.code}: {c.title}", key=f"blind-{rid}-{c.code}")
-                st.caption(f"{c.defect} Comes from: {common.sources_line(c)}")
+                # definition and source on hover: the list stays scannable, the detail stays one step away
+                st.checkbox(
+                    f"{c.code}: {c.title}", key=f"blind-{rid}-{c.code}",
+                    help=f"{c.defect}\n\nComes from: {common.sources_line(c)}",
+                )
         doesnt_fit = st.checkbox("I found a problem that no reason code covers", key=f"fit-{rid}")
         comment = st.text_area("Notes (optional)", key=f"comment-{rid}")
         confirmed = st.checkbox("My answers are final once submitted", key=f"confirm-{rid}")
@@ -58,6 +61,15 @@ def reveal(store, review: dict) -> None:
         st.success("Submitted. Decide on each problem the AI flagged that you didn't tick.")
     else:
         st.success("Submitted. The AI flagged nothing you missed.")
+    # the other direction: what this reviewer found that the AI didn't (their own flags, post-lock)
+    flagged = {f["code"] for f in store.flags_for_review(rid) if f["superseded_by"] is None}
+    found_alone = [c for c, present in store.blind_answers(rid).items() if present and c not in flagged]
+    if found_alone:
+        # only promise a referee when one is actually waiting on this packet and code
+        waiting = {(p["packet_id"], p["code"]) for p in store.pending_adjudications()}
+        for c in found_alone:
+            next_step = " A referee will settle it." if (review["packet_id"], c) in waiting else ""
+            st.info(f"You found something the AI didn't flag: {common.code_title(tax, c)}.{next_step}")
     for flag in differing:
         fid = flag["flag_id"]
         with st.container(border=True):
@@ -131,7 +143,8 @@ def show_final(store, review_id: int) -> None:
         source = "your own answer" if item["source"] == "reviewer" else "AI flag you agreed with"
         st.markdown(f"**{common.code_title(tax, item['code'])}** ({source})")
         if code and code.comment_template:
-            st.code(code.comment_template, language=None, wrap_lines=True)
+            # dark, selectable text in a box: reads as the message itself, not a faded example
+            st.container(border=True).markdown(code.comment_template)
 
 
 with common.open_store() as store:
@@ -149,7 +162,7 @@ with common.open_store() as store:
     elif active:
         reveal(store, active)
     elif just is not None:
-        st.success("Review finished. Copy each comment to send to the filer.")
+        st.success("Review finished. Here's what to send the filer.")
         show_final(store, just)
         if st.button("Review another packet"):
             del st.session_state["just_finalized"]
@@ -158,15 +171,13 @@ with common.open_store() as store:
         options = store.reviewable_packets(user["name"])
         if options:
             choice = st.selectbox("Packets waiting for review", options)
-            ready = st.checkbox("I'll finish this review once I start", key="start-confirm",
-                                help="A started review can't be cancelled.")
-            if st.button("Start review", type="primary", icon=":material/play_arrow:"):
-                if not ready:
-                    st.error("Tick the box first: a started review can't be cancelled.")
-                else:
-                    ok, _ = common.attempt(store.open_review, choice, user["name"], tax)
-                    if ok:
-                        st.rerun()
+            if st.button(
+                "Start review", type="primary", icon=":material/play_arrow:",
+                help="Once started, a review has to be finished.",
+            ):
+                ok, _ = common.attempt(store.open_review, choice, user["name"], tax)
+                if ok:
+                    st.rerun()
         else:
             st.info("No packets waiting. An admin loads them on Load packets.", icon=common.EMPTY_ICON)
 

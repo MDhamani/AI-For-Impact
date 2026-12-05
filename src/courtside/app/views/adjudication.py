@@ -38,11 +38,14 @@ with common.open_store() as store:
             st.markdown(f"**{info.title}**: {info.defect}")
             st.caption(f"Comes from: {common.sources_line(info)}")
         st.write(f"Is this problem (**{code}**) in the packet?")
-        side_a, side_b = st.columns(2)
-        side_a.metric("Answer A", ANSWER_WORDS[item["A"]])
-        side_b.metric("Answer B", ANSWER_WORDS[item["B"]])
-        pick = st.radio("Which answer is right?", ["A", "B"], horizontal=True, key=f"pick-{packet_id}-{code}")
-        if st.button("Record my choice", type="primary", icon=":material/how_to_vote:"):
+        for col, side in zip(st.columns(2), "AB"):
+            with col.container(border=True):
+                st.markdown(f"**Answer {side}**  \n{ANSWER_WORDS[item[side]]}")
+        # nothing preselected, so a choice is always a deliberate one
+        pick = st.radio(
+            "Which answer is right?", ["A", "B"], index=None, horizontal=True, key=f"pick-{packet_id}-{code}"
+        )
+        if st.button("Record my choice", type="primary", icon=":material/how_to_vote:", disabled=pick is None):
             ok, _ = common.attempt(
                 store.record_adjudication, packet_id, code, user["name"], item[pick] == "present"
             )

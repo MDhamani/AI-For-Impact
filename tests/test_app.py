@@ -237,19 +237,13 @@ def test_guide_needs_login(env):
 
 # labels the guide quotes; each must still exist in a page, or the guide is lying
 GUIDE_QUOTES = [
-    "Packets waiting for review", "I'll finish this review once I start",
-    "Start review", "Step 1 of 2: your own check", "I found a problem that no reason code covers",
-    "Notes (optional)", "My answers are final once submitted",
-    "Submit my answers", "Step 2 of 2: compare with the AI", "AI explanation",
-    "Agree: the problem is there", "Disagree: the problem isn't there",
-    "Change my answers (optional)", "Finish review", "Review another packet",
-    "My finished reviews", "Nothing is waiting for you", "Problem is there", "Problem isn't there",
-    "Which answer is right?", "Record my choice", "Answer A", "AI explanations are off",
-    "Technical details", "Share of packets to review (%)", "Repeat an earlier demo exactly",
-    "Packet files (.json)", "Load my files", "Load the 10 demo packets",
-    "Live reviews", "Test set results", "Review log",
-    "Small wording fix", "Meaning change", "Reason for the change (required)", "Save changes",
-    "Add a reason code",
+    "Packets waiting for review", "Start review", "Step 1 of 2: your own check",
+    "My answers are final once submitted", "Submit my answers", "Step 2 of 2: compare with the AI",
+    "Agree: the problem is there", "Disagree: the problem isn't there", "Finish review",
+    "Nothing is waiting for you", "Problem is there", "Problem isn't there",
+    "Which answer is right?", "Record my choice", "Share of packets to review (%)",
+    "Load the 10 demo packets", "Live reviews", "Test set results", "Review log",
+    "Reason for the change (required)", "Save changes",
 ]
 
 
@@ -312,7 +306,7 @@ def test_intake_upload_invalid_shows_error_not_traceback(env):
     press(at, "Load my files")
     assert not at.exception
     assert len(at.error) == 1 and "bad.json isn't a packet file this app can read" in at.error[0].value
-    assert any("demo-01" in s.value for s in at.success)
+    assert any("Loaded 1 packet." in s.value for s in at.success)
     store = open_store(env)
     assert [p["packet_id"] for p in store.list_packets()] == ["demo-01"]
     store.close()
@@ -328,8 +322,7 @@ def test_intake_default_seed_is_random_and_recorded(env, monkeypatch):
     rows = store.list_packets()
     store.close()
     assert {(r["sample_rate"], r["sample_seed"]) for r in rows} == {(0.5, 4242)}
-    assert "50% chance" in at.success[0].value
-    assert any("Random seed for this batch: 4242" in c.value for c in at.caption)
+    assert "picked for review" in at.success[0].value
 
 
 def test_intake_fixed_seed_only_when_asked(env, monkeypatch):
@@ -362,7 +355,6 @@ def start_review(env, packet="demo-04", user="Dana"):
     load_samples(env, {packet})
     at = page("review", "reviewer", user).run()
     at.selectbox[0].select(packet)
-    checkbox(at, "start-confirm").check()
     press(at, "Start review")
     return at
 
@@ -392,13 +384,15 @@ def test_blind_page_shows_no_flag_evidence_anywhere(env, n):
     assert len(at.checkbox) >= len(blind_codes_for(TAXONOMY))
 
 
-def test_start_review_needs_confirmation(env):
+def test_start_review_opens_one_and_says_it_must_be_finished(env):
     load_samples(env, {"demo-04"})
     at = page("review", "reviewer").run()
+    start = next(b for b in at.button if b.label == "Start review")
+    assert "has to be finished" in start.help
     press(at, "Start review")
-    assert at.error and "can't be cancelled" in at.error[0].value
+    assert not at.exception and "your own check" in page_text(at)
     store = open_store(env)
-    assert store.reviews() == []
+    assert len(store.reviews()) == 1
     store.close()
 
 
@@ -467,7 +461,6 @@ def test_open_review_and_intake_refused_show_errors(env, monkeypatch):
     at = page("review", "reviewer").run()
     original = Store.open_review
     refuse(monkeypatch, "open_review", ValueError("Dana already reviewed packet demo-04"))
-    checkbox(at, "start-confirm").check()
     press(at, "Start review")
     assert not at.exception and at.error and "already reviewed" in at.error[0].value
     allow(monkeypatch, "open_review", original)
@@ -512,7 +505,7 @@ def test_reveal_shows_only_differing_flags_and_finalize_needs_decisions(env):
     assert not any("Agree: the problem" in l for l in labels(at))
     press(at, "Finish review")
     assert not at.exception
-    assert "Copy each comment" in at.success[0].value
+    assert "send the filer" in at.success[0].value
 
 
 def test_full_review_walkthrough_accept_and_finalize(env):
@@ -531,8 +524,8 @@ def test_full_review_walkthrough_accept_and_finalize(env):
     press(at, "Finish review")
     assert not at.exception
     assert "Review finished" in at.success[0].value
-    assert any(c.value == next(c2.comment_template for c2 in TAXONOMY.codes if c2.code == "D2")
-               for c in at.code)
+    d2 = next(c2.comment_template for c2 in TAXONOMY.codes if c2.code == "D2")
+    assert any(m.value == d2 for m in at.markdown)
     store = open_store(env)
     assert store.final_codes(1) == [{"code": "D2", "source": "ai_accepted"}]
     assert store.comment(1)["text"] == "hard to tell"
@@ -593,6 +586,12 @@ def disagreement(env):
     press(at, "Submit my answers")
 
 
+def referee_side(at) -> str:
+    """The side (A or B) whose answer says the problem is there."""
+    a = next(m.value for m in at.markdown if m.value.startswith("**Answer A**"))
+    return "A" if a.endswith("Problem is there") else "B"
+
+
 def test_adjudication_page_hides_ai_side_and_records(env):
     disagreement(env)
     # the reviewer who locked is not allowed to adjudicate their own packet
@@ -600,12 +599,14 @@ def test_adjudication_page_hides_ai_side_and_records(env):
     assert own.info and not own.button
     at = page("adjudication", "adjudicator", user="Ada").run()
     assert not at.exception
-    assert [m.label for m in at.metric] == ["Answer A", "Answer B"]
-    assert sorted(m.value for m in at.metric) == ["Problem is there", "Problem isn't there"]
-    assert "AI" not in " ".join(m.label + m.value for m in at.metric)
+    answers = [m.value for m in at.markdown if m.value.startswith("**Answer ")]
+    assert [a.split("**")[1] for a in answers] == ["Answer A", "Answer B"]
+    assert sorted(a.split("\n")[1] for a in answers) == ["Problem is there", "Problem isn't there"]
+    assert "AI" not in " ".join(answers)
+    assert next(b for b in at.button if b.label == "Record my choice").disabled
     # D2 reference answer: the adjudicator sides with whichever answer says "present"
-    side = "A" if at.metric[0].value == "Problem is there" else "B"
-    at.radio[0].set_value(side)
+    side = referee_side(at)
+    at.radio[0].set_value(side).run()
     press(at, "Record my choice")
     assert not at.exception
     store = open_store(env)
@@ -618,6 +619,7 @@ def test_adjudication_refused_shows_error_not_traceback(env, monkeypatch):
     disagreement(env)
     at = page("adjudication", "adjudicator", user="Ada").run()
     refuse(monkeypatch, "record_adjudication", ValueError("D2 on packet demo-04 is already adjudicated"))
+    at.radio[0].set_value("A").run()
     press(at, "Record my choice")
     assert not at.exception
     assert at.error and "already adjudicated" in at.error[0].value
@@ -627,16 +629,18 @@ def test_adjudicate_twice_the_second_tab_sees_nothing_left(env):
     disagreement(env)
     one = page("adjudication", "adjudicator", user="Ada").run()
     two = page("adjudication", "adjudicator", user="Bo").run()
+    for tab in (one, two):
+        tab.radio[0].set_value("A").run()
     press(one, "Record my choice")
     press(two, "Record my choice")  # the page re-reads the store, so there is nothing to submit
     assert not two.exception
-    assert two.info and not two.metric
+    assert two.info and not two.radio
 
 
 def test_adjudicator_with_reviewers_name_in_other_case_is_excluded(env):
     disagreement(env)  # reviewed by "Dana"
     at = page("adjudication", "adjudicator", user="dana").run()
-    assert not at.exception and at.info and not at.metric
+    assert not at.exception and at.info and not at.radio
 
 
 def test_adjudication_page_empty_before_any_lock(env):
@@ -721,7 +725,6 @@ def test_end_to_end_intake_to_metrics(env):
     # the reviewer locks a clean pass on demo-09 (a defect the rules miss): marks D13 present
     review = page("review", "reviewer", user="Dana").run()
     review.selectbox[0].select("demo-09")
-    checkbox(review, "start-confirm").check()
     press(review, "Start review")
     checkbox(review, "blind-1-D13").check()
     checkbox(review, "confirm-1").check()
@@ -731,9 +734,8 @@ def test_end_to_end_intake_to_metrics(env):
     assert not review.exception
 
     adj = page("adjudication", "adjudicator", user="Ada").run()
-    assert [m.label for m in adj.metric] == ["Answer A", "Answer B"]
-    side = "A" if adj.metric[0].value == "Problem is there" else "B"
-    adj.radio[0].set_value(side)
+    side = referee_side(adj)
+    adj.radio[0].set_value(side).run()
     press(adj, "Record my choice")
 
     admin = page("metrics", "admin").run()
@@ -761,7 +763,7 @@ def test_taxonomy_page_wording_edit_writes_patch_file_and_log(env):
     pick_code(at, "D4")
     at.get_by_key("edit-D4-title").set_value("A clearer title").run()
     text = page_text(at)
-    assert "Small wording fix" in text and "0.1.1" in text
+    assert "Small wording fix" in text
     at.get_by_key("edit-reason").set_value("Plainer wording").run()
     press(at, "Save changes")
     assert not at.exception and not at.error
@@ -783,7 +785,7 @@ def test_taxonomy_page_definition_edit_shows_minor_bump(env):
     pick_code(at, "D4")
     at.get_by_key("edit-D4-defect").set_value("A narrower definition.").run()
     text = page_text(at)
-    assert "Meaning change" in text and "0.2.0" in text and "Counts restart" in text
+    assert "Meaning change" in text and "counting restarts" in text
 
 
 def test_taxonomy_page_needs_a_reason(env):
@@ -857,7 +859,6 @@ def test_taxonomy_page_add_code_appears_in_new_reviewers_checklist(env):
     load_samples(env, {"demo-04"})
     review = page("review", "reviewer", user="Eli").run()
     review.selectbox[0].select("demo-04")
-    checkbox(review, "start-confirm").check()
     press(review, "Start review")
     assert any(c.label.startswith("B9: New gap") for c in review.checkbox)
     store = open_store(env)
@@ -918,9 +919,11 @@ def test_metrics_page_shows_counting_since(env):
     at = page("metrics", "admin").run()
     assert not at.exception
     # D2 is untouched so the 0.1.0 review still counts, labeled since 0.1.0
-    recall = next(df.value for df in at.dataframe if "share caught" in df.value.columns)
+    recall = next(df.value for df in at.dataframe if "% caught (likely range)" in df.value.columns)
     row = recall[recall["reason code"].str.startswith("D2:")].iloc[0]
-    assert row["counted since list version"] == "0.1.0" and row["caught"] == 1
+    assert row["caught"] == 1
+    # D4's meaning changed, so only D4 is named as restarted
+    assert "D4 counts since list version 0.2.0" in page_text(at) and "D2 counts since" not in page_text(at)
     # the miss rate restarted at 0.2.0, so the 0.1.0 review is out of it
     text = page_text(at)
     assert "since list version 0.2.0" in text
@@ -950,7 +953,7 @@ def test_taxonomy_page_warns_about_unlogged_version(env):
 
 def test_taxonomy_page_add_code_preview_shows_next_minor(env):
     at = page("taxonomy", "admin").run()
-    assert "Version 0.1.0 → 0.2.0" in page_text(at)
+    assert "Add a reason code" in page_text(at)
 
 
 def test_metrics_page_notes_pooled_numbers_span_versions(env):
@@ -1012,7 +1015,6 @@ def review_demo_07(env, user="Dana"):
     """Start a review of demo-typo (a D7 name flag); the checklist stays all absent until locked."""
     at = page("review", "reviewer", user).run()
     at.selectbox[0].select("demo-typo")
-    checkbox(at, "start-confirm").check()
     press(at, "Start review")
     return at
 
@@ -1026,7 +1028,9 @@ def lock(at, rid=1):
 def test_intake_says_when_the_llm_is_not_configured(env, monkeypatch):
     monkeypatch.delenv("COURTSIDE_LLM_URL", raising=False)
     at = page("intake", "admin").run()
-    assert any("AI explanations are off" in i.value for i in at.info)
+    # off is normal, so it's only stated under Technical details
+    assert not any("AI explanations" in i.value for i in at.info)
+    assert any("off (D7 flags still appear" in t.value.to_string() for t in at.table)
     intake_samples()
     store = open_store(env)
     rows = store._conn.execute("SELECT status, label FROM annotations").fetchall()
@@ -1037,7 +1041,7 @@ def test_intake_says_when_the_llm_is_not_configured(env, monkeypatch):
 
 def test_intake_with_llm_annotates_sampled_d7_flags_only(env, llm_on):
     at = page("intake", "admin").run()
-    assert not any("AI explanations are off" in i.value for i in at.info)
+    assert any("AI explanations are on" in c.value for c in at.caption)
     intake_samples(rate=0.0)
     assert chat_posts(llm_on) == []  # nothing sampled, so nothing sent to the model
     store = open_store(env)

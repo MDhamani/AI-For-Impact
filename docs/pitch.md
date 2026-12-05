@@ -1,6 +1,6 @@
 # Courtside Assist: pitch
 
-**AI filing triage a court can check.**
+**Catch incomplete filings. Know what the AI misses.**
 
 About 2 minutes, plus demos. The three value points are the same ones the app shows on its login
 page and in the Guide (`TAGLINE` and `VALUE` in `src/courtside/app/common.py`); keep them in
