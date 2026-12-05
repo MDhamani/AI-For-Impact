@@ -36,7 +36,7 @@ with common.open_store() as store:
         info = by_code.get(code)
         if info:
             st.markdown(f"**{info.title}**: {info.defect}")
-            st.caption(f"Comes from: {common.sources_line(info)}")
+            st.markdown(f"**Comes from:** {common.sources_line(info)}")
         st.write(f"Is this problem (**{code}**) in the packet?")
         for col, side in zip(st.columns(2), "AB"):
             with col.container(border=True):
@@ -45,7 +45,11 @@ with common.open_store() as store:
         pick = st.radio(
             "Which answer is right?", ["A", "B"], index=None, horizontal=True, key=f"pick-{packet_id}-{code}"
         )
-        if st.button("Record my choice", type="primary", icon=":material/how_to_vote:", disabled=pick is None):
+        # never greyed out: a pale button reads as a frozen screen; say what's missing instead
+        if st.button("Record my choice", type="primary", icon=":material/how_to_vote:"):
+            if pick is None:
+                st.error("Pick A or B first.")
+                st.stop()
             ok, _ = common.attempt(
                 store.record_adjudication, packet_id, code, user["name"], item[pick] == "present"
             )

@@ -28,6 +28,8 @@ def blind_pass(store, review: dict) -> None:
     common.render_packet(store.packet(review["packet_id"]))
     wanted = blind_codes_for(tax)
     with st.form(f"blind-{rid}"):
+        # one visible pointer, so nobody assumes the problems have no source
+        st.markdown("Tick every problem you find. Point at **?** to see what it means and its court rule.")
         for tier, members in common.codes_by_tier(tax, wanted):
             st.markdown(f"**{common.tier_label(tier)}**")
             for c in members:
@@ -78,27 +80,28 @@ def reveal(store, review: dict) -> None:
                 x for x in (common.doc_label(flag["document"]), common.field_label(flag["field"])) if x
             )
             if where:
-                st.caption(f"Where: {where}")
+                st.markdown(f"**Where:** {where}")
             st.write(flag["evidence"])
             note = notes.get(fid)
             if note and note["status"] == "ok":
                 # underscores out of the label, so markdown can't read them as emphasis
-                st.caption(f"AI explanation: {note['label'].replace('_', ' ')} — {note['reason']}")
+                st.markdown(f"**AI explanation:** {note['label'].replace('_', ' ')} — {note['reason']}")
             elif note and note["status"] == "errored":
                 st.caption("AI explanation unavailable (it failed to run).")
             now = decisions.get(fid)
-            st.caption(
+            st.markdown(
                 {"confirm": "Your decision: agreed, the problem is there.",
                  "dismiss": "Your decision: disagreed, the problem isn't there."}.get(
                     now, "No decision yet."
                 )
             )
+            # same style and size for both, so the screen never nudges toward agreeing
             accept, dismiss = st.columns(2)
-            if accept.button("Agree: the problem is there", key=f"acc-{fid}"):
+            if accept.button("Agree: the problem is there", key=f"acc-{fid}", width="stretch"):
                 ok, _ = common.attempt(store.record_reveal_decision, rid, fid, "confirm")
                 if ok:
                     st.rerun()
-            if dismiss.button("Disagree: the problem isn't there", key=f"dis-{fid}"):
+            if dismiss.button("Disagree: the problem isn't there", key=f"dis-{fid}", width="stretch"):
                 ok, _ = common.attempt(store.record_reveal_decision, rid, fid, "dismiss")
                 if ok:
                     st.rerun()
@@ -122,12 +125,13 @@ def reveal(store, review: dict) -> None:
             if ok:
                 st.rerun()
     marked = [common.code_title(tax, c) for c, p in current.items() if p]
-    st.caption("You've marked: " + (", ".join(marked) if marked else "none"))
+    st.markdown("**You've marked:** " + (", ".join(marked) if marked else "none"))
 
     undecided = [f for f in differing if f["flag_id"] not in decisions]
-    if undecided:
-        st.warning(f"{len(undecided)} left to decide.")
-    if st.button("Finish review", type="primary", icon=":material/task_alt:", disabled=bool(undecided), key=f"fin-{rid}"):
+    if st.button("Finish review", type="primary", icon=":material/task_alt:", key=f"fin-{rid}"):
+        if undecided:
+            st.error(f"Agree or disagree with every flag first ({len(undecided)} left).")
+            st.stop()
         ok, _ = common.attempt(store.finalize_review, rid, tax)
         if ok:
             st.session_state["just_finalized"] = rid

@@ -16,7 +16,7 @@ pitch, form = st.columns([1.25, 1], gap="large", vertical_alignment="center")
 with pitch:
     st.image(common.themed_asset("logo"), width=260)
     st.title(common.TAGLINE)
-    st.caption(common.AUDIENCE)
+    st.markdown(common.AUDIENCE)
     common.show_value()
 
 with form:
@@ -33,7 +33,7 @@ with form:
             st.subheader("Sign in")
             name = st.text_input("Name", placeholder="Any name, e.g. Alex")
             role = st.selectbox("Role", common.ROLES, format_func=common.ROLE_LABELS.get)
-            st.caption(ROLE_HELP[role])
+            st.markdown(ROLE_HELP[role])
             if st.button("Log in", type="primary", icon=":material/login:", width="stretch"):
                 cleaned = common.clean_name(name)
                 if not cleaned:
@@ -43,6 +43,6 @@ with form:
                     st.session_state["user"] = {"name": cleaned, "role": role}
                     st.session_state["just_logged_in"] = True
                     st.rerun()
-    st.caption("Demo: no passwords, and every packet is made up.")
+    st.markdown("Demo: no passwords, and every packet is made up.")
     with st.expander("Key terms", icon=":material/help:"):
         st.markdown(common.KEY_TERMS)

@@ -131,7 +131,7 @@ def page_header(name: str, title: str, caption: str | None = None) -> None:
     """Same title + one-line purpose on every page, so the app reads as one product."""
     st.title(title, icon=PAGE_ICONS[name])
     if caption:
-        st.caption(caption)
+        st.markdown(caption)
 
 
 # login (demo only: identity is self-declared, ADR 0013)
@@ -284,7 +284,7 @@ def render_packet(packet: Packet) -> None:
             ],
         }
     )
-    st.caption("Open each document below to read it.")
+    st.markdown("Click each document below to open it.")
     for i, doc in enumerate(packet.documents, 1):
         with st.expander(f"{i}. {doc_label(doc.type.value)}", expanded=False):
             c = doc.caption

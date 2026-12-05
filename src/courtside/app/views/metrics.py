@@ -38,7 +38,7 @@ with common.open_store() as store:
         else:
             recall = metrics.per_code_recall(store, tax, since)
             if pending:
-                st.caption(f"{common.plural(len(pending), 'disagreement')} waiting for a referee, counted once settled.")
+                st.markdown(f"{common.plural(len(pending), 'disagreement')} waiting for a referee, counted once settled.")
             st.dataframe(
                 [
                     {"reason code": common.code_title(tax, c), "caught": v["tp"], "missed": v["fn"],
@@ -117,7 +117,7 @@ with common.open_store() as store:
                 )
 
     with test_set:
-        st.caption(
+        st.markdown(
             "Practice packets with problems put in on purpose, so the right answers are known. "
             "The AI's rules were finished before its builders saw these packets, so they couldn't "
             "be tuned to pass."
@@ -137,7 +137,7 @@ with common.open_store() as store:
             else:
                 st.markdown(summary["pooled"])
                 # the honest read of a perfect score on clean data; keep it next to the number
-                st.caption(
+                st.markdown(
                     "Clean practice data: this shows the rules work as defined, not how they'd do "
                     "on real filings."
                 )

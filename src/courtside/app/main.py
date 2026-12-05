@@ -75,8 +75,8 @@ if user and st.session_state.get("walkthrough") and nav.url_path != "guide":
 
 with st.sidebar:
     if user:
-        st.markdown(f":material/account_circle: **{user['name']}**")
-        st.badge(common.ROLE_LABELS[user["role"]], color="primary")
+        # plain sidebar text, not badges: tinted badge text was hard to read on navy
+        st.markdown(f":material/account_circle: **{user['name']}** · {common.ROLE_LABELS[user['role']]}")
     # always say what data this is; a production tool states its environment
-    st.badge("Demo data", icon=":material/science:", color="blue", help="Every packet is made up.")
+    st.markdown(":material/science: Demo data: every packet is made up")
 nav.run()

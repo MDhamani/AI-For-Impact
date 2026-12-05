@@ -517,10 +517,9 @@ def test_full_review_walkthrough_accept_and_finalize(env):
     # D2 differs: the reviewer marked it absent
     assert any("Agree: the problem" in l for l in labels(at))
     assert "No Verified Waiver" in " ".join(m.value for m in at.markdown)
-    finalize = next(b for b in at.button if b.label == "Finish review")
-    assert finalize.disabled
+    press(at, "Finish review")
+    assert at.error and "every flag first" in at.error[0].value
     press(at, "Agree: the problem is there")
-    assert not next(b for b in at.button if b.label == "Finish review").disabled
     press(at, "Finish review")
     assert not at.exception
     assert "Review finished" in at.success[0].value
@@ -603,7 +602,8 @@ def test_adjudication_page_hides_ai_side_and_records(env):
     assert [a.split("**")[1] for a in answers] == ["Answer A", "Answer B"]
     assert sorted(a.split("\n")[1] for a in answers) == ["Problem is there", "Problem isn't there"]
     assert "AI" not in " ".join(answers)
-    assert next(b for b in at.button if b.label == "Record my choice").disabled
+    press(at, "Record my choice")
+    assert at.error and "Pick A or B" in at.error[0].value
     # D2 reference answer: the adjudicator sides with whichever answer says "present"
     side = referee_side(at)
     at.radio[0].set_value(side).run()
@@ -1117,7 +1117,7 @@ def test_reveal_shows_the_ai_note_next_to_the_d7_flag(env, llm_on):
     at = review_demo_07(env)
     lock(at)
     text = page_text(at)
-    assert f"AI explanation: typo — {NOTE}" in text
+    assert f"**AI explanation:** typo — {NOTE}" in text
     assert "Agree: the problem" in " ".join(labels(at))
 
 
@@ -1128,7 +1128,7 @@ def test_reveal_humanizes_multiword_labels(env, fake, monkeypatch):
     intake_typo(env)
     at = review_demo_07(env)
     lock(at)
-    assert "AI explanation: middle name or initial — Initial only." in page_text(at)
+    assert "**AI explanation:** middle name or initial — Initial only." in page_text(at)
 
 
 def test_reveal_says_when_the_note_errored(env, fake, monkeypatch):
