@@ -7,10 +7,19 @@ page also checks the role itself in case it is reached directly.
 """
 
 import sqlite3
+import sys
+from pathlib import Path
 
 import streamlit as st
 
-from courtside.app import common
+# Streamlit Community Cloud installs the dependencies but not always this package (src layout),
+# so fall back to importing it from <repo>/src
+try:
+    import courtside  # noqa: F401
+except ModuleNotFoundError:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from courtside.app import common  # noqa: E402
 
 # working pages per role; the first one is where the user lands after login
 ROLE_PAGES = {
