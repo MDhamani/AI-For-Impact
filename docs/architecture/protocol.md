@@ -31,7 +31,7 @@ Companion to the requirements document, `docs/architecture/prd.md` (PRD v0.2, up
 
 ## 2. Scope and definitions
 
-**System under test.** The pre-scan reads a packet (documents plus case metadata: petition filing date, service method, support ordered yes/no, parties' representation) and raises reason codes. Rule checks run first; an LLM handles only fuzzy checks (ADR 0003). In the MVP, the LLM runs for D7 only (DEC-12). The model is court-hosted by design; the demo uses a local open-weight stand-in (ADR 0005; model choice is ADR 0010, pending).
+**System under test.** The pre-scan reads a packet (documents plus case metadata: petition filing date, service method, support ordered yes/no, parties' representation) and raises reason codes. Rule checks run first; an LLM handles only fuzzy checks (ADR 0003). In the MVP, the LLM runs for D7 only (DEC-12). The model is court-hosted by design; the demo uses a local open-weight stand-in (ADR 0005; model choice is ADR 0010: Gemma 4 E2B on vLLM-Metal).
 
 **Taxonomy.** Reason codes come from `taxonomy/reason-codes-v0.1.json` (version 0.1.0): 27 codes in tiers A–D, plus 1 advisory code. Tier E (substance) is never coded (PRD §5). Each code cites at least one rule, guideline, statute or packet instruction (ADR 0008).
 
@@ -56,7 +56,7 @@ Companion to the requirements document, `docs/architecture/prd.md` (PRD v0.2, up
 
 **Purpose.** Certify per-code recall, which the field sample is too small to do (§6).
 
-**Design.** The generator design is ADR 0009 (pending). The decided parts (PRD §7, §8):
+**Design.** The generator design is ADR 0009; the set is built (`benchmark/v0.1`). The decided parts (PRD §7, §8):
 
 - **Planted defects.** Fictional parties only. Each packet carries planted defects labeled by code. MVP codes: D1, D2, D4, D5, D7 (caption only), D13. Structured JSON packets come first; filled PDF forms come last if time allows.
 - **Volume.** At least 30 instances per critical code (D1, D2, D4). Counts for other codes are set in ADR 0009.
@@ -212,8 +212,8 @@ Grounded in ADR 0005, 0007, 0011 and PRD §1, §10.
 | Who fills the blind reviewer, adjudicator and agreement reviewer roles | Court | Q1 |
 | Reviewer training content | Court, with team | — |
 | Retention of comment-box text and the accountability log | Court | — |
-| Benchmark counts for non-critical codes, number of clean packets, share of held-out variants | Team (ADR 0009, pending) | — |
-| Local model choice for the demo | Team (ADR 0010, pending) | — |
+| Benchmark counts for non-critical codes, number of clean packets, share of held-out variants | Team (ADR 0009) | — |
+| Local model choice for the demo | Team (ADR 0010, decided) | — |
 | Who reviews decree packets between clerk and judge | Court | Q1 |
 | Real defect mix (returns vs cure orders) for weighting | Court | Q2 |
 | D11 status: does the combined ILH form satisfy LR02-TR58-20(A)? | Court | Q3, Q14 |

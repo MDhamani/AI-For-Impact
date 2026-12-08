@@ -32,8 +32,8 @@ referee: answers A and B, no labels. Then Results: the miss is counted.*
 terms are fair. Every review is logged: who, which AI version, what it flagged, what was decided.
 Packet content never goes to a public AI service; a court would run the model on its own systems.
 
-**6. Evidence, stated plainly (15 s).** On 260 made-up test packets, built after the rules were
-frozen, it caught every planted problem. That shows the rules do what the reason code definitions
+**6. Evidence, stated plainly (15 s).** On 260 made-up test packets that the rules author never saw
+before freezing the rules, it caught every planted problem. That shows the rules do what the reason code definitions
 say. It doesn't show how it does on real filings; the review protocol is how a court would find out.
 
 **7. Close.** "Courts will adopt AI triage. Courtside is how they adopt it with their eyes open."

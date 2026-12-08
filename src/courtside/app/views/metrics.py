@@ -73,7 +73,7 @@ with common.open_store() as store:
                 st.markdown(f"**Share of problems the AI missed:** {common.fmt_prop(miss['rate'], miss['ci'])}")
                 st.caption(
                     f"{miss['missed']} missed of {miss['defective']} found, in "
-                    f"{common.plural(miss['packets_with_miss'], 'packet')}, since list version {since.miss_rate}."
+                    f"{common.plural(miss['packets_with_miss'], 'packet')} with a miss, since list version {since.miss_rate}."
                 )
                 st.caption("The measures below count every list version.")
                 nc = metrics.not_checked_by_ai(store, tax)

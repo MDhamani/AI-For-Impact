@@ -13,6 +13,8 @@ the example court. Team 12, AI Impact course, Northeastern University.
 > **Demo only.** Every packet in this repo is made up. No real court filings or case data are used,
 > stored or requested.
 
+**Try it:** https://ai-for-impact.streamlit.app
+
 ## What's in it
 
 | Part | What it is | Where |
@@ -37,9 +39,23 @@ uv run streamlit run src/courtside/app/main.py
 Run it from the repo root, so the app finds its theme in `.streamlit/`. It opens at
 http://localhost:8501.
 
-**First run:** log in with any name as **Admin**. A short tour opens; then, on **Load packets**, set
-the share to **100** and press **Load the 10 demo packets**. Log out and log in as a **Reviewer** to
-review one. The **Guide** page in the menu walks through every role, screen by screen.
+**First run:**
+1. Log in with any name as **Admin**. A short tour opens (skip it or read it).
+2. On **Load packets**, set the share to **100** (default 50, so only some packets get picked) and
+   press **Load the 10 demo packets**.
+3. Log out and log in as a **Reviewer**. On **Review**, pick a packet, tick the problems you find,
+   submit, then agree or disagree with each AI flag and press **Finish review**.
+4. Log back in as **Admin** and open **Results** to see what the AI caught and missed.
+
+The **Guide** page in the menu walks through every role, screen by screen.
+
+### Hosted demo
+
+**Live at https://ai-for-impact.streamlit.app.** It's deployed on Streamlit Community Cloud from the `main` branch, with
+`src/courtside/app/main.py` as the entry file. Dependencies are declared in `pyproject.toml`
+and `uv.lock` (Python 3.13, `.python-version`), and `main.py` adds `src/` to the import path so the package
+loads without an editable install. The hosted copy runs without the local model, so D7 flags have
+no AI explanation there, and its database can reset when the app sleeps or restarts.
 
 ### Optional: AI explanations (local model)
 
@@ -97,12 +113,16 @@ The login is a demo: there are no passwords, and names and roles are self-declar
 | demo-04 | D2: no Verified Waiver | D2 |
 | demo-05 | D4: support ordered, no worksheet | D4 |
 | demo-06 | D5: respondent didn't sign the worksheet | D5 |
-| demo-07 | D7: case number on the decree differs | D7, with AI explanation |
+| demo-07 | D7: case number on the decree differs | D7 (+ AI explanation with the local model) |
 | demo-08 | D13: arrearage, no Notice of Judgment | D13 |
 | demo-09 | D13: lump-sum judgment worded unusually | none (the AI misses it) |
-| demo-10 | D7: petitioner's name typo ("Castelalno") | D7, with AI explanation |
+| demo-10 | D7: petitioner's name typo ("Castelalno") | D7 (+ AI explanation with the local model) |
 
-Good demo paths: **demo-10** shows the AI explanation; **demo-09** shows a miss that a referee settles.
+Good demo paths:
+- **demo-10:** the AI flag with its explanation (local model only).
+- **demo-09:** an AI miss. As a reviewer, tick D13 and submit; the app says a referee will settle it.
+  Log in as **Referee** under a *different* name (nobody referees a packet they reviewed), open
+  **Settle disagreements** and pick an answer. Then check **Results** as Admin.
 
 ## Test set and results
 
@@ -111,9 +131,16 @@ to the packets or answers is detected before scoring (ADR 0009, `docs/architectu
 The AI's rules were frozen (git tag `rules-v0.1`) before the rules author saw the test set.
 
 ```zsh
-uv run python -m courtside.eval benchmark          # score the test set, writes results/
+uv run python -m courtside.eval benchmark          # score the test set, writes results/phase-a-*.json
 uv run python -m courtside.benchgen --seed 20261113 --out <empty dir>   # regenerate it
+uv run python -m courtside.benchgen.viewer --out benchmark/v0.1          # browse it as HTML
 ```
+
+Scoring writes a new `results/phase-a-<version>-<commit>.json`, which the Results page reads (newest
+first). Add `--out <dir>` to keep a trial run out of `results/`. The eval scores against
+`taxonomy/reason-codes-v0.1.json` (pass `--taxonomy` for another file); the app uses the newest list.
+The viewer writes `viewer.html` (git-ignored) next to the packets, showing each packet with its
+planted answers.
 
 **Result for `rules-v0.1`:** every planted problem was caught and every flag was right, across all
 6 codes (223 of 223; likely range 98–100% overall, 89–100% per code). Read this with care: the
@@ -130,14 +157,19 @@ uv run pytest
 ## Repo layout
 
 ```
-benchmark/        test set: manifest, packets, answers (v0.1)
+.streamlit/       app theme (run the app from the repo root so it's picked up)
+benchmark/        test set: manifest, packets, answers (v0.1), generator notes
+data/             local database (git-ignored; created on first run)
 decisions/        architecture decision records (ADRs 0001–0013)
 docs/architecture prd.md (requirements), protocol.md (review protocol), benchmark-contract.md
-prompts/          versioned prompts for the D7 explanation
-results/          test set results
+docs/notes/       working notes (test set diversity)
+docs/pitch.md     the 2-minute pitch
+prompts/          versioned prompts for the D7 explanation (v2 is live; v1 kept for old runs)
+results/          test set results (phase-a-*.json is tracked; other output is ignored)
 samples/          10 demo packets
 src/courtside/    the package: packet models, rules, AI check, store, eval, generator, app
-taxonomy/         reason code list (versioned JSON), its schema and change record
+  app/            Streamlit app: main.py, views/ (one file per page), assets/ (logo, icon)
+taxonomy/         reason code list (versioned JSON, now v0.1.1), its schema and change record
 tests/            pytest suite
 ```
 
@@ -158,12 +190,12 @@ These come from the requirements; a change that breaks one doesn't ship.
 
 - Built: reason code list, review protocol, test set, rules for 6 codes, D7 explanations, dashboard,
   test set results.
-- Not built yet: reading real PDF packets (the AI check reads structured JSON today).
+- Not built yet: reading real PDF packets (the AI check reads structured JSON today), PDF
+  rendering of the test set, its datasheet, and the written test set report.
 - The live-review stage (a court running the protocol on its own systems) is designed, not run.
 - The demo login proves nothing about identity; a court deployment would need real sign-in.
-- On a hosted copy, the database may reset when the app restarts or sleeps.
 
 ## Team
 
 Rishi Srikaanth (project owner: reason codes, protocol, rules, dashboard) and Manav Dhamani (test set
-generator). See `decisions/` for why things are the way they are.
+generator, viewer and hosted deployment). See `decisions/` for why things are the way they are.

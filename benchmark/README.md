@@ -1,7 +1,8 @@
-# Benchmark generator: design notes (co-dev only, `benchmark-gen`)
+# Benchmark generator: design notes
 
-The rules author doesn't read this file, `src/courtside/benchgen/` or `benchmark/output/`
-until rules are tagged `rules-v0.1` (ADR 0009). `src/courtside/packetset.py` is safe to
+Written by the co-dev on `benchmark-gen`. During the build the rules author didn't read this
+file or `src/courtside/benchgen/` until rules were tagged `rules-v0.1` (ADR 0009); that tag
+exists and the generator is merged, so it's open to everyone now. `src/courtside/packetset.py` is safe to
 share: it hashes packets and never touches labels.
 
 ## Run

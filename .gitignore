@@ -30,5 +30,6 @@ benchmark/output/
 
 # Local app data; Phase A results are tracked so the hosted Metrics page can show them
 data/
+benchmark/**/viewer.html
 results/*
 !results/phase-a-*.json
