@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Courtside Assist: evaluation and handoff materials</title><style>
+body { font-family: Arial, sans-serif; font-size: 11pt; line-height: 1.4; }
+table { border-collapse: collapse; margin: 6pt 0; }
+th, td { border: 1px solid #999; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+th { background: #eef1f6; }
+code, pre { font-family: Consolas, 'Courier New', monospace; font-size: 9.5pt; }
+pre { background: #f4f4f4; padding: 6pt; }
+blockquote { border-left: 3px solid #999; margin-left: 0; padding-left: 8pt; color: #333; }
+</style></head><body>
+<h1>Courtside Assist: evaluation and handoff materials</h1>
+<p><strong>Deliverable 5 · AI for Impact, Fall 2026 · Team 12, Northeastern University</strong>
+<strong>For:</strong> Indiana Office of Judicial Administration (OJA) · <strong>Date:</strong> 2026-12-17</p>
+<p>Team: Rishi Srikaanth (project owner), Manav Dhamani, Jonah Chang, Noelle Marcel, Abigail Oliver, Catherine Baeta</p>
+<ul>
+<li><strong>Try it:</strong> <a href="https://ai-for-impact.streamlit.app">https://ai-for-impact.streamlit.app</a> (demo login: type any name and pick a role; no password)</li>
+<li><strong>Code:</strong> <a href="https://github.com/MDhamani/AI-For-Impact">https://github.com/MDhamani/AI-For-Impact</a></li>
+</ul>
+<p>All packets are synthetic. No real court filing was requested, stored or processed.</p>
+<h2>Overview</h2>
+<p>On Indiana's no-hearing path for an agreed divorce, the judge reviews only the filed papers, and no Indiana court counts how often those decree packets come back incomplete. Courtside Assist is a kit a court can use to (1) name decree-packet problems the same way every time, with 27 reason codes, each tied to a rule, statute, guideline or form instruction, and (2) <strong>measure what an automated pre-scan misses before trusting it.</strong> Staff review first, then see the tool's flags, and a referee who doesn't know which answer came from the tool settles any disagreement. The tool never rejects a filing, and a person decides every outcome.</p>
+<h2>Sections</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Section</th>
+<th>What it answers</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Evaluation results and test cases</td>
+<td>How accurate is it? Where does it get things wrong? How does it handle uncertainty?</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/handoff/01-evaluation-results.md">01-evaluation-results.md</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Source and rule documentation</td>
+<td>Where does each check come from, and what does each rule test?</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/handoff/02-sources-and-rules.md">02-sources-and-rules.md</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>Known limitations and failure modes</td>
+<td>What must the court not assume?</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/handoff/03-limitations.md">03-limitations.md</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Decision log</td>
+<td>Why is it built this way?</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/handoff/04-decision-log.md">04-decision-log.md</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Implementation and scaling recommendations</td>
+<td>The 90-day pilot step by step; what it can and can't show; how the kit scales</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/handoff/05-implementation-and-scaling.md">05-implementation-and-scaling.md</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Client handoff materials</td>
+<td>How do staff run it, and how does a developer change it?</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/handoff/06-client-handoff.md">06-client-handoff.md</a></td>
+</tr>
+</tbody>
+</table>
+<h2>Key points</h2>
+<ol>
+<li><strong>On our 260-packet test set, the rules caught 223 of 223 planted problems and raised no false flags.</strong> The 95% interval runs from 98.4% to 100% overall and from about 89% to 100% for each code. This shows that the rules do what the code definitions say. It doesn't show how they would perform on real filings.</li>
+<li><strong>We also ran 81 edge cases.</strong> It got 62 of 81 cases right, with 9 false flags and 8 misses. Almost all of them are in the money-judgment check, which reads free text, and four are policy calls for the court. Each has a recommended fix (Sections 1.2 and 5.4).</li>
+<li><strong>Six of the 22 codes the tool may raise have rules today</strong> (D1, D2, D4, D5, D7, D13). The other 16 are defined and sourced, but no rule checks them yet, so staff still review those by hand.</li>
+<li><strong>The pre-scan reads structured packet data, not PDFs.</strong> A PDF reader is the largest missing piece, and its own error rate has to be measured before any real use.</li>
+<li><strong>We ask OJA to approve a 90-day shadow pilot in one county</strong>: 30 days for the charter, readiness and training, then 60 days of shadow review, with an adopt, extend or stop decision at day 90. OJA sets the thresholds before review starts. Flags stay advisory, every packet is still reviewed in full, and Team 12 never sees packet data (Section 5).</li>
+</ol>
+<h2>Other files in the repo</h2>
+<table>
+<thead>
+<tr>
+<th>Material</th>
+<th>Path in the repo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Requirements (problem, process, decisions, open questions)</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/architecture/prd.md"><code>docs/architecture/prd.md</code></a></td>
+</tr>
+<tr>
+<td>Evaluation protocol (full)</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/docs/architecture/protocol.md"><code>docs/architecture/protocol.md</code></a></td>
+</tr>
+<tr>
+<td>Architecture decision records (<a href="https://github.com/MDhamani/AI-For-Impact/blob/main/decisions/0001-record-architecture-decisions.md">design records 0001</a>–0013)</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/tree/main/decisions"><code>decisions/</code></a></td>
+</tr>
+<tr>
+<td>Reason codes (machine-readable, versioned)</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/taxonomy/reason-codes-v0.1.1.json"><code>taxonomy/reason-codes-v0.1.1.json</code></a></td>
+</tr>
+<tr>
+<td>Rules</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/tree/main/src/courtside/rules"><code>src/courtside/rules/</code></a></td>
+</tr>
+<tr>
+<td>Test set (260 packets, answers, hash manifest)</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/tree/main/benchmark"><code>benchmark/</code></a></td>
+</tr>
+<tr>
+<td>Official test-set result</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/results/phase-a-0.1.0-d33af0ed33c88905817685e3bcfa6ba9a7bf3fe2.json"><code>results/phase-a-0.1.0-d33af0e….json</code></a></td>
+</tr>
+<tr>
+<td>Edge-case and stress suite</td>
+<td><a href="https://github.com/MDhamani/AI-For-Impact/blob/main/scripts/stress_test.py"><code>scripts/stress_test.py</code></a></td>
+</tr>
+</tbody>
+</table>
+</body></html>
