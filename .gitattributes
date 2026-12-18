@@ -1,0 +1,3 @@
+# The test set is hashed byte for byte (courtside.benchmark.hash_packet_set). Keep it LF on every
+# platform, or a Windows checkout with core.autocrlf changes the hash and the scorer refuses to run.
+benchmark/** text eol=lf

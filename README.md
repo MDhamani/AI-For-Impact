@@ -197,5 +197,4 @@ These come from the requirements; a change that breaks one doesn't ship.
 
 ## Team
 
-Rishi Srikaanth (project owner: reason codes, protocol, rules, dashboard) and Manav Dhamani (test set
-generator, viewer and hosted deployment). See `decisions/` for why things are the way they are.
+Rishi Srikaanth, Manav Dhamani, Jonah Chang, Noelle Marcel, Abigail Oliver and Catherine Baeta. See `decisions/` for why things are the way they are.
